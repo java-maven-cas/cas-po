@@ -139,14 +139,14 @@ public class CustomJasperViewerReports extends JasperViewer {
         try {
 <span class="nc bnc" id="L140" title="All 2 branches missed.">            if (JasperPrintManager.printReport(jasperPrint, true)) {</span>
 <span class="nc" id="L141">                inform(&quot;Report printed successfully.&quot;);</span>
-            } else {
+<span class="nc" id="L142">            } else {</span>
 <span class="nc" id="L143">                warn(&quot;Printing was canceled by the user.&quot;);</span>
 <span class="nc" id="L144">                toFront();</span>
             }
 <span class="nc" id="L146">        } catch (JRException ex) {</span>
 <span class="nc" id="L147">            warn(&quot;Print failed: &quot; + ex.getMessage());</span>
 <span class="nc" id="L148">            toFront();</span>
-<span class="nc" id="L149">        }</span>
+        }
 <span class="nc" id="L150">    }</span>
 
     // =====================================================================
@@ -185,7 +185,7 @@ public class CustomJasperViewerReports extends JasperViewer {
 <span class="nc" id="L185">                toFront();</span>
 <span class="nc" id="L186">                requestFocus();</span>
 <span class="nc" id="L187">            });</span>
-<span class="nc" id="L188">        }</span>
+        }
 <span class="nc" id="L189">    }</span>
 
     private static void export(JasperPrint jasperPrint, String extension, String fileName) throws JRException {

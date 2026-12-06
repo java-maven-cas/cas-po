@@ -45,8 +45,8 @@ public class PurchaseOrderSearch {
     private final Supplier&lt;InvControllers&gt; poInventory;
     private final Supplier&lt;ClientControllers&gt; poClients;
 
-    public PurchaseOrderSearch(PurchaseOrder foPO, Supplier&lt;ParamControllers&gt; foParams,
-<span class="fc" id="L49">            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {</span>
+<span class="fc" id="L48">    public PurchaseOrderSearch(PurchaseOrder foPO, Supplier&lt;ParamControllers&gt; foParams,</span>
+            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {
 <span class="fc" id="L50">        poPO = foPO;</span>
 <span class="fc" id="L51">        poParams = foParams;</span>
 <span class="fc" id="L52">        poInventory = foInventory;</span>
@@ -238,8 +238,8 @@ public class PurchaseOrderSearch {
 <span class="nc" id="L238">        String lsBrand = emptyToNull(loRow.getBrandId());</span>
 <span class="nc bnc" id="L239" title="All 2 branches missed.">        String lsIndustry = fbByIndustry ? emptyToNull(master().getIndustryID()) : null;</span>
 
-<span class="nc bnc" id="L241" title="All 2 branches missed.">        JSONObject loJSON = loInventory.searchRecord(fsValue, fbByCode,</span>
-<span class="nc" id="L242">                fbBySupplier ? lsSupplier : null, lsBrand, lsIndustry, master().getCategoryCode());</span>
+<span class="nc" id="L241">        JSONObject loJSON = loInventory.searchRecord(fsValue, fbByCode,</span>
+<span class="nc bnc" id="L242" title="All 2 branches missed.">                fbBySupplier ? lsSupplier : null, lsBrand, lsIndustry, master().getCategoryCode());</span>
 <span class="nc bnc" id="L243" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
 <span class="nc" id="L244">            return loJSON;</span>
         }

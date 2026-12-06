@@ -212,10 +212,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L213" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L214">                ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null);</span>
-            } else {
+<span class="nc" id="L215">            } else {</span>
 <span class="nc" id="L216">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null));</span>
             }
-<span class="nc" id="L218">        }</span>
+        }
         //user access: hide the buttons of the actions this user may not use (keys as in PurchaseOrderScreens)
 <span class="nc" id="L220">        ScreenAccess.of(poApp, this)</span>
 <span class="nc" id="L221">                .action(&quot;NEW&quot;, btnNew)</span>
@@ -264,11 +264,11 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L265" title="All 2 branches missed.">                if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L266">                    ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null);</span>
-                } else {
+<span class="nc" id="L267">                } else {</span>
 <span class="nc" id="L268">                    Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null));</span>
                 }
 
-<span class="nc" id="L271">            }</span>
+            }
 
         }
 
@@ -289,10 +289,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L290" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L291">                ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null);</span>
-            } else {
+<span class="nc" id="L292">            } else {</span>
 <span class="nc" id="L293">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null));</span>
             }
-<span class="nc" id="L295">        }</span>
+        }
 <span class="nc" id="L296">    }</span>
 
     @FXML
@@ -304,14 +304,14 @@ import ph.com.guanzongroup.cas.po.services.POController;
                 case &quot;btnSearch&quot;:
 <span class="nc bnc" id="L305" title="All 2 branches missed.">                    if (lastFocusedControl == null) {</span>
 <span class="nc" id="L306">                        ShowMessageFX.Information(null, psFormName,</span>
-                                &quot;Search unavailable. Please ensure a searchable field is selected or focused before proceeding..&quot;);
+<span class="nc" id="L307">                                &quot;Search unavailable. Please ensure a searchable field is selected or focused before proceeding..&quot;);</span>
 <span class="nc" id="L308">                        return;</span>
                     }
 
 <span class="nc bnc" id="L311" title="All 2 branches missed.">                    switch (lastFocusedControl.getId()) {</span>
                         case &quot;tfReferenceNo&quot;:
-<span class="nc bnc" id="L313" title="All 2 branches missed.">                            if (!isJSONSuccess(poAppController.searchTransactionOrder(tfReferenceNo.getText().trim(), true, false),</span>
-                                    &quot;Initialize Search Reference! &quot;)) {
+<span class="nc" id="L313">                            if (!isJSONSuccess(poAppController.searchTransactionOrder(tfReferenceNo.getText().trim(), true, false),</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">                                    &quot;Initialize Search Reference! &quot;)) {</span>
 <span class="nc" id="L315">                                return;</span>
                             }
 <span class="nc" id="L317">                            loadTransactionMaster();</span>
@@ -327,8 +327,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L327">                                return;</span>
                             }
                         }
-<span class="nc bnc" id="L330" title="All 2 branches missed.">                        if (!isJSONSuccess(poAppController.searchTransaction(tfSearchTransaction.getText(), true, true),</span>
-                                &quot;Initialize Search Source No! &quot;)) {
+<span class="nc" id="L330">                        if (!isJSONSuccess(poAppController.searchTransaction(tfSearchTransaction.getText(), true, true),</span>
+<span class="nc bnc" id="L331" title="All 2 branches missed.">                                &quot;Initialize Search Source No! &quot;)) {</span>
 <span class="nc" id="L332">                            return;</span>
                         }
 
@@ -344,8 +344,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L344">                                    return;</span>
                                 }
                             }
-<span class="nc bnc" id="L347" title="All 2 branches missed.">                            if (!isJSONSuccess(poAppController.searchTransaction(tfSearchTransaction.getText(), true, true),</span>
-                                    &quot;Initialize Search Source No! &quot;)) {
+<span class="nc" id="L347">                            if (!isJSONSuccess(poAppController.searchTransaction(tfSearchTransaction.getText(), true, true),</span>
+<span class="nc bnc" id="L348" title="All 2 branches missed.">                                    &quot;Initialize Search Source No! &quot;)) {</span>
 <span class="nc" id="L349">                                return;</span>
                             }
 
@@ -358,8 +358,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L358">                                    return;</span>
                                 }
                             }
-<span class="nc bnc" id="L361" title="All 2 branches missed.">                            if (!isJSONSuccess(poAppController.searchTransaction(tfSearchSupplier.getText(), false, false),</span>
-                                    &quot;Initialize Search Transaction! &quot;)) {
+<span class="nc" id="L361">                            if (!isJSONSuccess(poAppController.searchTransaction(tfSearchSupplier.getText(), false, false),</span>
+<span class="nc bnc" id="L362" title="All 2 branches missed.">                                    &quot;Initialize Search Transaction! &quot;)) {</span>
 <span class="nc" id="L363">                                return;</span>
                             }
 
@@ -372,8 +372,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L372">                                    return;</span>
                                 }
                             }
-<span class="nc bnc" id="L375" title="All 2 branches missed.">                            if (!isJSONSuccess(poAppController.searchTransaction(tfSearchReferNo.getText(), true, false),</span>
-                                    &quot;Initialize Search Transaction! &quot;)) {
+<span class="nc" id="L375">                            if (!isJSONSuccess(poAppController.searchTransaction(tfSearchReferNo.getText(), true, false),</span>
+<span class="nc bnc" id="L376" title="All 2 branches missed.">                                    &quot;Initialize Search Transaction! &quot;)) {</span>
 <span class="nc" id="L377">                                return;</span>
                             }
 
@@ -386,8 +386,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L386">                                    return;</span>
                                 }
                             }
-<span class="nc bnc" id="L389" title="All 2 branches missed.">                            if (!isJSONSuccess(poAppController.searchTransaction(tfTransactionNo.getText(), true, true),</span>
-                                    &quot;Initialize Search Source No! &quot;)) {
+<span class="nc" id="L389">                            if (!isJSONSuccess(poAppController.searchTransaction(tfTransactionNo.getText(), true, true),</span>
+<span class="nc bnc" id="L390" title="All 2 branches missed.">                                    &quot;Initialize Search Source No! &quot;)) {</span>
 <span class="nc" id="L391">                                return;</span>
                             }
 
@@ -415,7 +415,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L415">                        return;</span>
                     }
 
-<span class="nc bnc" id="L418" title="All 2 branches missed.">                    if (!isJSONSuccess(poAppController.retrieveDetail(), &quot;Initialize retrieve Purchase Transaction transaction&quot;)) {</span>
+<span class="nc" id="L418">                    if (!isJSONSuccess(poAppController.retrieveDetail(), &quot;Initialize retrieve Purchase Transaction transaction&quot;)) {</span>
 
                     }
 <span class="nc" id="L421">                    getLoadedTransaction();</span>
@@ -470,12 +470,12 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
                 case &quot;btnHistory&quot;:
 <span class="nc" id="L472">                    ShowMessageFX.Information(null, psFormName,</span>
-                            &quot;This feature is under development and will be available soon.\nThank you for your patience!&quot;);
+<span class="nc" id="L473">                            &quot;This feature is under development and will be available soon.\nThank you for your patience!&quot;);</span>
 <span class="nc" id="L474">                    break;</span>
                 case &quot;btnTag&quot;:
 <span class="nc bnc" id="L476" title="All 2 branches missed.">                    if (btnTag.getText().toLowerCase().contains(&quot;untag&quot;)) {</span>
 <span class="nc" id="L477">                        untagDetailAll();</span>
-                    } else {
+<span class="nc" id="L478">                    } else {</span>
 <span class="nc" id="L479">                        tagDetailAll();</span>
                     }
 <span class="nc" id="L481">                    reloadTableDetail();</span>
@@ -500,10 +500,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L501" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L502">                ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null);</span>
-            } else {
+<span class="nc" id="L503">            } else {</span>
 <span class="nc" id="L504">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null));</span>
             }
-<span class="nc" id="L506">        }</span>
+        }
 <span class="nc" id="L507">    }</span>
 
 <span class="nc" id="L509">    private final ChangeListener&lt;? super Boolean&gt; txtField_Focus = (o, ov, nv) -&gt; {</span>
@@ -537,7 +537,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L537">                            reloadTableDetail();</span>
 <span class="nc" id="L538">                            loadSelectedTransactionDetail(pnTransactionDetail);</span>
 <span class="nc" id="L539">                            loTextField.requestFocus();</span>
-<span class="nc" id="L540">                        }</span>
+                        }
 <span class="nc bnc" id="L541" title="All 2 branches missed.">                        if (lnCancelledQty &lt; 0.00) {</span>
 <span class="nc" id="L542">                            return;</span>
                         }
@@ -546,9 +546,9 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L546">                        double lnServed = Double.valueOf(String.valueOf(poAppController.getDetail(pnTransactionDetail).PurchaseOrderDetail().getReceivedQuantity()));</span>
 <span class="nc" id="L547">                        double lnprevCancelled = Double.valueOf(String.valueOf(poAppController.getDetail(pnTransactionDetail).PurchaseOrderDetail().getCancelledQuantity()));</span>
 
-<span class="nc bnc" id="L549" title="All 2 branches missed.">                        if ((lnCancelledQty</span>
-                                + lnprevCancelled + lnServed)
-                                &gt; lnOrder) {
+<span class="nc" id="L549">                        if ((lnCancelledQty</span>
+<span class="nc" id="L550">                                + lnprevCancelled + lnServed)</span>
+<span class="nc bnc" id="L551" title="All 2 branches missed.">                                &gt; lnOrder) {</span>
 
 <span class="nc" id="L553">                            lnCancelledQty = lnOrder - (lnprevCancelled + lnServed);</span>
 <span class="nc" id="L554">                            ShowMessageFX.Information(&quot;Cancelled Quantity exceed Order Qty Detected&quot;, psFormName, null);</span>
@@ -559,10 +559,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc" id="L560">                        reloadTableDetail();</span>
 <span class="nc" id="L561">                        loadSelectedTransactionDetail(pnTransactionDetail);</span>
-<span class="nc" id="L562">                        break;</span>
+                        break;
 
                 }
-            } else {
+<span class="nc" id="L565">            } else {</span>
 <span class="nc" id="L566">                loTextField.selectAll();</span>
             }
 <span class="nc" id="L568">        } catch (SQLException | GuanzonException | CloneNotSupportedException ex) {</span>
@@ -570,10 +570,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L571" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L572">                ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null);</span>
-            } else {
+<span class="nc" id="L573">            } else {</span>
 <span class="nc" id="L574">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null));</span>
             }
-<span class="nc" id="L576">        }</span>
+        }
 <span class="nc" id="L577">    };</span>
 
     private boolean isAllTag() throws SQLException, GuanzonException, GuanzonException {
@@ -609,10 +609,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L609">                    poAppController.getMaster().setRemarks(lsValue);</span>
 <span class="nc" id="L610">                    loadTransactionMaster();</span>
 
-<span class="nc" id="L612">                    break;</span>
+                    break;
 
             }
-        } else {
+<span class="nc" id="L615">        } else {</span>
 <span class="nc" id="L616">            loTextField.selectAll();</span>
         }
 
@@ -624,7 +624,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L624">        String lsValue = &quot;&quot;;</span>
 <span class="nc bnc" id="L625" title="All 2 branches missed.">        if (loTxtField.getText() == null) {</span>
 <span class="nc" id="L626">            lsValue = &quot;&quot;;</span>
-        } else {
+<span class="nc" id="L627">        } else {</span>
 <span class="nc" id="L628">            lsValue = loTxtField.getText();</span>
         }
         try {
@@ -647,10 +647,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L648" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L649">                ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null);</span>
-            } else {
+<span class="nc" id="L650">            } else {</span>
 <span class="nc" id="L651">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null));</span>
             }
-<span class="nc" id="L653">        }</span>
+        }
 <span class="nc" id="L654">    }</span>
 
     private void txtField_KeyPressed(KeyEvent event) {
@@ -659,7 +659,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L659">        String lsValue = &quot;&quot;;</span>
 <span class="nc bnc" id="L660" title="All 2 branches missed.">        if (loTxtField.getText() == null) {</span>
 <span class="nc" id="L661">            lsValue = &quot;&quot;;</span>
-        } else {
+<span class="nc" id="L662">        } else {</span>
 <span class="nc" id="L663">            lsValue = loTxtField.getText();</span>
         }
         try {
@@ -675,8 +675,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L675">                                        return;</span>
                                     }
                                 }
-<span class="nc bnc" id="L678" title="All 2 branches missed.">                                if (!isJSONSuccess(poAppController.searchTransaction(tfSearchTransaction.getText(), true, true),</span>
-                                        &quot;Initialize Search Source No! &quot;)) {
+<span class="nc" id="L678">                                if (!isJSONSuccess(poAppController.searchTransaction(tfSearchTransaction.getText(), true, true),</span>
+<span class="nc bnc" id="L679" title="All 2 branches missed.">                                        &quot;Initialize Search Source No! &quot;)) {</span>
 <span class="nc" id="L680">                                    return;</span>
                                 }
 
@@ -689,8 +689,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L689">                                        return;</span>
                                     }
                                 }
-<span class="nc bnc" id="L692" title="All 2 branches missed.">                                if (!isJSONSuccess(poAppController.searchTransaction(tfSearchSupplier.getText(), false, false),</span>
-                                        &quot;Initialize Search Transaction! &quot;)) {
+<span class="nc" id="L692">                                if (!isJSONSuccess(poAppController.searchTransaction(tfSearchSupplier.getText(), false, false),</span>
+<span class="nc bnc" id="L693" title="All 2 branches missed.">                                        &quot;Initialize Search Transaction! &quot;)) {</span>
 <span class="nc" id="L694">                                    return;</span>
                                 }
 
@@ -703,8 +703,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L703">                                        return;</span>
                                     }
                                 }
-<span class="nc bnc" id="L706" title="All 2 branches missed.">                                if (!isJSONSuccess(poAppController.searchTransaction(tfSearchReferNo.getText(), true, false),</span>
-                                        &quot;Initialize Search Transaction! &quot;)) {
+<span class="nc" id="L706">                                if (!isJSONSuccess(poAppController.searchTransaction(tfSearchReferNo.getText(), true, false),</span>
+<span class="nc bnc" id="L707" title="All 2 branches missed.">                                        &quot;Initialize Search Transaction! &quot;)) {</span>
 <span class="nc" id="L708">                                    return;</span>
                                 }
 
@@ -712,8 +712,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L712">                                initButtonDisplay(poAppController.getEditMode());</span>
 <span class="nc" id="L713">                                break;</span>
                             case &quot;tfReferenceNo&quot;:
-<span class="nc bnc" id="L715" title="All 2 branches missed.">                                if (!isJSONSuccess(poAppController.searchTransactionOrder(tfReferenceNo.getText().trim(), true, false),</span>
-                                        &quot;Initialize Search Reference! &quot;)) {
+<span class="nc" id="L715">                                if (!isJSONSuccess(poAppController.searchTransactionOrder(tfReferenceNo.getText().trim(), true, false),</span>
+<span class="nc bnc" id="L716" title="All 2 branches missed.">                                        &quot;Initialize Search Reference! &quot;)) {</span>
 <span class="nc" id="L717">                                    return;</span>
                                 }
 <span class="nc" id="L719">                                loadTransactionMaster();</span>
@@ -735,10 +735,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L736" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L737">                ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null);</span>
-            } else {
+<span class="nc" id="L738">            } else {</span>
 <span class="nc" id="L739">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(ex), psFormName, null));</span>
             }
-<span class="nc" id="L741">        }</span>
+        }
 <span class="nc" id="L742">    }</span>
 
     private void loadTransactionPurchaseList(String fsColumn, String fsValue) {
@@ -750,8 +750,8 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L750">        Task&lt;ObservableList&lt;Model_PO_Master&gt;&gt; loadPurchase = new Task&lt;ObservableList&lt;Model_PO_Master&gt;&gt;() {</span>
             @Override
             protected ObservableList&lt;Model_PO_Master&gt; call() throws Exception {
-<span class="nc bnc" id="L753" title="All 2 branches missed.">                if (!isJSONSuccess(poAppController.loadPurchaseOrderList(fsColumn, fsValue),</span>
-                        &quot;Initialize : Load of Transaction List&quot;)) {
+<span class="nc" id="L753">                if (!isJSONSuccess(poAppController.loadPurchaseOrderList(fsColumn, fsValue),</span>
+<span class="nc bnc" id="L754" title="All 2 branches missed.">                        &quot;Initialize : Load of Transaction List&quot;)) {</span>
 <span class="nc" id="L755">                    return null;</span>
                 }
 
@@ -804,10 +804,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L805" title="All 2 branches missed.">            if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L806">                ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null);</span>
-            } else {
+<span class="nc" id="L807">            } else {</span>
 <span class="nc" id="L808">                Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null));</span>
             }
-<span class="nc" id="L810">        }</span>
+        }
 <span class="nc" id="L811">    }</span>
 
     private void loadSelectedTransactionDetail(int fnRow) throws SQLException, GuanzonException, CloneNotSupportedException {
@@ -834,7 +834,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L835" title="All 2 branches missed.">        if (isAllTag()) {</span>
 <span class="nc" id="L836">            btnTag.setText(&quot;Untag All&quot;);</span>
-        } else {
+<span class="nc" id="L837">        } else {</span>
 <span class="nc" id="L838">            btnTag.setText(&quot;Tag All&quot;);</span>
         }
 <span class="nc" id="L840">    }</span>
@@ -852,7 +852,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
         }
 <span class="nc bnc" id="L853" title="All 2 branches missed.">        if (isAllTag()) {</span>
 <span class="nc" id="L854">            btnTag.setText(&quot;Untag All&quot;);</span>
-        } else {
+<span class="nc" id="L855">        } else {</span>
 <span class="nc" id="L856">            btnTag.setText(&quot;Tag All&quot;);</span>
         }
 
@@ -868,7 +868,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L869" title="All 2 branches missed.">        if (isAllTag()) {</span>
 <span class="nc" id="L870">            btnTag.setText(&quot;Untag All&quot;);</span>
-        } else {
+<span class="nc" id="L871">        } else {</span>
 <span class="nc" id="L872">            btnTag.setText(&quot;Tag All&quot;);</span>
         }
 
@@ -909,7 +909,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L909">                ComboBox loControlField = (ComboBox) loControl;</span>
 <span class="nc" id="L910">                controllerFocusTracker(loControlField);</span>
             }
-<span class="nc" id="L912">        }</span>
+        }
 
 <span class="nc" id="L914">        pgTransaction.setPageFactory(this::pageTransaction);</span>
 <span class="nc" id="L915">        clearAllInputs();</span>
@@ -956,7 +956,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc bnc" id="L956" title="All 2 branches missed.">            } else if (loControl instanceof ComboBox) {</span>
 <span class="nc" id="L957">                ((ComboBox) loControl).setItems(null);</span>
             }
-<span class="nc" id="L959">        }</span>
+        }
 <span class="nc" id="L960">        pnEditMode = poAppController.getEditMode();</span>
 <span class="nc" id="L961">        initButtonDisplay(poAppController.getEditMode());</span>
 
@@ -1000,10 +1000,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L1001" title="All 2 branches missed.">                if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L1002">                    ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null);</span>
-                } else {
+<span class="nc" id="L1003">                } else {</span>
 <span class="nc" id="L1004">                    Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null));</span>
                 }
-<span class="nc" id="L1006">            }</span>
+            }
         }
 <span class="nc" id="L1008">    }</span>
 
@@ -1068,7 +1068,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
         // Restore or select last row
 <span class="nc bnc" id="L1070" title="All 4 branches missed.">        int indexToSelect = (pnTransactionDetail &gt;= 1 &amp;&amp; pnTransactionDetail &lt; paTransactionDetail.size())</span>
-                ? pnTransactionDetail - 1
+<span class="nc" id="L1071">                ? pnTransactionDetail - 1</span>
 <span class="nc" id="L1072">                : paTransactionDetail.size() - 1;</span>
 
 <span class="nc" id="L1074">        tblViewDetails.getSelectionModel().select(indexToSelect);</span>
@@ -1123,7 +1123,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L1123">        paPurchaseOrder.setAll(rawDetail);</span>
         // Restore or select last row
 <span class="nc bnc" id="L1125" title="All 4 branches missed.">        int indexToSelect = (pnSelectMaster &gt;= 1 &amp;&amp; pnSelectMaster &lt; paPurchaseOrder.size())</span>
-                ? pnSelectMaster
+<span class="nc" id="L1126">                ? pnSelectMaster</span>
 <span class="nc" id="L1127">                : paPurchaseOrder.size();</span>
 <span class="nc" id="L1128">        loadPageTranasction();</span>
 <span class="nc" id="L1129">        tblTransaction.getSelectionModel().select(indexToSelect);</span>
@@ -1202,7 +1202,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc bnc" id="L1202" title="All 4 branches missed.">            if (message != null &amp;&amp; !message.trim().isEmpty()) {</span>
 <span class="nc bnc" id="L1203" title="All 2 branches missed.">                if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L1204">                    ShowMessageFX.Warning(null, psFormName, fsModule + &quot;: &quot; + message);</span>
-                } else {
+<span class="nc" id="L1205">                } else {</span>
 <span class="nc" id="L1206">                    Platform.runLater(() -&gt; ShowMessageFX.Warning(null, psFormName, fsModule + &quot;: &quot; + message));</span>
                 }
             }
@@ -1213,7 +1213,7 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc bnc" id="L1213" title="All 4 branches missed.">            if (message != null &amp;&amp; !message.trim().isEmpty()) {</span>
 <span class="nc bnc" id="L1214" title="All 2 branches missed.">                if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L1215">                    ShowMessageFX.Information(null, psFormName, fsModule + &quot;: &quot; + message);</span>
-                } else {
+<span class="nc" id="L1216">                } else {</span>
 <span class="nc" id="L1217">                    Platform.runLater(() -&gt; ShowMessageFX.Information(null, psFormName, fsModule + &quot;: &quot; + message));</span>
                 }
             }
@@ -1248,9 +1248,9 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L1248">                        localOverlay = stack;</span>
 <span class="nc" id="L1249">                        break;</span>
                     }
-<span class="nc" id="L1251">                }</span>
+                }
             }
-<span class="nc" id="L1253">        }</span>
+        }
 
 <span class="nc bnc" id="L1255" title="All 2 branches missed.">        if (localIndicator == null) {</span>
 <span class="nc" id="L1256">            localIndicator = new ProgressIndicator();</span>
@@ -1281,12 +1281,12 @@ import ph.com.guanzongroup.cas.po.services.POController;
 <span class="nc" id="L1281">            field.setAccessible(true);</span>
             try {
 <span class="nc" id="L1283">                Object value = field.get(this);</span>
-<span class="nc bnc" id="L1284" title="All 12 branches missed.">                if (value instanceof TextField</span>
-                        || value instanceof TextArea
-                        || value instanceof Button
-                        || value instanceof TableView
-                        || value instanceof DatePicker
-                        || value instanceof ComboBox) {
+<span class="nc bnc" id="L1284" title="All 2 branches missed.">                if (value instanceof TextField</span>
+<span class="nc bnc" id="L1285" title="All 2 branches missed.">                        || value instanceof TextArea</span>
+<span class="nc bnc" id="L1286" title="All 2 branches missed.">                        || value instanceof Button</span>
+<span class="nc bnc" id="L1287" title="All 2 branches missed.">                        || value instanceof TableView</span>
+<span class="nc bnc" id="L1288" title="All 2 branches missed.">                        || value instanceof DatePicker</span>
+<span class="nc bnc" id="L1289" title="All 2 branches missed.">                        || value instanceof ComboBox) {</span>
 <span class="nc" id="L1290">                    controls.add((Control) value);</span>
                 }
 <span class="nc" id="L1292">            } catch (IllegalAccessException e) {</span>
@@ -1295,10 +1295,10 @@ import ph.com.guanzongroup.cas.po.services.POController;
 
 <span class="nc bnc" id="L1296" title="All 2 branches missed.">                if (Platform.isFxApplicationThread()) {</span>
 <span class="nc" id="L1297">                    ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null);</span>
-                } else {
+<span class="nc" id="L1298">                } else {</span>
 <span class="nc" id="L1299">                    Platform.runLater(() -&gt; ShowMessageFX.Warning(MiscUtil.getException(e), psFormName, null));</span>
                 }
-<span class="nc" id="L1301">            }</span>
+            }
         }
 <span class="nc" id="L1303">        return controls;</span>
     }

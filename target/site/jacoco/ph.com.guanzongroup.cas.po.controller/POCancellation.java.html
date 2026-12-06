@@ -280,7 +280,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc bnc" id="L280" title="All 4 branches missed.">                    || loDetail.getStockId() == null || loDetail.getStockId().isEmpty()</span>
 <span class="nc bnc" id="L281" title="All 2 branches missed.">                    || loDetail.getQuantity() &lt;= 0) {</span>
 <span class="nc" id="L282">                paDetail.remove(lnCtr);</span>
-<span class="nc" id="L283">                continue;</span>
+                continue;
             }
 
         }
@@ -336,7 +336,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L336">                            ? poJSON.get(&quot;sUserIDxx&quot;).toString()</span>
 <span class="nc" id="L337">                            : poGRider.getUserID();</span>
                 }
-            } else {
+<span class="nc" id="L339">            } else {</span>
 <span class="nc" id="L340">                psApprovalUser = poGRider.getUserID();</span>
             }
         }
@@ -446,7 +446,7 @@ import org.json.simple.parser.ParseException;
                                 //Arsiela 08-04-2026
 <span class="nc bnc" id="L447" title="All 4 branches missed.">                                if(paPOMaster.size() &lt;= 0 || paPOMaster.isEmpty()){</span>
 <span class="nc" id="L448">                                    paPOMaster.add(loDetail.getOrderNo());</span>
-                                } else {
+<span class="nc" id="L449">                                } else {</span>
 <span class="nc bnc" id="L450" title="All 2 branches missed.">                                    if(!paPOMaster.contains(loDetail.getOrderNo())){</span>
 <span class="nc" id="L451">                                        paPOMaster.add(loDetail.getOrderNo());</span>
                                     }
@@ -480,14 +480,14 @@ import org.json.simple.parser.ParseException;
 <span class="nc bnc" id="L480" title="All 2 branches missed.">            for (Model loDetail : paDetail) {</span>
 <span class="nc" id="L481">                Model_PO_Cancellation_Detail detail = (Model_PO_Cancellation_Detail) loDetail;</span>
 <span class="nc" id="L482">                loTrans.addDetail((String) poMaster.getValue(&quot;sIndstCdx&quot;), detail.getStockId(), &quot;0&quot;, detail.getQuantity(), 0, detail.getUnitPrice());</span>
-<span class="nc" id="L483">            }</span>
+            }
 <span class="nc" id="L484">            loTrans.saveTransaction();</span>
 
 <span class="nc" id="L486">            poJSON = statusChange(poMaster.getTable(),</span>
 <span class="nc" id="L487">                    (String) poMaster.getValue(&quot;sTransNox&quot;),</span>
-                    &quot;ConfirmTransaction&quot;,
-                    POCancellationStatus.CONFIRMED,
-                    false, true);
+<span class="nc" id="L488">                    &quot;ConfirmTransaction&quot;,</span>
+<span class="nc" id="L489">                    POCancellationStatus.CONFIRMED,</span>
+<span class="nc" id="L490">                    false, true);</span>
 <span class="nc bnc" id="L491" title="All 2 branches missed.">            if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L492">                poGRider.rollbackTrans();</span>
 <span class="nc" id="L493">                return poJSON;</span>
@@ -504,7 +504,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L504">            poGRider.rollbackTrans();</span>
 <span class="nc" id="L505">            return poJSON;</span>
 
-<span class="nc" id="L507">        }</span>
+        }
 <span class="nc" id="L508">        poGRider.commitTrans();</span>
 
 <span class="nc" id="L510">        openTransaction(getMaster().getTransactionNo());</span>
@@ -729,9 +729,9 @@ import org.json.simple.parser.ParseException;
 
 <span class="nc" id="L730">        poJSON = statusChange(poMaster.getTable(),</span>
 <span class="nc" id="L731">                (String) poMaster.getValue(&quot;sTransNox&quot;),</span>
-                &quot;PostTransaction&quot;,
-                POCancellationStatus.POSTED,
-                false, true);
+<span class="nc" id="L732">                &quot;PostTransaction&quot;,</span>
+<span class="nc" id="L733">                POCancellationStatus.POSTED,</span>
+<span class="nc" id="L734">                false, true);</span>
 <span class="nc bnc" id="L735" title="All 2 branches missed.">        if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L736">            poGRider.rollbackTrans();</span>
 <span class="nc" id="L737">            return poJSON;</span>
@@ -855,7 +855,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc bnc" id="L855" title="All 2 branches missed.">                        if (!loDetail.getStockId().isEmpty()) {</span>
 <span class="nc bnc" id="L856" title="All 4 branches missed.">                            if(paPOMaster.size() &lt;= 0 || paPOMaster.isEmpty()){</span>
 <span class="nc" id="L857">                                paPOMaster.add(loDetail.getOrderNo());</span>
-                            } else {
+<span class="nc" id="L858">                            } else {</span>
 <span class="nc bnc" id="L859" title="All 2 branches missed.">                                if(!paPOMaster.contains(loDetail.getOrderNo())){</span>
 <span class="nc" id="L860">                                    paPOMaster.add(loDetail.getOrderNo());</span>
                                 }
@@ -879,7 +879,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L879">            poJSON.put(&quot;message&quot;, MiscUtil.getException(ex));</span>
 <span class="nc" id="L880">            poGRider.rollbackTrans();</span>
 <span class="nc" id="L881">            return poJSON;</span>
-<span class="nc" id="L882">        }</span>
+        }
 
         //kalyptus - 2025.10.10 09:31am
         //Update the inventory for this Cancelled Purchase
@@ -889,14 +889,14 @@ import org.json.simple.parser.ParseException;
 <span class="nc bnc" id="L889" title="All 2 branches missed.">        for (Model loDetail : paDetail) {</span>
 <span class="nc" id="L890">            Model_PO_Cancellation_Detail detail = (Model_PO_Cancellation_Detail) loDetail;</span>
 <span class="nc" id="L891">            loTrans.addDetail((String) poMaster.getValue(&quot;sIndstCdx&quot;), detail.getStockId(), (String) poMaster.getValue(&quot;sTransNox&quot;), detail.getQuantity(), 0, detail.getUnitPrice());</span>
-<span class="nc" id="L892">        }</span>
+        }
 <span class="nc" id="L893">        loTrans.saveTransaction();</span>
 
 <span class="nc" id="L895">        poJSON = statusChange(poMaster.getTable(),</span>
 <span class="nc" id="L896">                (String) poMaster.getValue(&quot;sTransNox&quot;),</span>
-                &quot;CancelTransaction&quot;,
-                POCancellationStatus.CANCELLED,
-                false, true);
+<span class="nc" id="L897">                &quot;CancelTransaction&quot;,</span>
+<span class="nc" id="L898">                POCancellationStatus.CANCELLED,</span>
+<span class="nc" id="L899">                false, true);</span>
 <span class="nc bnc" id="L900" title="All 2 branches missed.">        if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L901">            poGRider.rollbackTrans();</span>
 <span class="nc" id="L902">            return poJSON;</span>
@@ -1035,9 +1035,9 @@ import org.json.simple.parser.ParseException;
 
 <span class="nc" id="L1036">        poJSON = statusChange(poMaster.getTable(),</span>
 <span class="nc" id="L1037">                (String) poMaster.getValue(&quot;sTransNox&quot;),</span>
-                &quot;VoidTransaction&quot;,
-                POCancellationStatus.VOID,
-                false, true);
+<span class="nc" id="L1038">                &quot;VoidTransaction&quot;,</span>
+<span class="nc" id="L1039">                POCancellationStatus.VOID,</span>
+<span class="nc" id="L1040">                false, true);</span>
 <span class="nc bnc" id="L1041" title="All 2 branches missed.">        if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L1042">            poGRider.rollbackTrans();</span>
 <span class="nc" id="L1043">            return poJSON;</span>
@@ -1070,7 +1070,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L1070">                        lsCondition = lsCondition + &quot;, &quot; + SQLUtil.toSQL(Character.toString(this.psTranStat.charAt(lnCtr)));</span>
                     }
 <span class="nc" id="L1072">                    lsCondition = &quot;a.cTranStat IN (&quot; + lsCondition.substring(2) + &quot;)&quot;;</span>
-                } else {
+<span class="nc" id="L1073">                } else {</span>
 <span class="nc" id="L1074">                    lsCondition = &quot;a.cTranStat = &quot; + SQLUtil.toSQL(this.psTranStat);</span>
                 }
 <span class="nc" id="L1076">                lsSQL = MiscUtil.addCondition(lsSQL, lsCondition);</span>
@@ -1083,13 +1083,13 @@ import org.json.simple.parser.ParseException;
 <span class="nc bnc" id="L1083" title="All 2 branches missed.">            if (!psCategorCD.isEmpty()) {</span>
 <span class="nc" id="L1084">                lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sCategrCd = &quot; + SQLUtil.toSQL(psCategorCD));</span>
             }
-<span class="nc bnc" id="L1086" title="All 4 branches missed.">            poJSON = ShowDialogFX.Search(poGRider,</span>
-                    lsSQL,
-                    value,
-                    &quot;Transaction No»Reference No»Supplier»Date&quot;,
-                    &quot;sTransNox»sReferNox»sCompnyNm»dTransact&quot;,
-                    &quot;a.sTransNox»c.sReferNox»b.sCompnyNm»a.dTransact&quot;,
-                    byExact ? (byCode ? 0 : 1) : 2);
+<span class="nc" id="L1086">            poJSON = ShowDialogFX.Search(poGRider,</span>
+<span class="nc" id="L1087">                    lsSQL,</span>
+<span class="nc" id="L1088">                    value,</span>
+<span class="nc" id="L1089">                    &quot;Transaction No»Reference No»Supplier»Date&quot;,</span>
+<span class="nc" id="L1090">                    &quot;sTransNox»sReferNox»sCompnyNm»dTransact&quot;,</span>
+<span class="nc" id="L1091">                    &quot;a.sTransNox»c.sReferNox»b.sCompnyNm»a.dTransact&quot;,</span>
+<span class="nc bnc" id="L1092" title="All 4 branches missed.">                    byExact ? (byCode ? 0 : 1) : 2);</span>
 
 <span class="nc bnc" id="L1094" title="All 2 branches missed.">            if (poJSON != null) {</span>
 <span class="nc bnc" id="L1095" title="All 2 branches missed.">                if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
@@ -1149,13 +1149,13 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L1149">        lsSQL = MiscUtil.addCondition(lsSQL, &quot; a.cTranstat IN ( &quot; + SQLUtil.toSQL(PurchaseOrderStatus.APPROVED) + &quot; ,&quot; + SQLUtil.toSQL(PurchaseOrderStatus.POSTED) + &quot;)&quot;);</span>
 
 <span class="nc" id="L1151">        poJSON = new JSONObject();</span>
-<span class="nc bnc" id="L1152" title="All 2 branches missed.">        poJSON = ShowDialogFX.Search(poGRider,</span>
-                lsSQL,
-                value,
-                &quot;Stock ID»Barcode»Description»Brand»Model»Color&quot;,
-                &quot;a.sStockIDx»sBarCodex»xDescript»xBrandNme»xModelNme»xColorNme&quot;,
-                &quot;a.sStockIDx»sBarCodex»d.sDescript»e.sDescript»f.sDescript»g.sDescript&quot;,
-                byCode ? 1 : 2);
+<span class="nc" id="L1152">        poJSON = ShowDialogFX.Search(poGRider,</span>
+<span class="nc" id="L1153">                lsSQL,</span>
+<span class="nc" id="L1154">                value,</span>
+<span class="nc" id="L1155">                &quot;Stock ID»Barcode»Description»Brand»Model»Color&quot;,</span>
+<span class="nc" id="L1156">                &quot;a.sStockIDx»sBarCodex»xDescript»xBrandNme»xModelNme»xColorNme&quot;,</span>
+<span class="nc" id="L1157">                &quot;a.sStockIDx»sBarCodex»d.sDescript»e.sDescript»f.sDescript»g.sDescript&quot;,</span>
+<span class="nc bnc" id="L1158" title="All 2 branches missed.">                byCode ? 1 : 2);</span>
 
 <span class="nc bnc" id="L1160" title="All 2 branches missed.">        if (poJSON != null) {</span>
 <span class="nc" id="L1161">            poJSON = loBrowse.openRecord((String) this.poJSON.get(&quot;sTransNox&quot;));</span>
@@ -1203,13 +1203,13 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L1203">        lsSQL = MiscUtil.addCondition(lsSQL, &quot; a.cTranstat IN ( &quot; + SQLUtil.toSQL(PurchaseOrderStatus.APPROVED) + &quot; ,&quot; + SQLUtil.toSQL(PurchaseOrderStatus.POSTED) + &quot;)&quot;);</span>
 <span class="nc" id="L1204">        lsSQL = MiscUtil.addCondition(lsSQL, &quot;(b.nReceived + b.nCancelld) &lt; b.nQuantity  &quot;);</span>
 
-<span class="nc bnc" id="L1206" title="All 4 branches missed.">        poJSON = ShowDialogFX.Search(poGRider,</span>
-                lsSQL,
-                value,
-                &quot;Transaction No»Refernce No»Destination&quot;,
-                &quot;sTransNox»sReferNox»xDestinat&quot;,
-                &quot;a.sTransNox»a.sReferNox»c.sBranchNm&quot;,
-                byExact ? (byCode ? 0 : 1) : 2);
+<span class="nc" id="L1206">        poJSON = ShowDialogFX.Search(poGRider,</span>
+<span class="nc" id="L1207">                lsSQL,</span>
+<span class="nc" id="L1208">                value,</span>
+<span class="nc" id="L1209">                &quot;Transaction No»Refernce No»Destination&quot;,</span>
+<span class="nc" id="L1210">                &quot;sTransNox»sReferNox»xDestinat&quot;,</span>
+<span class="nc" id="L1211">                &quot;a.sTransNox»a.sReferNox»c.sBranchNm&quot;,</span>
+<span class="nc bnc" id="L1212" title="All 4 branches missed.">                byExact ? (byCode ? 0 : 1) : 2);</span>
 
 <span class="nc bnc" id="L1214" title="All 2 branches missed.">        if (poJSON != null) {</span>
 <span class="nc" id="L1215">            poJSON = loBrowse.openRecord((String) this.poJSON.get(&quot;sBranchCd&quot;));</span>
@@ -1258,8 +1258,8 @@ import org.json.simple.parser.ParseException;
 
 <span class="nc" id="L1259">        ResultSet loRS = poGRider.executeQuery(lsSQL);</span>
 
-<span class="nc bnc" id="L1261" title="All 2 branches missed.">        if (MiscUtil.RecordCount(loRS)</span>
-                &lt;= 0) {
+<span class="nc" id="L1261">        if (MiscUtil.RecordCount(loRS)</span>
+<span class="nc bnc" id="L1262" title="All 2 branches missed.">                &lt;= 0) {</span>
 <span class="nc" id="L1263">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="nc" id="L1264">            poJSON.put(&quot;message&quot;, &quot;No record found.&quot;);</span>
 <span class="nc" id="L1265">            return poJSON;</span>
@@ -1284,10 +1284,10 @@ import org.json.simple.parser.ParseException;
 
                 // Mark this transaction as processed
 <span class="nc" id="L1286">                processedTrans.add(transNo);</span>
-            } else {
+<span class="nc" id="L1287">            } else {</span>
 <span class="nc" id="L1288">                return poJSON;</span>
             }
-<span class="nc" id="L1290">        }</span>
+        }
 
 <span class="nc" id="L1292">        poJSON = new JSONObject();</span>
 <span class="nc" id="L1293">        poJSON.put(&quot;result&quot;, &quot;success&quot;);</span>
@@ -1348,7 +1348,7 @@ import org.json.simple.parser.ParseException;
             }
 <span class="nc" id="L1349">            getMaster().setSourceNo(loPurchase.Master().getTransactionNo());</span>
 <span class="nc" id="L1350">            getMaster().setSupplierID(loPurchase.Master().getSupplierID());</span>
-        } else {
+<span class="nc" id="L1351">        } else {</span>
 <span class="nc" id="L1352">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="nc" id="L1353">            poJSON.put(&quot;message&quot;, &quot;Unable to Retrieve Detail&quot;);</span>
 <span class="nc" id="L1354">            return poJSON;</span>
@@ -1406,14 +1406,14 @@ import org.json.simple.parser.ParseException;
                     }
                 }
             }
-        } else {
+<span class="nc" id="L1409">        } else {</span>
 <span class="nc" id="L1410">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 //            poJSON.put(&quot;message&quot;, &quot;Unable to Retrieve Detail&quot;);
 <span class="nc" id="L1412">            return poJSON;</span>
         }
 
 <span class="nc" id="L1415">        poJSON.put(</span>
-                &quot;result&quot;, &quot;success&quot;);
+<span class="nc" id="L1416">                &quot;result&quot;, &quot;success&quot;);</span>
         // poJSON.put(&quot;message&quot;, &quot;Detail added successfully.&quot;);
 <span class="nc" id="L1418">        return poJSON;</span>
     }
@@ -1436,7 +1436,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L1436">                    lsCondition = lsCondition + &quot;, &quot; + SQLUtil.toSQL(Character.toString(this.psTranStat.charAt(lnCtr)));</span>
                 }
 <span class="nc" id="L1438">                lsCondition = &quot;a.cTranStat IN (&quot; + lsCondition.substring(2) + &quot;)&quot;;</span>
-            } else {
+<span class="nc" id="L1439">            } else {</span>
 <span class="nc" id="L1440">                lsCondition = &quot;a.cTranStat = &quot; + SQLUtil.toSQL(this.psTranStat);</span>
             }
 <span class="nc" id="L1442">            lsSQL = MiscUtil.addCondition(lsSQL, lsCondition);</span>
@@ -1453,8 +1453,8 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L1453">        lsSQL = MiscUtil.addCondition(lsSQL, &quot;LEFT(a.sTransNox,4) =&quot; + SQLUtil.toSQL(poGRider.getBranchCode()));</span>
 <span class="nc" id="L1454">        ResultSet loRS = poGRider.executeQuery(lsSQL);</span>
 
-<span class="nc bnc" id="L1456" title="All 2 branches missed.">        if (MiscUtil.RecordCount(loRS)</span>
-                &lt;= 0) {
+<span class="nc" id="L1456">        if (MiscUtil.RecordCount(loRS)</span>
+<span class="nc bnc" id="L1457" title="All 2 branches missed.">                &lt;= 0) {</span>
 <span class="nc" id="L1458">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="nc" id="L1459">            poJSON.put(&quot;message&quot;, &quot;No record found.&quot;);</span>
 <span class="nc" id="L1460">            return poJSON;</span>
@@ -1466,10 +1466,10 @@ import org.json.simple.parser.ParseException;
 
 <span class="nc bnc" id="L1467" title="All 2 branches missed.">            if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L1468">                paMaster.add((Model) loObject);</span>
-            } else {
+<span class="nc" id="L1469">            } else {</span>
 <span class="nc" id="L1470">                return poJSON;</span>
             }
-<span class="nc" id="L1472">        }</span>
+        }
 
 <span class="nc" id="L1474">        poJSON = new JSONObject();</span>
 <span class="nc" id="L1475">        poJSON.put(&quot;result&quot;, &quot;success&quot;);</span>

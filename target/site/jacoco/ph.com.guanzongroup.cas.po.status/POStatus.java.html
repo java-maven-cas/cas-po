@@ -64,8 +64,8 @@
 
     /** Whether the stored code is a pending letter ('A'..'Z'). */
     public static boolean isPending(String fsCode) {
-<span class="pc bpc" id="L67" title="2 of 4 branches missed.">        return fsCode != null &amp;&amp; fsCode.length() == 1</span>
-<span class="pc bpc" id="L68" title="1 of 4 branches missed.">                &amp;&amp; fsCode.charAt(0) &gt;= 'A' &amp;&amp; fsCode.charAt(0) &lt;= 'Z';</span>
+<span class="pc bpc" id="L67" title="3 of 6 branches missed.">        return fsCode != null &amp;&amp; fsCode.length() == 1</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">                &amp;&amp; fsCode.charAt(0) &gt;= 'A' &amp;&amp; fsCode.charAt(0) &lt;= 'Z';</span>
     }
 
     // =====================================================================

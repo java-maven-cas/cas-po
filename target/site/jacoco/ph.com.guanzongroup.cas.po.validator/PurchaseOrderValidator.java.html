@@ -117,7 +117,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
         }
 <span class="fc bfc" id="L118" title="All 2 branches covered.">        for (Object loItem : faSource) {</span>
 <span class="fc" id="L119">            faTarget.add((Model_PO_Detail) loItem);</span>
-<span class="fc" id="L120">        }</span>
+        }
 <span class="fc" id="L121">    }</span>
 
     // =====================================================================
@@ -409,14 +409,14 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="nc" id="L409">                loJSON = validateStockRequestLine(loDetail);</span>
 <span class="nc bnc" id="L410" title="All 2 branches missed.">            } else if (PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode())) {</span>
 <span class="nc" id="L411">                loJSON = validateQuotationNotOrdered(loDetail.getSouceNo());</span>
-            } else {
+<span class="nc" id="L412">            } else {</span>
 <span class="nc" id="L413">                loJSON = success();</span>
             }
 
 <span class="nc bnc" id="L416" title="All 2 branches missed.">            if (!isSuccess(loJSON)) {</span>
 <span class="nc" id="L417">                return loJSON;</span>
             }
-<span class="nc" id="L419">        }</span>
+        }
 
         //industry may add more source-line checks
 <span class="nc" id="L422">        JSONObject loJSON = industrySourceLineRules();</span>
@@ -553,7 +553,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="fc bfc" id="L553" title="All 2 branches covered.">                if (lnZeroRow == -1) {</span>
 <span class="fc" id="L554">                    lnZeroRow = lnRow;</span>
                 }
-            } else {
+<span class="fc" id="L556">            } else {</span>
 <span class="fc" id="L557">                lbHasNonZero = true;</span>
             }
         }
@@ -567,7 +567,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="fc" id="L567">            loJSON = error(&quot;Some items have zero quantity. Please review.&quot;);</span>
 <span class="fc" id="L568">            loJSON.put(&quot;tableRow&quot;, lnZeroRow);</span>
 <span class="fc" id="L569">            loJSON.put(&quot;warning&quot;, &quot;false&quot;);</span>
-        } else {
+<span class="fc" id="L570">        } else {</span>
 <span class="fc" id="L571">            loJSON = success();</span>
 <span class="fc" id="L572">            loJSON.put(&quot;message&quot;, &quot;All items have valid quantities.&quot;);</span>
 <span class="fc" id="L573">            loJSON.put(&quot;tableRow&quot;, lnLastRow);</span>
@@ -639,7 +639,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="fc" id="L639">        List&lt;SavedLine&gt; laLines = new ArrayList&lt;&gt;();</span>
 <span class="fc bfc" id="L640" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : faSavedDetail) {</span>
 <span class="fc" id="L641">            laLines.add(new SavedLine(loDetail.getStockID(), num(loDetail.getQuantity())));</span>
-<span class="fc" id="L642">        }</span>
+        }
 <span class="fc" id="L643">        return validateReturnedEditLines(foSaved, laLines);</span>
     }
 
@@ -740,8 +740,8 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="fc bfc" id="L740" title="All 2 branches covered.">        if (!foVariance.isFullyQuoted()) {</span>
 <span class="fc" id="L741">            return true;</span>
         }
-<span class="fc bfc" id="L743" title="All 2 branches covered.">        return foVariance.nMaxQtyDiffPct &gt; getQuantityTolerancePct()</span>
-<span class="fc bfc" id="L744" title="All 2 branches covered.">                || foVariance.nMaxPriceDiffPct &gt; getPriceTolerancePct();</span>
+<span class="fc bfc" id="L743" title="All 4 branches covered.">        return foVariance.nMaxQtyDiffPct &gt; getQuantityTolerancePct()</span>
+<span class="fc" id="L744">                || foVariance.nMaxPriceDiffPct &gt; getPriceTolerancePct();</span>
     }
 
     /** Remarks attached to the authorization request. */
@@ -815,7 +815,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="nc" id="L815">                loVariance.nMaxQtyDiffPct = Math.max(loVariance.nMaxQtyDiffPct, Math.abs(loRS.getDouble(&quot;nQtyxDiff&quot;)));</span>
 <span class="nc" id="L816">                loVariance.nMaxPriceDiffPct = Math.max(loVariance.nMaxPriceDiffPct, Math.abs(loRS.getDouble(&quot;nPrceDiff&quot;)));</span>
             }
-        } finally {
+<span class="nc" id="L818">        } finally {</span>
 <span class="nc" id="L819">            loRS.close();</span>
         }
 <span class="nc" id="L821">        return loVariance;</span>

@@ -186,7 +186,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 
     public JSONObject ConfirmTransaction(String remarks) throws ParseException, SQLException, CloneNotSupportedException, GuanzonException {
 <span class="fc" id="L188">        return result(changeStatus(PurchaseOrderStatus.CONFIRMED, remarks, remarks,</span>
-                &quot;ConfirmTransaction&quot;, &quot;Transaction confirmed successfully.&quot;, true));
+<span class="fc" id="L189">                &quot;ConfirmTransaction&quot;, &quot;Transaction confirmed successfully.&quot;, true));</span>
     }
 
     /**
@@ -196,7 +196,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      */
     public JSONObject ApproveTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
 <span class="fc" id="L198">        JSONObject loJSON = changeStatus(PurchaseOrderStatus.APPROVED, remarks, &quot;Approval matrix&quot;,</span>
-                &quot;Approve Transaction&quot;, &quot;Transaction approved successfully.&quot;, true);
+<span class="fc" id="L199">                &quot;Approve Transaction&quot;, &quot;Transaction approved successfully.&quot;, true);</span>
 
 <span class="fc bfc" id="L201" title="All 2 branches covered.">        if (&quot;matrix&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
 <span class="fc" id="L202">            loJSON = successJSON(&quot;Transaction approving request submitted successfully.&quot;);</span>
@@ -206,18 +206,18 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 
     public JSONObject CancelTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
 <span class="fc" id="L208">        return result(changeStatus(PurchaseOrderStatus.CANCELLED, remarks, remarks,</span>
-                &quot;Cancel Transaction&quot;, &quot;Transaction cancelled successfully.&quot;, true));
+<span class="fc" id="L209">                &quot;Cancel Transaction&quot;, &quot;Transaction cancelled successfully.&quot;, true));</span>
     }
 
     public JSONObject PostTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         //when called with a parent, the parent owns the DB transaction
-<span class="pc bpc" id="L214" title="1 of 2 branches missed.">        return result(changeStatus(PurchaseOrderStatus.POSTED, remarks, remarks,</span>
-                &quot;Post Transaction&quot;, &quot;Transaction posted successfully.&quot;, !pbWthParent));
+<span class="fc" id="L214">        return result(changeStatus(PurchaseOrderStatus.POSTED, remarks, remarks,</span>
+<span class="pc bpc" id="L215" title="1 of 2 branches missed.">                &quot;Post Transaction&quot;, &quot;Transaction posted successfully.&quot;, !pbWthParent));</span>
     }
 
     public JSONObject VoidTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
 <span class="fc" id="L219">        return result(changeStatus(PurchaseOrderStatus.VOID, remarks, remarks,</span>
-                &quot;Void Transaction&quot;, &quot;Transaction voided successfully.&quot;, true));
+<span class="fc" id="L220">                &quot;Void Transaction&quot;, &quot;Transaction voided successfully.&quot;, true));</span>
     }
 
     /**
@@ -410,7 +410,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc bfc" id="L410" title="All 2 branches covered.">        } else if (PurchaseOrderStatus.CANCELLED.equals(fsStatus)</span>
 <span class="fc bfc" id="L411" title="All 2 branches covered.">                &amp;&amp; PurchaseOrderStatus.APPROVED.equalsIgnoreCase((String) poMaster.getValue(&quot;cTranStat&quot;))) {</span>
 <span class="fc" id="L412">            lbReverse = true;</span>
-        } else {
+<span class="fc" id="L413">        } else {</span>
 <span class="fc" id="L414">            return successJSON();</span>
         }
 
@@ -420,7 +420,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc" id="L420">            Model_PO_Detail detail = (Model_PO_Detail) loDetail;</span>
 <span class="fc" id="L421">            loTrans.addDetail((String) poMaster.getValue(&quot;sIndstCdx&quot;), detail.getStockID(), &quot;0&quot;, 0,</span>
 <span class="fc" id="L422">                    detail.getQuantity().doubleValue(), detail.getUnitPrice().doubleValue());</span>
-<span class="fc" id="L423">        }</span>
+        }
 <span class="fc" id="L424">        loTrans.saveTransaction();</span>
 <span class="fc" id="L425">        return successJSON();</span>
     }
@@ -652,11 +652,11 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
         double lnValue;
         try {
 <span class="pc bpc" id="L654" title="1 of 4 branches missed.">            lnValue = fsValue == null || fsValue.trim().isEmpty()</span>
-                    ? 0.0
+<span class="fc" id="L655">                    ? 0.0</span>
 <span class="fc" id="L656">                    : new BigDecimal(fsValue.replace(&quot;,&quot;, &quot;&quot;).trim()).doubleValue();</span>
 <span class="fc" id="L657">        } catch (NumberFormatException ex) {</span>
 <span class="fc" id="L658">            return result(resetAmount(foSetter, errorJSON(&quot;Invalid amount: &quot; + fsValue)));</span>
-<span class="fc" id="L659">        }</span>
+        }
 
 <span class="fc" id="L661">        JSONObject loJSON = foRule.check(lnValue);</span>
 <span class="fc bfc" id="L662" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
@@ -745,7 +745,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc bfc" id="L745" title="All 2 branches covered.">            while (loRS.next()) {</span>
 <span class="fc" id="L746">                laLines.add(new PurchaseOrderValidator.SavedLine(loRS.getString(&quot;sStockIDx&quot;), loRS.getDouble(&quot;nQuantity&quot;)));</span>
             }
-        } finally {
+<span class="fc" id="L748">        } finally {</span>
 <span class="fc" id="L749">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L751">        return rules().validateReturnedEditLines(loSaved, laLines);</span>
@@ -946,10 +946,10 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 
     protected PurchaseOrderSuggestions createSuggestions() {
 <span class="fc" id="L948">        return new PurchaseOrderSuggestions(this,</span>
-<span class="nc" id="L949">                () -&gt; poGRider,</span>
-<span class="nc" id="L950">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
-<span class="nc" id="L951">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
-<span class="nc" id="L952">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
+<span class="pc" id="L949">                () -&gt; poGRider,</span>
+<span class="pc" id="L950">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L951">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L952">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
     }
 
     /** Auto-suggest lists for the searchable fields. */
@@ -968,9 +968,9 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 
     protected PurchaseOrderSearch createSearch() {
 <span class="fc" id="L970">        return new PurchaseOrderSearch(this,</span>
-<span class="nc" id="L971">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
-<span class="nc" id="L972">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
-<span class="nc" id="L973">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
+<span class="pc" id="L971">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L972">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L973">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
     }
 
     public PurchaseOrderSearch Search() {
@@ -1021,7 +1021,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc bfc" id="L1021" title="All 2 branches covered.">                    || ((Number) loQuantity).doubleValue() &lt;= 0.00) {</span>
 <span class="fc" id="L1022">                loIterator.remove();</span>
             }
-<span class="fc" id="L1024">        }</span>
+        }
 
 <span class="fc bfc" id="L1026" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt;= getDetailCount() - 1; lnCtr++) {</span>
 <span class="fc" id="L1027">            Detail(lnCtr).setTransactionNo(Master().getTransactionNo());</span>
@@ -1188,7 +1188,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc" id="L1188">            poGRider.rollbackTrans();</span>
 <span class="fc" id="L1189">        } catch (Exception ex) {</span>
 <span class="fc" id="L1190">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, &quot;Rollback failed&quot;, ex);</span>
-<span class="fc" id="L1191">        }</span>
+        }
 <span class="fc" id="L1192">    }</span>
 
     /** Sets the inherited poJSON (for code that still reads it) and returns the same result. */

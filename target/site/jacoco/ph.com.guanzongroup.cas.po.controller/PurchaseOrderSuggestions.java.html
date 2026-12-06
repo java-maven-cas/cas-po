@@ -49,8 +49,8 @@ public class PurchaseOrderSuggestions {
     private final Supplier&lt;InvControllers&gt; poInventory;
     private final Supplier&lt;ClientControllers&gt; poClients;
 
-    public PurchaseOrderSuggestions(PurchaseOrder foPO, Supplier&lt;GRiderCAS&gt; foGRider, Supplier&lt;ParamControllers&gt; foParams,
-<span class="fc" id="L53">            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {</span>
+<span class="fc" id="L52">    public PurchaseOrderSuggestions(PurchaseOrder foPO, Supplier&lt;GRiderCAS&gt; foGRider, Supplier&lt;ParamControllers&gt; foParams,</span>
+            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {
 <span class="fc" id="L54">        poPO = foPO;</span>
 <span class="fc" id="L55">        poGRider = foGRider;</span>
 <span class="fc" id="L56">        poParams = foParams;</span>
@@ -158,7 +158,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L158">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sCategCd1 = &quot; + SQLUtil.toSQL(lsCategory));</span>
         }
 <span class="fc" id="L160">        lsSQL = MiscUtil.addCondition(lsSQL, fsMatch)</span>
-                + &quot; GROUP BY a.sStockIDx ORDER BY &quot; + fsOrder + &quot; LIMIT &quot; + LIMIT;
+<span class="fc" id="L161">                + &quot; GROUP BY a.sStockIDx ORDER BY &quot; + fsOrder + &quot; LIMIT &quot; + LIMIT;</span>
 
 <span class="fc" id="L163">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
 <span class="fc" id="L164">        ResultSet loRS = poGRider.get().executeQuery(lsSQL);</span>
@@ -168,7 +168,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L168">                        loRS.getString(&quot;sDescript&quot;), loRS.getString(&quot;xMeasurNm&quot;),</span>
 <span class="fc" id="L169">                        join(loRS.getString(&quot;xBrandNme&quot;), loRS.getString(&quot;xModelNme&quot;))));</span>
             }
-        } finally {
+<span class="fc" id="L171">        } finally {</span>
 <span class="fc" id="L172">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L174">        return laList;</span>
@@ -182,10 +182,10 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L182">        ResultSet loRS = poGRider.get().executeQuery(fsSQL);</span>
         try {
 <span class="pc bpc" id="L184" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
-<span class="pc bpc" id="L185" title="1 of 2 branches missed.">                laList.add(new Suggestion(loRS.getString(fsId), loRS.getString(fsCode), loRS.getString(fsName),</span>
-<span class="fc" id="L186">                        fsDetail == null ? null : loRS.getString(fsDetail)));</span>
+<span class="fc" id="L185">                laList.add(new Suggestion(loRS.getString(fsId), loRS.getString(fsCode), loRS.getString(fsName),</span>
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">                        fsDetail == null ? null : loRS.getString(fsDetail)));</span>
             }
-        } finally {
+<span class="fc" id="L188">        } finally {</span>
 <span class="fc" id="L189">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L191">        return laList;</span>

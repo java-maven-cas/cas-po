@@ -46,7 +46,7 @@ public final class PurchaseOrderQueries {
 <span class="fc" id="L46">            return &quot;&quot;;</span>
         }
 <span class="pc bpc" id="L48" title="1 of 4 branches missed.">        String lsPending = fsPendingCodes == null || fsPendingCodes.isEmpty()</span>
-                ? &quot;&quot;
+<span class="fc" id="L49">                ? &quot;&quot;</span>
 <span class="fc" id="L50">                : &quot; OR (ASCII(&quot; + fsColumn + &quot;) - 64) IN (&quot; + quoteEach(fsPendingCodes) + &quot;)&quot;;</span>
 <span class="fc" id="L51">        return &quot;( &quot; + statusIn(fsColumn, fsCodes) + lsPending + &quot; )&quot;;</span>
     }
@@ -183,8 +183,8 @@ public final class PurchaseOrderQueries {
 <span class="fc" id="L183">                + &quot; WHERE b.sSourceNo = &quot; + SQLUtil.toSQL(fsSourceNo)</span>
 <span class="fc" id="L184">                + &quot; AND b.sStockIDx = &quot; + SQLUtil.toSQL(fsStockId)</span>
 <span class="fc" id="L185">                + &quot; AND b.sSourceCd = &quot; + SQLUtil.toSQL(fsSourceCode)</span>
-<span class="pc bpc" id="L186" title="1 of 2 branches missed.">                + &quot; AND &quot; + statusIn(&quot;a.cTranStat&quot;, PurchaseOrderStatus.CONFIRMED + PurchaseOrderStatus.APPROVED)</span>
-<span class="fc" id="L187">                + (fsExcludeTransNo == null ? &quot;&quot; : &quot; AND a.sTransNox &lt;&gt; &quot; + SQLUtil.toSQL(fsExcludeTransNo));</span>
+<span class="fc" id="L186">                + &quot; AND &quot; + statusIn(&quot;a.cTranStat&quot;, PurchaseOrderStatus.CONFIRMED + PurchaseOrderStatus.APPROVED)</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">                + (fsExcludeTransNo == null ? &quot;&quot; : &quot; AND a.sTransNox &lt;&gt; &quot; + SQLUtil.toSQL(fsExcludeTransNo));</span>
     }
 
     // =====================================================================

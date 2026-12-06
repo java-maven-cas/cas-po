@@ -552,12 +552,19 @@ public final class JFXUtil {
 
     /** Sets the items of several combo boxes and selects the first item. */
     @SafeVarargs
-    public static <T> void setComboBoxItems(Pairs<javafx.collections.ObservableList<T>, javafx.scene.control.ComboBox<T>>... comboPairs) {
-        for (Pairs<javafx.collections.ObservableList<T>, javafx.scene.control.ComboBox<T>> pair : comboPairs) {
-            pair.value.getItems().clear();
-            pair.value.setItems(pair.key);
-            if (!pair.key.isEmpty()) {
-                pair.value.getSelectionModel().select(0);
+    /*
+     * Each pair keeps its own item type. The wildcards let javac and the Eclipse compiler (VS Code) accept
+     * pairs of different types in one call; the old single <T> made Eclipse refuse it.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void setComboBoxItems(Pairs<? extends javafx.collections.ObservableList, ? extends javafx.scene.control.ComboBox>... comboPairs) {
+        for (Pairs<? extends javafx.collections.ObservableList, ? extends javafx.scene.control.ComboBox> pair : comboPairs) {
+            javafx.collections.ObservableList list = pair.key;
+            javafx.scene.control.ComboBox cb = pair.value;
+            cb.getItems().clear();
+            cb.setItems(list);
+            if (!list.isEmpty()) {
+                cb.getSelectionModel().select(0);
             }
         }
     }

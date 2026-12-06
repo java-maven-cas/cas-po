@@ -53,8 +53,8 @@ public class PurchaseOrderAdvancePayment {
 <span class="fc" id="L53">        this(foPO, foGRider, foCashflow, PaymentRequestWriters::registered);</span>
 <span class="fc" id="L54">    }</span>
 
-    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier&lt;FundControllers&gt; foCashflow,
-<span class="fc" id="L57">            Supplier&lt;PaymentRequestWriter&gt; foWriter) {</span>
+<span class="fc" id="L56">    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier&lt;FundControllers&gt; foCashflow,</span>
+            Supplier&lt;PaymentRequestWriter&gt; foWriter) {
 <span class="fc" id="L58">        poPO = foPO;</span>
 <span class="fc" id="L59">        poGRider = foGRider;</span>
 <span class="fc" id="L60">        poCashflow = foCashflow;</span>
@@ -64,9 +64,9 @@ public class PurchaseOrderAdvancePayment {
     /** Whether the PO asks for an advance payment with a rate or an amount. */
     public boolean isRequired() {
 <span class="fc" id="L66">        Model_PO_Master loMaster = poPO.Master();</span>
-<span class="fc bfc" id="L67" title="All 2 branches covered.">        return loMaster.getWithAdvPaym()</span>
+<span class="pc bpc" id="L67" title="2 of 4 branches missed.">        return loMaster.getWithAdvPaym()</span>
 <span class="pc bpc" id="L68" title="1 of 2 branches missed.">                &amp;&amp; (money(loMaster.getDownPaymentRatesAmount()).signum() &gt; 0</span>
-<span class="pc bnc" id="L69" title="All 2 branches missed.">                || money(loMaster.getDownPaymentRatesPercentage()).signum() &gt; 0);</span>
+<span class="nc" id="L69">                || money(loMaster.getDownPaymentRatesPercentage()).signum() &gt; 0);</span>
     }
 
     /** Advance payment amount: net total x rate% + fixed amount. */
@@ -126,9 +126,9 @@ public class PurchaseOrderAdvancePayment {
 <span class="fc" id="L126">                    loMaster.getCompanyID(),</span>
 <span class="fc" id="L127">                    poPO.getSourceCode(),</span>
 <span class="fc" id="L128">                    loMaster.getTransactionNo(),</span>
-                    psPayeeId,
+<span class="fc" id="L129">                    psPayeeId,</span>
 <span class="fc" id="L130">                    getAmount().doubleValue(),</span>
-                    PurchaseOrderStatus.CONFIRMED);
+<span class="fc" id="L131">                    PurchaseOrderStatus.CONFIRMED);</span>
 
 <span class="fc" id="L133">            poPaymentRequest = loWriter.prepare(poGRider, loPayment);</span>
 <span class="fc" id="L134">            return success();</span>

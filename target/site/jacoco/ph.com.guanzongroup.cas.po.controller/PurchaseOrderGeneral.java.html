@@ -271,10 +271,10 @@ import ph.com.guanzongroup.cas.fund.services.FundControllers;
 <span class="fc" id="L271">        LOG.log(Level.FINE, lsSQL);</span>
 
 <span class="fc" id="L273">        JSONObject loPicked = prompt().browse(poGRider, lsSQL, fsValue,</span>
-                &quot;Transaction Date»Transaction No»Reference No»Company»Supplier&quot;,
-                &quot;dTransact»sTransNox»a.sReferNox»c.sCompnyNm»e.sCompnyNm&quot;,
-                &quot;dTransact»sTransNox»a.sReferNox»e.sCompnyNm&quot;,
-                fnSort);
+<span class="fc" id="L274">                &quot;Transaction Date»Transaction No»Reference No»Company»Supplier&quot;,</span>
+<span class="fc" id="L275">                &quot;dTransact»sTransNox»a.sReferNox»c.sCompnyNm»e.sCompnyNm&quot;,</span>
+<span class="fc" id="L276">                &quot;dTransact»sTransNox»a.sReferNox»e.sCompnyNm&quot;,</span>
+<span class="fc" id="L277">                fnSort);</span>
 <span class="fc bfc" id="L278" title="All 2 branches covered.">        if (loPicked == null) {</span>
 <span class="fc" id="L279">            return result(errorJSON(&quot;No record loaded.&quot;));</span>
         }
@@ -313,8 +313,8 @@ import ph.com.guanzongroup.cas.fund.services.FundControllers;
 <span class="fc" id="L313">                loRow.put(&quot;sBranchNm&quot;, loRS.getString(&quot;sBranchNm&quot;));</span>
 <span class="fc" id="L314">                loRow.put(&quot;cTranStat&quot;, loRS.getString(&quot;cTranStat&quot;));</span>
 <span class="fc" id="L315">                laRows.add(loRow);</span>
-<span class="fc" id="L316">            }</span>
-        } finally {
+            }
+<span class="fc" id="L317">        } finally {</span>
 <span class="fc" id="L318">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L320">        JSONObject loJSON = successJSON(&quot;Record loaded successfully.&quot;);</span>
@@ -348,8 +348,8 @@ import ph.com.guanzongroup.cas.fund.services.FundControllers;
 <span class="fc" id="L348">                Model_PO_Master loMaster = new PurchaseOrderModels(poGRider).PurchaseOrderMaster();</span>
 <span class="fc" id="L349">                loMaster.openRecord(loRS.getString(&quot;sTransNox&quot;));</span>
 <span class="fc" id="L350">                paPOMaster.add(loMaster);</span>
-<span class="fc" id="L351">            }</span>
-        } finally {
+            }
+<span class="fc" id="L352">        } finally {</span>
 <span class="fc" id="L353">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L355">        return successJSON(&quot;Record loaded successfully.&quot;);</span>
@@ -623,7 +623,7 @@ import ph.com.guanzongroup.cas.fund.services.FundControllers;
 <span class="fc bfc" id="L623" title="All 2 branches covered.">            while (loRS.next()) {</span>
 <span class="fc" id="L624">                laData.add(foReader.read(loRS));</span>
             }
-        } finally {
+<span class="fc" id="L626">        } finally {</span>
 <span class="fc" id="L627">            MiscUtil.close(loRS);</span>
         }
 
@@ -637,9 +637,9 @@ import ph.com.guanzongroup.cas.fund.services.FundControllers;
     // =====================================================================
     protected PurchaseOrderSourceDocuments createSourceDocuments() {
 <span class="fc" id="L639">        return new PurchaseOrderSourceDocuments(this, poGRider,</span>
-<span class="nc" id="L640">                () -&gt; new InvWarehouseControllers(poGRider, logwrapr),</span>
-<span class="nc" id="L641">                () -&gt; new QuotationControllers(poGRider, logwrapr), //QUOTATION LINK (cas-poqt)</span>
-                this::AddDetail);
+<span class="pc" id="L640">                () -&gt; new InvWarehouseControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L641">                () -&gt; new QuotationControllers(poGRider, logwrapr), //QUOTATION LINK (cas-poqt)</span>
+<span class="fc" id="L642">                this::AddDetail);</span>
     }
 
     protected PurchaseOrderPrinter createPrinter() {

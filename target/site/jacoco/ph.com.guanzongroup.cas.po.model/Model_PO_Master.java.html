@@ -93,7 +93,7 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 <span class="nc" id="L93">        } catch (SQLException e) {</span>
 <span class="nc" id="L94">            logInitError(e);</span>
 <span class="nc" id="L95">            System.exit(1);</span>
-<span class="nc" id="L96">        }</span>
+        }
 <span class="nc" id="L97">    }</span>
 
     /** Logs a failed initialize (the log wrapper is often not set on models). */
@@ -453,7 +453,7 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 <span class="nc" id="L453">            poSupplierContactPerson = new ClientModels(poGRider).ClientInstitutionContact();</span>
         }
 <span class="nc" id="L455">        return ModelReferences.load(poSupplierContactPerson, ModelReferences.text(getValue(&quot;sClientID&quot;)),</span>
-                &quot;Client_Institution_Contact_Person&quot;, Model_Client_Institution_Contact::getClientId);
+<span class="nc" id="L456">                &quot;Client_Institution_Contact_Person&quot;, Model_Client_Institution_Contact::getClientId);</span>
     }
 
     /** NOTE: opened by this PO's sTransNox, as the original. Not cached (transaction record). */
@@ -462,7 +462,7 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 <span class="nc" id="L462">            poInvStockMaster = new InvWarehouseModels(poGRider).InventoryStockRequestMaster();</span>
         }
 <span class="nc" id="L464">        return ModelReferences.load(poInvStockMaster, ModelReferences.text(getValue(&quot;sTransNox&quot;)), null,</span>
-                Model_Inv_Stock_Request_Master::getTransactionNo);
+<span class="nc" id="L465">                Model_Inv_Stock_Request_Master::getTransactionNo);</span>
     }
 
     /** NOTE: reads column sStockIDx, as the original. Not cached (transaction record). */

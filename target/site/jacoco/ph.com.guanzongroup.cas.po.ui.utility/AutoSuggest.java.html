@@ -54,7 +54,7 @@ public final class AutoSuggest {
 
 <span class="nc" id="L55">    private static final Logger LOG = Logger.getLogger(AutoSuggest.class.getName());</span>
     private static final double ROW_HEIGHT = 26;
-    private static final int VISIBLE_ROWS = 8;
+<span class="nc" id="L57">    private static final int VISIBLE_ROWS = 8;</span>
 
     /** Reads the matches of the typed text. */
     @FunctionalInterface
@@ -170,7 +170,7 @@ public final class AutoSuggest {
 <span class="nc" id="L170">                    foEvent.consume();</span>
 <span class="nc" id="L171">                    return;</span>
                 default:
-                    break;
+<span class="nc" id="L173">                    break;</span>
             }
         }
 
@@ -187,8 +187,8 @@ public final class AutoSuggest {
             default:
                 break;
         }
-<span class="nc bnc" id="L190" title="All 8 branches missed.">        if (!loKey.isNavigationKey() &amp;&amp; !loKey.isFunctionKey() &amp;&amp; !loKey.isModifierKey()</span>
-                &amp;&amp; loKey != KeyCode.ESCAPE) {
+<span class="nc bnc" id="L190" title="All 6 branches missed.">        if (!loKey.isNavigationKey() &amp;&amp; !loKey.isFunctionKey() &amp;&amp; !loKey.isModifierKey()</span>
+<span class="nc bnc" id="L191" title="All 2 branches missed.">                &amp;&amp; loKey != KeyCode.ESCAPE) {</span>
 <span class="nc" id="L192">            pbTyped = true; //letters, digits, Backspace, Delete, Ctrl+V, ...</span>
         }
 <span class="nc" id="L194">    }</span>
@@ -224,7 +224,7 @@ public final class AutoSuggest {
 <span class="nc" id="L224">        } catch (Exception ex) {</span>
 <span class="nc" id="L225">            LOG.log(Level.WARNING, &quot;Auto-suggest failed for &quot; + poField.getId(), ex);</span>
 <span class="nc" id="L226">            laRows = Collections.emptyList();</span>
-<span class="nc" id="L227">        }</span>
+        }
 <span class="nc bnc" id="L228" title="All 4 branches missed.">        if (laRows == null || laRows.isEmpty()) {</span>
 <span class="nc" id="L229">            poPopup.hide();</span>
 <span class="nc" id="L230">            return;</span>

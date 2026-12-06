@@ -65,7 +65,7 @@ public final class ScreenShortcuts {
 <span class="nc" id="L65">                loKey.getValue().fire();</span>
 <span class="nc" id="L66">                return;</span>
             }
-<span class="nc" id="L68">        }</span>
+        }
 <span class="nc" id="L69">    }</span>
 
     /** Shown (with all its parents) and enabled. */
@@ -104,14 +104,14 @@ public final class ScreenShortcuts {
 <span class="nc bnc" id="L104" title="All 4 branches missed.">                        if (loArea.isEditable() &amp;&amp; !loArea.isDisabled()) {</span>
 <span class="nc" id="L105">                            loArea.replaceSelection(&quot;\n&quot;); //line break</span>
                         }
-                    } else {
+<span class="nc" id="L107">                    } else {</span>
 <span class="nc" id="L108">                        CommonUtils.SetNextFocus(loArea);</span>
                     }
 <span class="nc bnc" id="L110" title="All 4 branches missed.">                } else if (e.getCode() == KeyCode.TAB &amp;&amp; !e.isControlDown()) {</span>
 <span class="nc" id="L111">                    e.consume();</span>
 <span class="nc bnc" id="L112" title="All 2 branches missed.">                    if (e.isShiftDown()) {</span>
 <span class="nc" id="L113">                        CommonUtils.SetPreviousFocus(loArea);</span>
-                    } else {
+<span class="nc" id="L114">                    } else {</span>
 <span class="nc" id="L115">                        CommonUtils.SetNextFocus(loArea);</span>
                     }
                 }

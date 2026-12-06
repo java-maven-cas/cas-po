@@ -128,7 +128,7 @@ import ph.com.guanzongroup.appdriver.constant.RecordStatus;
 <span class="nc" id="L128">        String lsCategory = System.getProperty(&quot;po.category&quot;, laMenu[1]);</span>
 <span class="nc" id="L129">        String lsCompany = System.getProperty(&quot;user.selected.company&quot;, &quot;&quot;);</span>
 <span class="nc" id="L130">        System.out.println(&quot;Purchase Order screen: industry=&quot; + lsIndustry</span>
-                + &quot;, category=&quot; + lsCategory + &quot;, company=&quot; + lsCompany);
+<span class="nc" id="L131">                + &quot;, category=&quot; + lsCategory + &quot;, company=&quot; + lsCompany);</span>
 
 <span class="nc" id="L133">        loController.setIndustryID(lsIndustry);</span>
 <span class="nc" id="L134">        loController.setCompanyID(lsCompany);</span>
@@ -183,13 +183,13 @@ import ph.com.guanzongroup.appdriver.constant.RecordStatus;
 <span class="nc bnc" id="L183" title="All 2 branches missed.">                if (lbFirst) {</span>
 <span class="nc" id="L184">                    System.out.println(&quot;No menu item for &quot; + fsMenuController + &quot;; using cas.properties.&quot;);</span>
                 }
-            } finally {
+<span class="nc" id="L186">            } finally {</span>
 <span class="nc" id="L187">                MiscUtil.close(loRS);</span>
             }
 <span class="nc" id="L189">        } catch (SQLException ex) {</span>
 <span class="nc" id="L190">            Logger.getLogger(PurchaseOrderGeneralApp.class.getName()).log(Level.WARNING,</span>
-                    &quot;Unable to read the menu; using cas.properties.&quot;, ex);
-<span class="nc" id="L192">        }</span>
+<span class="nc" id="L191">                    &quot;Unable to read the menu; using cas.properties.&quot;, ex);</span>
+        }
 <span class="nc" id="L193">        return laResult;</span>
     }
 
@@ -205,19 +205,19 @@ import ph.com.guanzongroup.appdriver.constant.RecordStatus;
 <span class="nc" id="L205">        } catch (IOException ex) {</span>
 <span class="nc" id="L206">            Logger.getLogger(PurchaseOrderGeneralApp.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L207">            return false;</span>
-<span class="nc" id="L208">        }</span>
+        }
 
 <span class="nc" id="L210">        String[] laKeys = {</span>
-            &quot;sys.main.industry&quot;, &quot;sys.general.industry&quot;,
-            &quot;sys.dept.finance&quot;, &quot;sys.dept.procurement&quot;,
-            &quot;user.selected.industry&quot;, &quot;user.selected.category&quot;, &quot;user.selected.company&quot;,
-            &quot;sys.default.path.temp.attachments&quot;,
-            &quot;allowed.department&quot;};
+<span class="nc" id="L211">            &quot;sys.main.industry&quot;, &quot;sys.general.industry&quot;,</span>
+<span class="nc" id="L212">            &quot;sys.dept.finance&quot;, &quot;sys.dept.procurement&quot;,</span>
+<span class="nc" id="L213">            &quot;user.selected.industry&quot;, &quot;user.selected.category&quot;, &quot;user.selected.company&quot;,</span>
+<span class="nc" id="L214">            &quot;sys.default.path.temp.attachments&quot;,</span>
+<span class="nc" id="L215">            &quot;allowed.department&quot;};</span>
 <span class="nc bnc" id="L216" title="All 2 branches missed.">        for (String lsKey : laKeys) {</span>
 <span class="nc" id="L217">            String lsValue = loProps.getProperty(lsKey);</span>
 <span class="nc bnc" id="L218" title="All 2 branches missed.">            if (lsValue != null) {</span>
 <span class="nc" id="L219">                System.setProperty(lsKey, lsValue);</span>
-            } else {
+<span class="nc" id="L220">            } else {</span>
 <span class="nc" id="L221">                System.err.println(&quot;cas.properties has no &quot; + lsKey + &quot;.&quot;);</span>
             }
         }
@@ -235,13 +235,13 @@ import ph.com.guanzongroup.appdriver.constant.RecordStatus;
 <span class="nc" id="L235">            foGRider.logoutUser();</span>
 <span class="nc" id="L236">        } catch (Exception ex) {</span>
             //nothing more to do
-<span class="nc" id="L238">        }</span>
+        }
 <span class="nc bnc" id="L239" title="All 2 branches missed.">        if (foGRider.getGConnection() != null) {</span>
             try {
 <span class="nc" id="L241">                foGRider.getGConnection().close();</span>
 <span class="nc" id="L242">            } catch (Exception ex) {</span>
                 //nothing more to do
-<span class="nc" id="L244">            }</span>
+            }
         }
 <span class="nc" id="L246">    }</span>
 }

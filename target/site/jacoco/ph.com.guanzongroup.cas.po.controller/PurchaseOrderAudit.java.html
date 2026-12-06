@@ -51,7 +51,7 @@ public class PurchaseOrderAudit {
 <span class="nc bnc" id="L51" title="All 2 branches missed.">            while (loRS.next()) {</span>
 <span class="nc" id="L52">                laApprovers.add(loRS.getString(&quot;sApprover&quot;));</span>
             }
-        } finally {
+<span class="nc" id="L54">        } finally {</span>
 <span class="nc" id="L55">            MiscUtil.close(loRS);</span>
         }
 <span class="nc" id="L57">        return laApprovers;</span>
@@ -133,7 +133,7 @@ public class PurchaseOrderAudit {
 <span class="nc bnc" id="L133" title="All 2 branches missed.">                    laResult[1] = ldModified == null ? &quot;&quot; : ldModified.format(DATE_TIME);</span>
                 }
             }
-        } finally {
+<span class="nc" id="L136">        } finally {</span>
 <span class="nc" id="L137">            MiscUtil.close(loRS);</span>
         }
 <span class="nc" id="L139">        return laResult;</span>

@@ -194,7 +194,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L194">                btnPrint.setVisible(false);</span>
 <span class="nc" id="L195">                btnPrint.setManaged(false);</span>
 <span class="nc" id="L196">            });</span>
-        } else {
+<span class="nc" id="L197">        } else {</span>
 <span class="nc" id="L198">            Platform.runLater(() -&gt; {</span>
 <span class="nc" id="L199">                btnPrint.setVisible(true);</span>
 <span class="nc" id="L200">                btnPrint.setManaged(true);</span>
@@ -210,7 +210,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L210">    }</span>
 
 <span class="nc" id="L212">    EventHandler&lt;ActionEvent&gt; comboBoxActionListener = JFXUtil.CmbActionListener(</span>
-            (cmbId, selectedIndex, selectedValue) -&gt; {
+<span class="nc" id="L213">            (cmbId, selectedIndex, selectedValue) -&gt; {</span>
 <span class="nc bnc" id="L214" title="All 2 branches missed.">                switch (cmbId) {</span>
 
                     case &quot;cmbStatus&quot;:
@@ -240,18 +240,18 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc bnc" id="L241" title="All 4 branches missed.">        if (dpDateFrom.getValue() == null || dpDateThru.getValue() == null) {</span>
 <span class="nc" id="L242">            ShowMessageFX.Warning(null,</span>
-                    &quot;Please select both Date From and Date Thru.&quot;,
-                    &quot;Warning&quot;,
-                    null);
+<span class="nc" id="L243">                    &quot;Please select both Date From and Date Thru.&quot;,</span>
+<span class="nc" id="L244">                    &quot;Warning&quot;,</span>
+<span class="nc" id="L245">                    null);</span>
 <span class="nc" id="L246">            return;</span>
         }
 
 <span class="nc bnc" id="L249" title="All 2 branches missed.">        if (dpDateThru.getValue().isBefore(dpDateFrom.getValue())) {</span>
 
 <span class="nc" id="L251">            ShowMessageFX.Warning(null,</span>
-                    &quot;Date Thru cannot be earlier than Date From.&quot;,
-                    &quot;Warning&quot;,
-                    null);
+<span class="nc" id="L252">                    &quot;Date Thru cannot be earlier than Date From.&quot;,</span>
+<span class="nc" id="L253">                    &quot;Warning&quot;,</span>
+<span class="nc" id="L254">                    null);</span>
 
             // Reset Date Thru to current date
 <span class="nc" id="L257">            dpDateThru.setValue(LocalDate.now());</span>
@@ -302,7 +302,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc bnc" id="L302" title="All 2 branches missed.">                if (ShowMessageFX.YesNo(&quot;Are you sure you want to close this form?&quot;, psFormName, null)) {</span>
 <span class="nc" id="L303">                    closeScreen(AnchorMain);</span>
                 }
-                break;
+<span class="nc" id="L305">                break;</span>
             case &quot;btnRetrieve&quot;:
 <span class="nc" id="L307">                loadTableMaster();</span>
 <span class="nc" id="L308">                initPrint();</span>
@@ -318,10 +318,10 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
     private void InitCriterea() {
 <span class="nc" id="L320">        TextField[] textFields = {</span>
-            tfCategory,
-            tfBranch,
-            tfDestination,
-            tfSupplier
+<span class="nc" id="L321">            tfCategory,</span>
+<span class="nc" id="L322">            tfBranch,</span>
+<span class="nc" id="L323">            tfDestination,</span>
+<span class="nc" id="L324">            tfSupplier</span>
         };
 
 <span class="nc bnc" id="L327" title="All 2 branches missed.">        for (TextField tf : textFields) {</span>
@@ -361,7 +361,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L361">        String lsValue = &quot;&quot;;</span>
 <span class="nc bnc" id="L362" title="All 2 branches missed.">        if (lsTxtField.getText() == null) {</span>
 <span class="nc" id="L363">            lsValue = &quot;&quot;;</span>
-        } else {
+<span class="nc" id="L364">        } else {</span>
 <span class="nc" id="L365">            lsValue = lsTxtField.getText();</span>
         }
 <span class="nc bnc" id="L367" title="All 2 branches missed.">        if (null != event.getCode()) {</span>
@@ -387,11 +387,11 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L387">                                    tfCategory.setText((String)poJSON.get(&quot;category&quot;));</span>
 <span class="nc" id="L388">                                    searchCategory = (String)poJSON.get(&quot;categoryID&quot;);</span>
 <span class="nc" id="L389">                                    loadTableMaster();</span>
-                                } finally {
+<span class="nc" id="L390">                                } finally {</span>
 <span class="nc" id="L391">                                    isSearching = false;</span>
                                 }
 
-<span class="nc" id="L394">                                break;</span>
+                                break;
                             case &quot;tfBranch&quot;:
 <span class="nc" id="L396">                                isSearching = true;</span>
 
@@ -406,11 +406,11 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L406">                                    tfBranch.setText((String)poJSON.get(&quot;branch&quot;));</span>
 <span class="nc" id="L407">                                    searchBranch = (String)poJSON.get(&quot;branchID&quot;);</span>
 <span class="nc" id="L408">                                    loadTableMaster();</span>
-                                } finally {
+<span class="nc" id="L409">                                } finally {</span>
 <span class="nc" id="L410">                                    isSearching = false;</span>
                                 }
 
-<span class="nc" id="L413">                                break;</span>
+                                break;
                             case &quot;tfDestination&quot;:
 <span class="nc" id="L415">                                isSearching = true;</span>
 
@@ -425,10 +425,10 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L425">                                    tfDestination.setText((String)poJSON.get(&quot;destination&quot;));</span>
 <span class="nc" id="L426">                                    searchDestination = (String)poJSON.get(&quot;destinationID&quot;);</span>
 <span class="nc" id="L427">                                    loadTableMaster();</span>
-                                } finally {
+<span class="nc" id="L428">                                } finally {</span>
 <span class="nc" id="L429">                                    isSearching = false;</span>
                                 }
-<span class="nc" id="L431">                                break;</span>
+                                break;
                             case &quot;tfSupplier&quot;:
 <span class="nc" id="L433">                                isSearching = true;</span>
 
@@ -443,12 +443,12 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L443">                                    tfSupplier.setText((String) poJSON.get(&quot;supplier&quot;));</span>
 <span class="nc" id="L444">                                    searchSupplier = (String) poJSON.get(&quot;supplierID&quot;);</span>
 <span class="nc" id="L445">                                    loadTableMaster();</span>
-                                } finally {
+<span class="nc" id="L446">                                } finally {</span>
 <span class="nc" id="L447">                                    isSearching = false;</span>
                                 }
                                 break;
                         }
-<span class="nc" id="L451">                        break;</span>
+                        break;
                     case UP:
 <span class="nc" id="L453">                        break;</span>
                     case DOWN:
@@ -459,12 +459,12 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L459">            } catch (SQLException | GuanzonException | ExceptionInInitializerError ex) {</span>
 <span class="nc" id="L460">                Logger.getLogger(PurchaseOrderReportsController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L461">                ShowMessageFX.Error(ex.getMessage(), psFormName, null);</span>
-<span class="nc" id="L462">            }</span>
+            }
         }
 <span class="nc" id="L464">    }</span>
 
 <span class="nc" id="L466">    ChangeListener&lt;Boolean&gt; txtField_Focus = JFXUtil.FocusListener(TextField.class,</span>
-            (lsID, lsValue) -&gt; {
+<span class="nc" id="L467">            (lsID, lsValue) -&gt; {</span>
 <span class="nc bnc" id="L468" title="All 2 branches missed.">                if (isSearching) {</span>
 <span class="nc" id="L469">                    return;</span>
                 }
@@ -476,19 +476,19 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L476">                            searchCategory = &quot;&quot;;</span>
 <span class="nc" id="L477">                            loadTableMaster();</span>
                         }
-                        break;
+<span class="nc" id="L479">                        break;</span>
                     case &quot;tfBranch&quot;:
 <span class="nc bnc" id="L481" title="All 4 branches missed.">                        if(lsValue == null || lsValue.isEmpty()){</span>
 <span class="nc" id="L482">                            searchBranch = &quot;&quot;;</span>
 <span class="nc" id="L483">                            loadTableMaster();</span>
                         }
-                        break;
+<span class="nc" id="L485">                        break;</span>
                     case &quot;tfDestination&quot;:
 <span class="nc bnc" id="L487" title="All 4 branches missed.">                        if(lsValue == null || lsValue.isEmpty()){</span>
 <span class="nc" id="L488">                            searchDestination = &quot;&quot;;</span>
 <span class="nc" id="L489">                            loadTableMaster();</span>
                         }
-                        break;
+<span class="nc" id="L491">                        break;</span>
                     case &quot;tfSupplier&quot;:
 <span class="nc bnc" id="L493" title="All 4 branches missed.">                        if (lsValue == null || lsValue.isEmpty()) {</span>
 <span class="nc" id="L494">                            searchSupplier = &quot;&quot;;</span>
@@ -560,7 +560,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L560">            index15.setVisible(false);</span>
 <span class="nc" id="L561">            index16.setVisible(false);</span>
 
-        } else {
+<span class="nc" id="L563">        } else {</span>
 
 
             // DETAIL MODE
@@ -634,7 +634,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
                 try {
 
-                    ObservableList&lt;ModelTableDetail&gt; tempData
+<span class="nc" id="L637">                    ObservableList&lt;ModelTableDetail&gt; tempData</span>
 <span class="nc" id="L638">                            = FXCollections.observableArrayList();</span>
 
 <span class="nc bnc" id="L640" title="All 2 branches missed.">                    if (data != null) {</span>
@@ -650,7 +650,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L650">                                        searchDestination,</span>
 <span class="nc" id="L651">                                        searchSupplier,</span>
 <span class="nc" id="L652">                                        searchCategory);</span>
-                    } else {
+<span class="nc" id="L653">                    } else {</span>
 <span class="nc" id="L654">                        poJSON = poPurchasingController.PurchaseOrderGeneral()</span>
 <span class="nc" id="L655">                                .RetriveSummaryDetailedReports(false,</span>
 <span class="nc" id="L656">                                        dpDateFrom.getValue(),</span>
@@ -684,7 +684,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc bnc" id="L684" title="All 2 branches missed.">                                        obj.get(&quot;Total&quot;) == null ? &quot;&quot; : CustomCommonUtil.setIntegerValueToDecimalFormat(Double.parseDouble(obj.get(&quot;Total&quot;).toString()), true)</span>
 
                                 ));
-                            } else {
+<span class="nc" id="L687">                            } else {</span>
 <span class="nc" id="L688">                                tempData.add(new ModelTableDetail(</span>
 <span class="nc" id="L689">                                        String.valueOf(i + 1),</span>
 <span class="nc bnc" id="L690" title="All 2 branches missed.">                                        obj.get(&quot;Supplier&quot;) == null ? &quot;&quot; : obj.get(&quot;Supplier&quot;).toString(),</span>
@@ -717,7 +717,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc bnc" id="L718" title="All 2 branches missed.">                        if (detail_data.isEmpty()) {</span>
 <span class="nc" id="L719">                            tblVwOrderDetails.setPlaceholder(</span>
-                                    new Label(&quot;NO RECORD TO LOAD&quot;));
+<span class="nc" id="L720">                                    new Label(&quot;NO RECORD TO LOAD&quot;));</span>
                         }
 
 <span class="nc" id="L723">                        tblVwOrderDetails.setItems(detail_data);</span>
@@ -725,7 +725,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc" id="L726">                } catch (Exception ex) {</span>
 <span class="nc" id="L727">                    Logger.getLogger(getClass().getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L728">                }</span>
+                }
 
 <span class="nc" id="L730">                return null;</span>
             }
@@ -742,12 +742,12 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc bnc" id="L743" title="All 2 branches missed.">                if (detail_data.isEmpty()) {</span>
 <span class="nc" id="L744">                    tblVwOrderDetails.setPlaceholder(</span>
-                            new Label(&quot;NO RECORD TO LOAD&quot;));
+<span class="nc" id="L745">                            new Label(&quot;NO RECORD TO LOAD&quot;));</span>
 
 <span class="nc" id="L747">                    ShowMessageFX.Warning(</span>
-                            &quot;NO RECORD TO LOAD.&quot;,
+<span class="nc" id="L748">                            &quot;NO RECORD TO LOAD.&quot;,</span>
 <span class="nc" id="L749">                            psFormName,</span>
-                            null);
+<span class="nc" id="L750">                            null);</span>
                 }
 
 <span class="nc" id="L753">                setupPagination();</span>

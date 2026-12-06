@@ -131,7 +131,7 @@ public final class JFXUtil {
 <span class="nc bnc" id="L131" title="All 2 branches missed.">                    if (!tf.getStyleClass().contains(&quot;DisabledTextField&quot;)) {</span>
 <span class="nc" id="L132">                        tf.getStyleClass().add(&quot;DisabledTextField&quot;);</span>
                     }
-                } else {
+<span class="nc" id="L134">                } else {</span>
 <span class="nc" id="L135">                    tf.getStyleClass().remove(&quot;DisabledTextField&quot;);</span>
                 }
 <span class="nc bnc" id="L137" title="All 2 branches missed.">            } else if (obj instanceof Node) {</span>
@@ -168,7 +168,7 @@ public final class JFXUtil {
 <span class="nc bnc" id="L168" title="All 2 branches missed.">            } else if (node instanceof Parent) {</span>
 <span class="nc" id="L169">                clearTextInputsRecursive((Parent) node);</span>
             }
-<span class="nc" id="L171">        }</span>
+        }
 <span class="nc" id="L172">    }</span>
 
     /** Digits, commas and at most one dot. */
@@ -258,12 +258,12 @@ public final class JFXUtil {
 <span class="nc bnc" id="L258" title="All 2 branches missed.">                        if (isNowHovered) {</span>
 <span class="nc" id="L259">                            setStyle(&quot;-fx-background-color: &quot; + hexcolor + &quot;; -fx-text-fill: &quot;</span>
 <span class="nc bnc" id="L260" title="All 2 branches missed.">                                    + (isSelected() ? &quot;black&quot; : &quot;white&quot;) + &quot;;&quot;);</span>
-                        } else {
+<span class="nc" id="L261">                        } else {</span>
 <span class="nc" id="L262">                            updateColor();</span>
                         }
                     }
 <span class="nc" id="L265">                });</span>
-<span class="nc" id="L266">            }</span>
+            }
 
             @Override
             protected void updateItem(T item, boolean empty) {
@@ -282,11 +282,11 @@ public final class JFXUtil {
             private void updateColor() {
 <span class="nc bnc" id="L283" title="All 4 branches missed.">                if (isSelected() || isFocused()) {</span>
 <span class="nc" id="L284">                    setStyle(&quot;-fx-background-color: &quot; + hexcolor + &quot;; -fx-text-fill: black;&quot;);</span>
-                } else {
+<span class="nc" id="L285">                } else {</span>
 <span class="nc" id="L286">                    setStyle(&quot;-fx-background-color: transparent; -fx-text-fill: black;&quot;);</span>
                 }
 <span class="nc" id="L288">            }</span>
-        });
+<span class="nc" id="L289">        });</span>
 <span class="nc" id="L290">        comboBox.setButtonCell(new ListCell&lt;T&gt;() {</span>
             @Override
             protected void updateItem(T item, boolean empty) {
@@ -294,7 +294,7 @@ public final class JFXUtil {
 <span class="nc bnc" id="L294" title="All 4 branches missed.">                if (empty || item == null) {</span>
 <span class="nc" id="L295">                    setText(null);</span>
 <span class="nc" id="L296">                    setStyle(&quot;&quot;);</span>
-                } else {
+<span class="nc" id="L297">                } else {</span>
 <span class="nc" id="L298">                    setText(item.toString());</span>
 <span class="nc" id="L299">                    setStyle(&quot;-fx-background-color: transparent; -fx-text-fill: black;&quot;);</span>
                 }
@@ -347,7 +347,7 @@ public final class JFXUtil {
 <span class="nc" id="L347">                cell.setTextOverrun(OverrunStyle.ELLIPSIS);</span>
 <span class="nc" id="L348">                return cell;</span>
             });
-<span class="nc" id="L350">        }</span>
+        }
 <span class="nc" id="L351">        keepColumnOrder(tableView);</span>
 <span class="nc" id="L352">    }</span>
 
@@ -387,10 +387,10 @@ public final class JFXUtil {
 <span class="nc" id="L387">                    result = Integer.parseInt(index01) - 1;</span>
 <span class="nc" id="L388">                    break;</span>
                 }
-<span class="nc" id="L390">            }</span>
+            }
 <span class="nc" id="L391">        } catch (ReflectiveOperationException | NumberFormatException e) {</span>
 <span class="nc" id="L392">            Logger.getLogger(JFXUtil.class.getName()).log(Level.WARNING, null, e);</span>
-<span class="nc" id="L393">        }</span>
+        }
 <span class="nc" id="L394">        return result;</span>
     }
 
@@ -405,10 +405,10 @@ public final class JFXUtil {
 <span class="nc" id="L405">                    result = Integer.parseInt(value);</span>
 <span class="nc" id="L406">                    break;</span>
                 }
-<span class="nc" id="L408">            }</span>
+            }
 <span class="nc" id="L409">        } catch (ReflectiveOperationException | NumberFormatException e) {</span>
 <span class="nc" id="L410">            Logger.getLogger(JFXUtil.class.getName()).log(Level.WARNING, null, e);</span>
-<span class="nc" id="L411">        }</span>
+        }
 <span class="nc" id="L412">        return result;</span>
     }
 
@@ -423,7 +423,7 @@ public final class JFXUtil {
 <span class="nc bnc" id="L423" title="All 2 branches missed.">        if (imageRatio &gt; containerRatio) {</span>
 <span class="nc" id="L424">            imageView.setFitWidth(ldstackPaneWidth);</span>
 <span class="nc" id="L425">            imageView.setFitHeight(ldstackPaneWidth / imageRatio);</span>
-        } else {
+<span class="nc" id="L426">        } else {</span>
 <span class="nc" id="L427">            imageView.setFitHeight(ldstackPaneHeight);</span>
 <span class="nc" id="L428">            imageView.setFitWidth(ldstackPaneHeight * imageRatio);</span>
         }
@@ -521,7 +521,7 @@ public final class JFXUtil {
 <span class="nc" id="L521">            pdfGroup.setOnMouseReleased(e -&gt; lastMouse.set(null));</span>
 <span class="nc" id="L522">        } catch (IOException ex) {</span>
 <span class="nc" id="L523">            Logger.getLogger(JFXUtil.class.getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L524">        }</span>
+        }
 <span class="nc" id="L525">    }</span>
 
     /** BufferedImage to a JavaFX image (what SwingFXUtils.toFXImage does). */
@@ -552,55 +552,62 @@ public final class JFXUtil {
 
     /** Sets the items of several combo boxes and selects the first item. */
     @SafeVarargs
-    public static &lt;T&gt; void setComboBoxItems(Pairs&lt;javafx.collections.ObservableList&lt;T&gt;, javafx.scene.control.ComboBox&lt;T&gt;&gt;... comboPairs) {
-<span class="nc bnc" id="L556" title="All 2 branches missed.">        for (Pairs&lt;javafx.collections.ObservableList&lt;T&gt;, javafx.scene.control.ComboBox&lt;T&gt;&gt; pair : comboPairs) {</span>
-<span class="nc" id="L557">            pair.value.getItems().clear();</span>
-<span class="nc" id="L558">            pair.value.setItems(pair.key);</span>
-<span class="nc bnc" id="L559" title="All 2 branches missed.">            if (!pair.key.isEmpty()) {</span>
-<span class="nc" id="L560">                pair.value.getSelectionModel().select(0);</span>
+    /*
+     * Each pair keeps its own item type. The wildcards let javac and the Eclipse compiler (VS Code) accept
+     * pairs of different types in one call; the old single &lt;T&gt; made Eclipse refuse it.
+     */
+    @SuppressWarnings({&quot;unchecked&quot;, &quot;rawtypes&quot;})
+    public static void setComboBoxItems(Pairs&lt;? extends javafx.collections.ObservableList, ? extends javafx.scene.control.ComboBox&gt;... comboPairs) {
+<span class="nc bnc" id="L561" title="All 2 branches missed.">        for (Pairs&lt;? extends javafx.collections.ObservableList, ? extends javafx.scene.control.ComboBox&gt; pair : comboPairs) {</span>
+<span class="nc" id="L562">            javafx.collections.ObservableList list = pair.key;</span>
+<span class="nc" id="L563">            javafx.scene.control.ComboBox cb = pair.value;</span>
+<span class="nc" id="L564">            cb.getItems().clear();</span>
+<span class="nc" id="L565">            cb.setItems(list);</span>
+<span class="nc bnc" id="L566" title="All 2 branches missed.">            if (!list.isEmpty()) {</span>
+<span class="nc" id="L567">                cb.getSelectionModel().select(0);</span>
             }
         }
-<span class="nc" id="L563">    }</span>
+<span class="nc" id="L570">    }</span>
 
     /** Sets one action listener on several combo boxes. */
     public static void setComboBoxActionListener(javafx.event.EventHandler&lt;javafx.event.ActionEvent&gt; listener, javafx.scene.control.ComboBox&lt;?&gt;... comboBoxes) {
-<span class="nc bnc" id="L567" title="All 2 branches missed.">        for (javafx.scene.control.ComboBox&lt;?&gt; cb : comboBoxes) {</span>
-<span class="nc" id="L568">            cb.setOnAction(listener);</span>
+<span class="nc bnc" id="L574" title="All 2 branches missed.">        for (javafx.scene.control.ComboBox&lt;?&gt; cb : comboBoxes) {</span>
+<span class="nc" id="L575">            cb.setOnAction(listener);</span>
         }
-<span class="nc" id="L570">    }</span>
+<span class="nc" id="L577">    }</span>
 
     /** Lost-focus listener for text fields of one type: passes the field's id and trimmed text. */
     public static javafx.beans.value.ChangeListener&lt;Boolean&gt; FocusListener(Class&lt;? extends javafx.scene.control.TextInputControl&gt; nodeType,
             java.util.function.BiConsumer&lt;String, String&gt; onLostFocus) {
-<span class="nc" id="L575">        return (observable, oldValue, newValue) -&gt; {</span>
-<span class="nc" id="L576">            Object bean = ((javafx.beans.property.ReadOnlyBooleanPropertyBase) observable).getBean();</span>
-<span class="nc bnc" id="L577" title="All 2 branches missed.">            if (!nodeType.isInstance(bean)) {</span>
-<span class="nc" id="L578">                return;</span>
+<span class="nc" id="L582">        return (observable, oldValue, newValue) -&gt; {</span>
+<span class="nc" id="L583">            Object bean = ((javafx.beans.property.ReadOnlyBooleanPropertyBase) observable).getBean();</span>
+<span class="nc bnc" id="L584" title="All 2 branches missed.">            if (!nodeType.isInstance(bean)) {</span>
+<span class="nc" id="L585">                return;</span>
             }
-<span class="nc" id="L580">            javafx.scene.control.TextInputControl control = nodeType.cast(bean);</span>
-<span class="nc" id="L581">            String value = control.getText();</span>
-<span class="nc bnc" id="L582" title="All 2 branches missed.">            if (value == null) {</span>
-<span class="nc" id="L583">                return;</span>
+<span class="nc" id="L587">            javafx.scene.control.TextInputControl control = nodeType.cast(bean);</span>
+<span class="nc" id="L588">            String value = control.getText();</span>
+<span class="nc bnc" id="L589" title="All 2 branches missed.">            if (value == null) {</span>
+<span class="nc" id="L590">                return;</span>
             }
-<span class="nc bnc" id="L585" title="All 2 branches missed.">            if (!newValue) {</span>
-<span class="nc" id="L586">                onLostFocus.accept(control.getId(), value.trim());</span>
+<span class="nc bnc" id="L592" title="All 2 branches missed.">            if (!newValue) {</span>
+<span class="nc" id="L593">                onLostFocus.accept(control.getId(), value.trim());</span>
             }
-<span class="nc" id="L588">        };</span>
+<span class="nc" id="L595">        };</span>
     }
 
     /** Combo box listener that ignores changes made by code (only a focused combo box reports). */
     public static &lt;T&gt; javafx.event.EventHandler&lt;javafx.event.ActionEvent&gt; CmbActionListener(ComboBoxListener&lt;T&gt; listener) {
-<span class="nc" id="L593">        return event -&gt; {</span>
+<span class="nc" id="L600">        return event -&gt; {</span>
             @SuppressWarnings(&quot;unchecked&quot;)
-<span class="nc" id="L595">            javafx.scene.control.ComboBox&lt;T&gt; comboBox = (javafx.scene.control.ComboBox&lt;T&gt;) event.getSource();</span>
-<span class="nc" id="L596">            javafx.application.Platform.runLater(() -&gt; {</span>
-<span class="nc bnc" id="L597" title="All 2 branches missed.">                if (!comboBox.isFocused()) {</span>
-<span class="nc" id="L598">                    return;</span>
+<span class="nc" id="L602">            javafx.scene.control.ComboBox&lt;T&gt; comboBox = (javafx.scene.control.ComboBox&lt;T&gt;) event.getSource();</span>
+<span class="nc" id="L603">            javafx.application.Platform.runLater(() -&gt; {</span>
+<span class="nc bnc" id="L604" title="All 2 branches missed.">                if (!comboBox.isFocused()) {</span>
+<span class="nc" id="L605">                    return;</span>
                 }
-<span class="nc bnc" id="L600" title="All 2 branches missed.">                String comboId = comboBox.getId() != null ? comboBox.getId() : &quot;NO_ID&quot;;</span>
-<span class="nc" id="L601">                listener.onChange(comboId, comboBox.getSelectionModel().getSelectedIndex(), comboBox.getSelectionModel().getSelectedItem());</span>
-<span class="nc" id="L602">            });</span>
-<span class="nc" id="L603">        };</span>
+<span class="nc bnc" id="L607" title="All 2 branches missed.">                String comboId = comboBox.getId() != null ? comboBox.getId() : &quot;NO_ID&quot;;</span>
+<span class="nc" id="L608">                listener.onChange(comboId, comboBox.getSelectionModel().getSelectedIndex(), comboBox.getSelectionModel().getSelectedItem());</span>
+<span class="nc" id="L609">            });</span>
+<span class="nc" id="L610">        };</span>
     }
 
     @FunctionalInterface

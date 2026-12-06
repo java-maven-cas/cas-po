@@ -58,7 +58,7 @@ public class PurchaseOrderReceivingCheck {
 <span class="pc bpc" id="L58" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
 <span class="fc" id="L59">                laReceivings.add(loRS.getString(&quot;sTransNox&quot;));</span>
             }
-        } finally {
+<span class="fc" id="L61">        } finally {</span>
 <span class="fc" id="L62">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L64">        return laReceivings;</span>
@@ -76,7 +76,7 @@ public class PurchaseOrderReceivingCheck {
 <span class="pc bpc" id="L76" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
 <span class="fc" id="L77">                laLeft.put(loRS.getString(&quot;sStockIDx&quot;), loRS.getDouble(&quot;nQuantity&quot;) - loRS.getDouble(&quot;nCancelld&quot;));</span>
             }
-        } finally {
+<span class="fc" id="L79">        } finally {</span>
 <span class="fc" id="L80">            MiscUtil.close(loRS);</span>
         }
 
@@ -92,8 +92,8 @@ public class PurchaseOrderReceivingCheck {
 <span class="fc bfc" id="L92" title="All 2 branches covered.">                if (laLeft.containsKey(lsStock)) {</span>
 <span class="fc" id="L93">                    laLeft.put(lsStock, laLeft.get(lsStock) - loRS.getDouble(&quot;nReceived&quot;));</span>
                 }
-<span class="fc" id="L95">            }</span>
-        } finally {
+            }
+<span class="fc" id="L96">        } finally {</span>
 <span class="fc" id="L97">            MiscUtil.close(loRS);</span>
         }
 
@@ -116,7 +116,7 @@ public class PurchaseOrderReceivingCheck {
 <span class="fc" id="L116">                loJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="pc bpc" id="L117" title="1 of 2 branches missed.">                if (laReceivings.isEmpty()) {</span>
 <span class="nc" id="L118">                    loJSON.put(&quot;message&quot;, &quot;Purchase order &quot; + fsOrderNo + &quot; has nothing left to receive.&quot;);</span>
-                } else {
+<span class="nc" id="L119">                } else {</span>
 <span class="fc" id="L120">                    loJSON.put(&quot;message&quot;, &quot;Purchase order &quot; + fsOrderNo + &quot; already has purchase receiving encoded for all its items (&quot;</span>
 <span class="fc" id="L121">                            + String.join(&quot;, &quot;, laReceivings) + &quot;).&quot;);</span>
                 }
@@ -125,14 +125,14 @@ public class PurchaseOrderReceivingCheck {
 <span class="fc" id="L125">            double lnLeft = 0;</span>
 <span class="fc bfc" id="L126" title="All 2 branches covered.">            for (Double lnQty : laLeft.values()) {</span>
 <span class="fc" id="L127">                lnLeft += lnQty;</span>
-<span class="fc" id="L128">            }</span>
+            }
 <span class="fc" id="L129">            loJSON.put(&quot;result&quot;, &quot;success&quot;);</span>
 <span class="fc" id="L130">            loJSON.put(&quot;receivings&quot;, laReceivings);</span>
 <span class="fc" id="L131">            loJSON.put(&quot;remaining&quot;, lnLeft);</span>
 <span class="fc" id="L132">        } catch (SQLException ex) {</span>
 <span class="fc" id="L133">            loJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="fc" id="L134">            loJSON.put(&quot;message&quot;, &quot;Unable to check the purchase receivings of &quot; + fsOrderNo + &quot;: &quot; + ex.getMessage());</span>
-<span class="fc" id="L135">        }</span>
+        }
 <span class="fc" id="L136">        return loJSON;</span>
     }
 

@@ -87,7 +87,7 @@ import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
 <span class="nc" id="L87">            poJSON = new JSONObject();</span>
 <span class="nc" id="L88">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="nc" id="L89">            poJSON.put(&quot;message&quot;, ex.getMessage());</span>
-<span class="nc" id="L90">        }</span>
+        }
 
 <span class="nc" id="L92">        return poJSON;</span>
     }
@@ -189,13 +189,13 @@ import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
 <span class="nc" id="L189">            return poJSON;</span>
         }
 
-<span class="nc bnc" id="L192" title="All 2 branches missed.">        if (poGRider.getUserLevel()</span>
-                &lt;= UserRight.ENCODER) {
+<span class="nc" id="L192">        if (poGRider.getUserLevel()</span>
+<span class="nc bnc" id="L193" title="All 2 branches missed.">                &lt;= UserRight.ENCODER) {</span>
 <span class="nc" id="L194">            isRequiredApproval = true;</span>
         }
 
 <span class="nc" id="L197">        poJSON.put(</span>
-                &quot;result&quot;, &quot;success&quot;);
+<span class="nc" id="L198">                &quot;result&quot;, &quot;success&quot;);</span>
 <span class="nc" id="L199">        poJSON.put(</span>
 <span class="nc" id="L200">                &quot;isRequiredApproval&quot;, isRequiredApproval);</span>
 
