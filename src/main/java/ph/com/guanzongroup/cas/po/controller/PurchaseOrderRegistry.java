@@ -31,6 +31,7 @@ public final class PurchaseOrderRegistry {
         public static final String MOBILE_PHONE = "00";
         public static final String SPARE_PARTS = "";
         public static final String APPLIANCE = "";
+        public static final String VEHICHLE = "03";
 
         private IndustryCode() {
         }
@@ -49,6 +50,7 @@ public final class PurchaseOrderRegistry {
         register(loMap, IndustryCode.MOBILE_PHONE, PurchaseOrderMP::new);
         register(loMap, IndustryCode.SPARE_PARTS, PurchaseOrderSP::new);
         register(loMap, IndustryCode.APPLIANCE, PurchaseOrderAppliance::new);
+        register(loMap, IndustryCode.VEHICHLE, PurchaseOrderVEH::new);
         CONTROLLERS = Collections.unmodifiableMap(loMap);
     }
 

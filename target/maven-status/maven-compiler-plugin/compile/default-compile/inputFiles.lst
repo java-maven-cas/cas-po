@@ -1,49 +1,85 @@
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\HeadlessUserPrompt.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSourceDocuments.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\services\PurchaseOrderModels.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\utility\Results.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderValidator.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\services\PurchaseOrderControllers.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_SP.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderRegistry.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderMC.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\status\POStatus.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\SearchFields.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\status\PurchaseOrderStatus.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneral_ConfirmationController.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\ModelReferences.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\utility\Suggestion.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\ScreenInterface.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_General.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\Model_PO_Detail.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_MC.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\model\ModelPOAttachment.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\UserPrompt.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\JFXUtil.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_Appliance.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSearch.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSuggestions.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneral_EntryController.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\Model_PO_Master.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAttachments.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrder.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\ScreenShortcuts.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAppliance.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderPrinter.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAdvancePayment.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderQueries.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderMP.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\model\ModelPurchaseOrderDetail.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderScreens.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\status\PurchaseOrderStaticData.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\FxUserPrompt.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderGeneral.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneral_HistoryController.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSP.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\CustomCommonUtil.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\utility\CustomJasperViewerReports.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_MP.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneralApp.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAudit.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\AutoSuggest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\model\ModelPurchaseOrder.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\model\ModelPurchaseOrderDetail.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\ScreenShortcuts.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCApp.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHSPApp.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderMP.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderRegistry.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEH_LandingController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEH_PreviewController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHApp.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\FxUserPrompt.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMC_EntryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderValidator.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHScreens.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHSP_EntryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMPScreens.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderRecipientEmailController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\JFXUtil.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\Model_PO_Master.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMP_PreviewController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderVEH.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\ScreenInterface.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAppliance.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_MP.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\AutoSuggest.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderQueries.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderGeneral.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSP.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\model\ModelPurchaseOrder.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneralApp.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSearch.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\status\POStatus.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMP_EntryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCSP_LandingController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_Appliance.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderPrinter.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\ModelReferences.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCSP_EntryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\Model_Send_Mail_Master.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHSP_LandingController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAudit.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneral_EntryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderMCSP.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHSP_PreviewController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCSPApp.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCSPScreens.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneral_ConfirmationController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCScreens.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\UserPrompt.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAttachments.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\CustomCommonUtil.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_SP.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMC_PreviewController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\model\Model_PO_Detail.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\services\PurchaseOrderModels.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderVEHSP.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\SendMailMaster.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMCSP_PreviewController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderScreens.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\utility\Results.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_VEH.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderMC.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\services\PurchaseOrderControllers.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEHSPScreens.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\status\PurchaseOrderStaticData.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderGeneral_HistoryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderRecipientController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\utility\Suggestion.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMC_LandingController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\utility\CustomJasperViewerReports.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_MC.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\model\ModelPOAttachment.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderVEH_EntryController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderAdvancePayment.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMP_LandingController.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\utility\SearchFields.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\HeadlessUserPrompt.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSourceDocuments.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderRecipientSupport.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderPdfExporter.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrder_General.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSuggestions.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\status\PurchaseOrderStatus.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrder.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\controller\EmailSender.java
+D:\GITHUB PROJECTS\cas-po\src\main\java\ph\com\guanzongroup\cas\po\ui\PurchaseOrderMPApp.java

@@ -30,6 +30,7 @@ public class PurchaseOrderControllers {
 
     private PurchaseOrderGeneral poGeneral;
     private PurchaseOrderMC poMC;
+    private PurchaseOrderVEH poVEH;
     private PurchaseOrderMCSP poMCSP;
     private PurchaseOrderMP poMP;
     private SendMailMaster poSendMailMaster;
@@ -79,6 +80,17 @@ public class PurchaseOrderControllers {
             poMP = setUp(new PurchaseOrderMP());
         }
         return poMP;
+    }
+
+    /** VEH Inventory controller (one instance per factory). */
+    public PurchaseOrderVEH PurchaseOrderVEH() {
+        if (!hasDriver("PurchaseOrderVEH")) {
+            return null;
+        }
+        if (poVEH == null) {
+            poVEH = setUp(new PurchaseOrderVEH());
+        }
+        return poVEH;
     }
 
     public SendMailMaster SendMailMaster() throws SQLException, GuanzonException {

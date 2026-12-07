@@ -17,6 +17,7 @@ ph\com\guanzongroup\cas\po\validator\PurchaseOrderValidatorTest$1.class
 ph\com\guanzongroup\cas\po\controller\TestBasePO.class
 ph\com\guanzongroup\cas\po\validator\PurchaseOrderTestData.class
 ph\com\guanzongroup\cas\po\validator\PurchaseOrderStatusChangeTest.class
+ph\com\guanzongroup\cas\po\controller\PurchaseOrderApproveEmailTest$1.class
 ph\com\guanzongroup\cas\po\controller\TestGeneralPO.class
 ph\com\guanzongroup\cas\po\controller\PurchaseOrderEditingTest.class
 ph\com\guanzongroup\cas\po\controller\PurchaseOrderListTest.class
@@ -30,4 +31,5 @@ ph\com\guanzongroup\cas\po\controller\PurchaseOrderSuggestionsTest.class
 ph\com\guanzongroup\cas\po\status\POStatusTest.class
 ph\com\guanzongroup\cas\po\validator\PurchaseOrderStockRequestLineTest$1.class
 ph\com\guanzongroup\cas\po\validator\PurchaseOrderValidatorTest$2.class
+ph\com\guanzongroup\cas\po\controller\PurchaseOrderApproveEmailTest.class
 ph\com\guanzongroup\cas\po\validator\FakeResultSet.class

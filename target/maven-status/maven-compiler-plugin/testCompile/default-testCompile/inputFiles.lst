@@ -1,21 +1,22 @@
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderListTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\ControllerTestBase.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderQueriesTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderTestData.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\TestGeneralPO.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderGeneralValidatorTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderEditingTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderGeneralControllerTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\TestBasePO.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\integration\ItDatabase.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\status\POStatusTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSuggestionsTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\integration\PurchaseOrderGeneralIT.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\FrameworkStub.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\FakeResultSet.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderProceduresTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderRemoveDetailTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderStockRequestLineTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\TestKit.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderValidatorTest.java
-D:\Guanzon\GMC SEG Folder - Maven\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderStatusChangeTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderProceduresTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderListTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\TestGeneralPO.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderEditingTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\FakeResultSet.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderApproveEmailTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderQueriesTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderSuggestionsTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderTestData.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\ControllerTestBase.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\TestKit.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderRemoveDetailTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\PurchaseOrderGeneralControllerTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\FrameworkStub.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderStockRequestLineTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\integration\PurchaseOrderGeneralIT.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\controller\TestBasePO.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderStatusChangeTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderValidatorTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\validator\PurchaseOrderGeneralValidatorTest.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\integration\ItDatabase.java
+D:\GITHUB PROJECTS\cas-po\src\test\java\ph\com\guanzongroup\cas\po\status\POStatusTest.java
