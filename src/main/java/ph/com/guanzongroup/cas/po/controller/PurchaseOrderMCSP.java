@@ -713,7 +713,7 @@ public class PurchaseOrderMCSP extends PurchaseOrder implements PurchaseOrderRec
             lsCondition += " AND a.sCategCd1 = " + SQLUtil.toSQL(Master().getCategoryCode());
         }
         String lsSQL = MiscUtil.addCondition(PurchaseOrderQueries.mcItem(), lsCondition);
-
+        System.out.println("searchItem SQL: " + lsSQL);
         JSONObject loBrowse = ShowDialogFX.Browse(poGRider,
                 lsSQL,
                 value,

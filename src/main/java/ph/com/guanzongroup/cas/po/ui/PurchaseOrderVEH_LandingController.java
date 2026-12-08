@@ -797,7 +797,7 @@ public class PurchaseOrderVEH_LandingController implements Initializable, Screen
         if (!openSelected()) {
             return;
         }
-        poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+        poJSON = po().printTransaction(PurchaseOrderStaticData.VEH_UNIT);
         if ("error".equals(poJSON.get("result"))) {
             ShowMessageFX.Warning(String.valueOf(poJSON.get("message")), "Print Purchase Order", null);
             return;

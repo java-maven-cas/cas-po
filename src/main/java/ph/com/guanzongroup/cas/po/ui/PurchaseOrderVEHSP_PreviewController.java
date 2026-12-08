@@ -295,7 +295,7 @@ public class PurchaseOrderVEHSP_PreviewController implements Initializable, Scre
 
             // Set Purchase Order master information
             poMCSP.Master().setIndustryID(psIndustryID);
-            poMCSP.Master().setCategoryCode(psCategoryID);
+            poMCSP.Master().setCategoryCode(PurchaseOrderStaticData.VEH_SPAREPARTS);
             if (psCompanyID == null || psCompanyID.trim().isEmpty()) {
                 System.out.println("Company ID is null or empty. Using default company ID: " + poApp.getCompnyId());
                 System.out.println("Company ID from system property: " + System.getProperty("user.selected.company"));
@@ -693,7 +693,7 @@ public class PurchaseOrderVEHSP_PreviewController implements Initializable, Scre
                     if ("success".equals((String) poJSON.get("result"))) {
                         po().Master().setSupplierID(prevSupplier);
                         po().Master().setIndustryID(psIndustryID);
-                        po().Master().setCategoryCode(psCategoryID);
+                        po().Master().setCategoryCode(PurchaseOrderStaticData.VEH_SPAREPARTS);
                         if (psCompanyID == null || psCompanyID.trim().isEmpty()) {
                             po().Master().setCompanyID(poApp.getCompnyId());
                         } else {
@@ -843,7 +843,7 @@ public class PurchaseOrderVEHSP_PreviewController implements Initializable, Scre
 
                     // Print Transaction Prompt
                     if (ShowMessageFX.YesNo(null, psFormName, "Do you want to print this transaction?")) {
-                        poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+                        poJSON = po().printTransaction(PurchaseOrderStaticData.VEH_SPAREPARTS);
                         if (!"success".equals((String) poJSON.get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                         }
@@ -865,7 +865,7 @@ public class PurchaseOrderVEHSP_PreviewController implements Initializable, Scre
                     }
                     return;
                 case "btnPrint":
-                    poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+                    poJSON = po().printTransaction(PurchaseOrderStaticData.VEH_SPAREPARTS);
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
                     }

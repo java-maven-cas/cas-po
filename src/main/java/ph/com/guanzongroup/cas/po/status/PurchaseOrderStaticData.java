@@ -25,6 +25,12 @@ public final class PurchaseOrderStaticData {
     public static final String Printing_CARSp_MCSp_General = "0000002";
     public static final String Printing_Pedritos = "0000003";
 
+    public static final String MC_UNIT = "0000003";
+    public static final String MC_SPAREPARTS = "0000004";
+    public static final String MP_UNIT = "0000001";
+    public static final String VEH_UNIT = "0000005";
+    public static final String VEH_SPAREPARTS = "0000006";
+
     /** Form names used as message-box titles. */
     public static final String FORM_NAME_PURCHASE_ORDER = "Purchase Order";
     public static final String FORM_NAME_RECIPIENTS = "Purchase Order Recipients";

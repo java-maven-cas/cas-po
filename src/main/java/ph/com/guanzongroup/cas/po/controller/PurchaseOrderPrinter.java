@@ -60,10 +60,26 @@ public class PurchaseOrderPrinter {
     protected final GRiderCAS poGRider;
     protected final PurchaseOrderAudit poAudit;
 
+    /** Print type to JRXML file name (in the reports folder). */
+    private final Map<String, String> poTemplates = new HashMap<>();
+
     public PurchaseOrderPrinter(PurchaseOrder foPO, GRiderCAS foGRider, PurchaseOrderAudit foAudit) {
         poPO = foPO;
         poGRider = foGRider;
         poAudit = foAudit;
+
+        //the same layouts the supplier email PDF uses (PurchaseOrderPdfExporter)
+        register(PurchaseOrderStaticData.MC_UNIT, "PurchaseOrderMPToEmail.jrxml");
+        register(PurchaseOrderStaticData.MC_SPAREPARTS, "PurchaseOrderMCSPToEmail.jrxml");
+        register(PurchaseOrderStaticData.MP_UNIT, "PurchaseOrderMPToEmail.jrxml");
+        register(PurchaseOrderStaticData.VEH_UNIT, "PurchaseOrderVEHToEmail.jrxml");
+        register(PurchaseOrderStaticData.VEH_SPAREPARTS, "PurchaseOrderVEHSPToEmail.jrxml");
+    }
+
+    /** Sets the JRXML (file name in the reports folder) printed for a print type; returns this. */
+    public PurchaseOrderPrinter register(String fsJasperType, String fsJrxml) {
+        poTemplates.put(fsJasperType, fsJrxml);
+        return this;
     }
 
     protected static String configPath() {
@@ -79,17 +95,8 @@ public class PurchaseOrderPrinter {
     // =====================================================================
     /** JRXML for the PO form; null when the template type is unknown. */
     protected String getPrintTemplatePath(String jasperType) {
-        String lsPath = configPath() + "/reports/";
-        switch (jasperType) {
-            case PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance:
-                return lsPath + "PurchaseOrderCarMcMPUnitAppliance.jrxml";
-            case PurchaseOrderStaticData.Printing_CARSp_MCSp_General:
-                return lsPath + "PurchaseOrderCARSpMCSpGeneral.jrxml";
-            case PurchaseOrderStaticData.Printing_Pedritos:
-                return lsPath + "PurchaseOrderPedritos.jrxml";
-            default:
-                return null;
-        }
+        String lsFile = poTemplates.get(jasperType);
+        return lsFile == null ? null : configPath() + "/reports/" + lsFile;
     }
 
     /** Item description printed for one detail row. */
@@ -97,8 +104,8 @@ public class PurchaseOrderPrinter {
         Model_PO_Detail loDetail = poPO.Detail(fnRow);
         String lsDescription = text(loDetail.Inventory().getDescription());
         switch (jasperType) {
-            case PurchaseOrderStaticData.Printing_CARSp_MCSp_General:
-            case PurchaseOrderStaticData.Printing_Pedritos:
+            case PurchaseOrderStaticData.MC_SPAREPARTS:
+            case PurchaseOrderStaticData.VEH_SPAREPARTS:
                 String lsFullDesc = join(text(loDetail.Inventory().Brand().getDescription()),
                         text(loDetail.Inventory().Model().getDescription()));
                 return join(lsFullDesc, lsDescription);
@@ -148,9 +155,12 @@ public class PurchaseOrderPrinter {
             laParams.put("sCompany", loMaster.Company().getCompanyName());
             laParams.put("sSupplier", loMaster.Supplier().getCompanyName());
             laParams.put("sTerm", loMaster.Term().getDescription());
-            laParams.put("sDestinationAddress", address(loMaster.Branch().getAddress(),
+            String lsDestinationAddress = address(loMaster.Branch().getAddress(),
                     loMaster.Branch().TownCity().getDescription(),
-                    loMaster.Branch().TownCity().Province().getDescription()));
+                    loMaster.Branch().TownCity().Province().getDescription());
+            laParams.put("sDestinationAddress", lsDestinationAddress);
+            //the ToEmail layouts spell it with three s
+            laParams.put("sDestinationAddresss", lsDestinationAddress);
 
             //approvers (filled only when approved)
             laParams.put("sApprval1", "");
@@ -175,16 +185,18 @@ public class PurchaseOrderPrinter {
             laParams.put("watermarkImagePath", getWatermarkPath(loMaster));
 
             List<OrderDetail> laRows = new ArrayList<>();
+            double lnQtyTotal = 0.00;
             for (int lnCtr = 0; lnCtr < poPO.getDetailCount(); lnCtr++) {
                 Model_PO_Detail loDetail = poPO.Detail(lnCtr);
                 double lnPrice = loDetail.getUnitPrice() != null ? loDetail.getUnitPrice().doubleValue() : 0.00;
                 double lnQty = loDetail.getQuantity() != null ? loDetail.getQuantity().doubleValue() : 0.00;
+                lnQtyTotal += lnQty;
                 laRows.add(new OrderDetail(lnCtr + 1,
                         text(loDetail.getSouceNo()),
                         text(loDetail.Inventory().getBarCode()),
                         text(loDetail.Inventory().Brand().getDescription()),
                         text(loDetail.Inventory().Variant().getDescription()) + " "
-                        + text(loDetail.Inventory().Variant().getYearModel()),
+                                + text(loDetail.Inventory().Variant().getYearModel()),
                         text(loDetail.Inventory().Model().getDescription()),
                         text(loDetail.Inventory().Measure().getDescription()),
                         text(loDetail.Inventory().Color().getDescription()),
@@ -193,6 +205,8 @@ public class PurchaseOrderPrinter {
                         lnQty,
                         lnPrice * lnQty));
             }
+
+            laParams.put("nQtyTotal", lnQtyTotal);
 
             JasperPrint loPrint = JasperFillManager.fillReport(compile(lsTemplate), laParams,
                     new JRBeanCollectionDataSource(laRows));
@@ -451,7 +465,7 @@ public class PurchaseOrderPrinter {
         private final double nTotal;
 
         public OrderDetail(Integer rowNo, String orderNo, String barcode, String brandName, String variant, String model,
-                String measure, String color, String description, double uprice, double order, double total) {
+                           String measure, String color, String description, double uprice, double order, double total) {
             this.nRowNo = rowNo;
             this.sOrderNo = orderNo;
             this.sBarcode = barcode;
@@ -478,6 +492,14 @@ public class PurchaseOrderPrinter {
         public double getnUprice() { return nUprice; }
         public double getnOrder() { return nOrder; }
         public double getnTotal() { return nTotal; }
+        //names the ToEmail layouts read (MC / MP / VEH use the model columns, VEHSP / MCSP the part columns)
+        public double getnQty() { return nOrder; }
+        public double getnUnitPrice() { return nUprice; }
+        public String getsModelCode() { return sBarcode; }
+        public String getsModelName() { return sModel; }
+        public String getsPartNo() { return sBarcode; }
+        public String getsMeasurement() { return sMeasure; }
+        public String getnDisc() { return ""; }
         //kept for templates that reference them; never filled per line
         public double getnDiscRate() { return 0; }
         public double getnDiscAmt() { return 0; }
@@ -512,8 +534,8 @@ public class PurchaseOrderPrinter {
 
         /** Detailed report row. */
         public Reports(Integer nrowNo, String sSupplier, String sDestination, String sPONo, java.sql.Date dTransact,
-                String sBarCodex, String sDescript, String sBrand, String sModelCode, String sModelName, String sColor,
-                double nQty, double nReceived, double nCancelld, double nUnitPrice, double nTotal) {
+                       String sBarCodex, String sDescript, String sBrand, String sModelCode, String sModelName, String sColor,
+                       double nQty, double nReceived, double nCancelld, double nUnitPrice, double nTotal) {
             this.nRowNo = nrowNo;
             this.sSupplier = sSupplier;
             this.sDestination = sDestination;
@@ -534,7 +556,7 @@ public class PurchaseOrderPrinter {
 
         /** Summary report row. */
         public Reports(Integer nrowNo, String sSupplier, String sDestination, String sBranch, String sPONo, String sReferNo,
-                java.sql.Date dTransact, String sCategory, String sTerm, String cTranStat, double nTotal) {
+                       java.sql.Date dTransact, String sCategory, String sTerm, String cTranStat, double nTotal) {
             this.nRowNo = nrowNo;
             this.sSupplier = sSupplier;
             this.sDestination = sDestination;

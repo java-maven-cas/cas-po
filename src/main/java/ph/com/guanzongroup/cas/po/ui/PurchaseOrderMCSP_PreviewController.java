@@ -116,8 +116,6 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
     private ObservableList<ModelPurchaseOrderDetail> detail_data = FXCollections.observableArrayList();
 
     private TextField activeField;
-    /** Brand names picked in the Brand field, by brand id. */
-    private final Map<String, String> poBrandNames = new HashMap<>();
     @FXML
     private AnchorPane AnchorMaster, AnchorDetails, AnchorMain, apBrowse, apButton;
     @FXML
@@ -140,7 +138,7 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
     @FXML
     private DatePicker dpTransactionDate, dpExpectedDlvrDate;
     @FXML
-    private TextField tfBrand, tfModel, tfColor, tfVariant, tfInventoryType,
+    private TextField tfBarcode, tfDescription, tfBrand, tfModel, tfCategory, tfColor, tfMeasure, tfInventoryType,
             tfClass, tfAMC, tfROQ, tfRO, tfBO, tfQOH, tfCost, tfRequestQuantity, tfOrderQuantity;
     @FXML
     private TextArea taRemarks;
@@ -601,18 +599,19 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                 String lsStockId = po().Detail(pnTblDetailRow).getStockID();
                 if (lsStockId == null || lsStockId.isEmpty()) {
                     clearDetailFields(); //the empty row for typing: nothing to look up
-                    tfBrand.setText(pickedBrandName(pnTblDetailRow)); //a brand picked before the item
                     return;
                 }
                 CustomCommonUtil.setDisable(PurchaseOrderStatus.SourceCode.POQUOTATION.equals(po().Detail(pnTblDetailRow).getSouceCode()),
                         tfRequestQuantity);
 
+                tfBarcode.setText(po().Detail(pnTblDetailRow).Inventory().getBarCode());
+                tfDescription.setText(po().Detail(pnTblDetailRow).Inventory().getDescription());
                 tfBrand.setText(po().Detail(pnTblDetailRow).Inventory().Brand().getDescription());
                 tfModel.setText(po().Detail(pnTblDetailRow).Inventory().Model().getDescription());
+                tfCategory.setText(inventoryDescription(po().Detail(pnTblDetailRow).Inventory(), "Category"));
                 tfColor.setText(po().Detail(pnTblDetailRow).Inventory().Color().getDescription());
-                tfVariant.setText(po().Detail(pnTblDetailRow).Inventory().Variant().getDescription());
+                tfMeasure.setText(inventoryDescription(po().Detail(pnTblDetailRow).Inventory(), "Measure"));
                 tfInventoryType.setText(po().Detail(pnTblDetailRow).Inventory().InventoryType().getDescription());
-//                tfMeasure.setText(po().Detail(pnTblDetailRow).Inventory().Measure().getDescription());
                 tfClass.setText(po().Detail(pnTblDetailRow).InventoryMaster().getInventoryClassification());
                 tfAMC.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Detail(pnTblDetailRow).InventoryMaster().getAverageCost()));
                 tfROQ.setText("0");
@@ -843,7 +842,7 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
 
                     // Print Transaction Prompt
                     if (ShowMessageFX.YesNo(null, psFormName, "Do you want to print this transaction?")) {
-                        poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+                        poJSON = po().printTransaction(PurchaseOrderStaticData.MC_SPAREPARTS);
                         if (!"success".equals((String) poJSON.get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                         }
@@ -865,7 +864,7 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                     }
                     return;
                 case "btnPrint":
-                    poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+                    poJSON = po().printTransaction(PurchaseOrderStaticData.MC_SPAREPARTS);
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
                     }
@@ -1254,7 +1253,7 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                 pbFocusHeader = false;
             }
         });
-        SearchFields.mark(tfSupplier, tfDestination, tfReferenceNo, tfTerm, tfBrand, tfModel);
+        SearchFields.mark(tfSupplier, tfDestination, tfReferenceNo, tfTerm, tfBarcode, tfDescription);
         //clicking Search keeps the focus (and the typed text) in the field
         btnSearch.setFocusTraversable(false);
         ScreenShortcuts.tabOutOf(taRemarks);
@@ -1308,8 +1307,8 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                 tfAdvancePRate, tfAdvancePAmount, tfCost, tfOrderQuantity, tfDestination, tfSupplier, tfTerm);
         loTxtField.forEach(tf -> tf.focusedProperty().addListener(txtField_Focus));
 
-        tfBrand.setOnMouseClicked(e -> activeField = tfBrand);
-        tfModel.setOnMouseClicked(e -> activeField = tfModel);
+        tfBarcode.setOnMouseClicked(e -> activeField = tfBarcode);
+        tfDescription.setOnMouseClicked(e -> activeField = tfDescription);
         tfSupplier.setOnMouseClicked(e -> activeField = tfSupplier);
         tfDestination.setOnMouseClicked(e -> activeField = tfDestination);
         tfTerm.setOnMouseClicked(e -> activeField = tfTerm);
@@ -1471,7 +1470,7 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
         List<TextField> loTxtField = Arrays.asList(tfAdvancePAmount, tfSupplier,
                 tfReferenceNo, tfTerm, tfDiscountRate, tfDiscountAmount, tfTotalAmount,
                 tfDestination, tfAdvancePRate,
-                tfBrand, tfModel,
+                tfBarcode, tfDescription,
                 tfBO, tfRO,
                 tfCost, tfOrderQuantity);
 
@@ -1500,15 +1499,15 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
             case "tfTerm":
                 lsLoaded = isEmpty(po().Master().getTermCode()) ? null : po().Master().Term().getDescription();
                 break;
-            case "tfBrand":
-            case "tfModel":
+            case "tfBarcode":
+            case "tfDescription":
                 if (pnTblDetailRow < 0 || pnTblDetailRow >= po().getDetailCount()
                         || isEmpty(po().Detail(pnTblDetailRow).getStockID())) {
                     return false;
                 }
-                lsLoaded = "tfBrand".equals(fsFieldId)
-                        ? po().Detail(pnTblDetailRow).Inventory().Brand().getDescription()
-                        : po().Detail(pnTblDetailRow).Inventory().Model().getDescription();
+                lsLoaded = "tfBarcode".equals(fsFieldId)
+                        ? po().Detail(pnTblDetailRow).Inventory().getBarCode()
+                        : po().Detail(pnTblDetailRow).Inventory().getDescription();
                 break;
             default:
                 return false;
@@ -1527,8 +1526,8 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
             case "tfSupplier":
             case "tfDestination":
             case "tfTerm":
-            case "tfBrand":
-            case "tfModel":
+            case "tfBarcode":
+            case "tfDescription":
                 return true;
             default:
                 return false;
@@ -1599,8 +1598,8 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                         event.consume();
                         break;
                     case F4:
-                        //Brand / Model: search the items of all suppliers
-                        if ("tfBrand".equals(txtFieldID) || "tfModel".equals(txtFieldID)) {
+                        //Barcode / Description: search the items of all suppliers
+                        if ("tfBarcode".equals(txtFieldID) || "tfDescription".equals(txtFieldID)) {
                             searchItem(lsTxtField, lsValue, false);
                         }
                         event.consume();
@@ -1615,14 +1614,14 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                             loadTableDetailAndSelectedRow();
                             break;
                         }
-                        if (!lsTxtField.equals("tfBrand") && !lsTxtField.equals("tfModel")) {
+                        if (!lsTxtField.equals("tfBarcode") && !lsTxtField.equals("tfDescription")) {
                             if (pnTblDetailRow > 0 && !detail_data.isEmpty()) {
                                 pnTblDetailRow--;
                             }
                         }
 
                         // Prevent going from 'tfOrderQuantity' to 'taRemarks'
-                        if (!lsTxtField.equals("tfBrand") && !lsTxtField.equals("tfOrderQuantity")) {
+                        if (!lsTxtField.equals("tfBarcode") && !lsTxtField.equals("tfOrderQuantity")) {
                             CommonUtils.SetPreviousFocus((TextField) event.getSource());
                         }
                         loadTableDetailAndSelectedRow();
@@ -1667,9 +1666,9 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
             fsValue = "0";
         }
         if (tfOrderQuantity.isFocused()) {
-            if (tfModel.getText().isEmpty()) {
-                ShowMessageFX.Warning("Invalid action, Please select a model first. ", psFormName, null);
-                tfModel.requestFocus();
+            if (tfBarcode.getText().isEmpty()) {
+                ShowMessageFX.Warning("Invalid action, Please select an item first. ", psFormName, null);
+                tfBarcode.requestFocus();
                 fsValue = "0";
             }
         }
@@ -1961,18 +1960,27 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
         tfAttachmentNo.clear();
     }
 
-    /** Name of the brand picked on a row that has no item yet; empty when none. */
-    private String pickedBrandName(int fnRow) {
-        String lsBrandId = po().Detail(fnRow).getBrandId();
-        if (lsBrandId == null || lsBrandId.isEmpty()) {
+    /**
+     * Description of a lookup of the item (Category, Measure): calls the
+     * inventory's accessor of that name and reads its getDescription().
+     * Empty when the inventory has no such lookup or it has no value.
+     */
+    private static String inventoryDescription(Object foInventory, String fsAccessor) {
+        try {
+            Object loLookup = foInventory.getClass().getMethod(fsAccessor).invoke(foInventory);
+            if (loLookup == null) {
+                return "";
+            }
+            Object lsText = loLookup.getClass().getMethod("getDescription").invoke(loLookup);
+            return lsText == null ? "" : lsText.toString();
+        } catch (ReflectiveOperationException | RuntimeException ex) {
             return "";
         }
-        return poBrandNames.getOrDefault(lsBrandId, "");
     }
 
     private void clearDetailFields() {
-        CustomCommonUtil.setText("", tfBrand, tfModel,
-                tfColor, tfVariant, tfInventoryType,  tfClass, tfAMC
+        CustomCommonUtil.setText("", tfBarcode, tfDescription, tfBrand, tfModel, tfCategory,
+                tfColor, tfMeasure, tfInventoryType,  tfClass, tfAMC
         );
         CustomCommonUtil.setText("0", tfOrderQuantity, tfQOH, tfRequestQuantity, tfBO, tfRO, tfROQ);
         tfCost.setText("0.0000");
@@ -2052,7 +2060,9 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                 chkbAdvancePayment, cmbOrderType);
 
         CustomCommonUtil.setDisable(true, tfSupplier, tfDiscountRate, tfDiscountAmount,
-                tfAdvancePRate, tfAdvancePAmount, tfOrderQuantity, tfBrand, tfModel);
+                tfAdvancePRate, tfAdvancePAmount, tfOrderQuantity, tfBarcode, tfDescription);
+        //read-only displays of the item
+        CustomCommonUtil.setDisable(true, tfBrand, tfModel, tfCategory, tfColor, tfMeasure, tfInventoryType);
 
         if (!lbShow) {
             CustomCommonUtil.setDisable(true, tfCost, tfRequestQuantity);
@@ -2065,10 +2075,10 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
         if (pnTblDetailRow >= 0 && pnTblDetailRow < po().Detail().size()) {
             try {
                 if (!PurchaseOrderStaticData.INVENTORY_TYPE_FREE_ENTRY.equals(inventoryTypeOf(pnTblDetailRow))) {
-                    CustomCommonUtil.setDisable(!lbShow, tfBrand, tfModel);
+                    CustomCommonUtil.setDisable(!lbShow, tfBarcode, tfDescription);
                     boolean isSourceNotEmpty = !po().Detail(pnTblDetailRow).getSouceNo().isEmpty();
-                    tfBrand.setDisable(isSourceNotEmpty);
-                    tfModel.setDisable(isSourceNotEmpty);
+                    tfBarcode.setDisable(isSourceNotEmpty);
+                    tfDescription.setDisable(isSourceNotEmpty);
                 }
                 CustomCommonUtil.setDisable(!lbShow, tfOrderQuantity);
             } catch (GuanzonException | SQLException ex) {
@@ -2278,7 +2288,6 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
                                 orderDetail.getSouceNo(),
                                 orderDetail.Inventory().getBarCode(),
                                 orderDetail.Inventory().getDescription(),
-                                orderDetail.getDescription(),
                                 CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),
                                 "0",
                                 CustomCommonUtil.setDecimalValueToIntegerFormat(lnRequestQuantity),
@@ -2341,6 +2350,14 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
     }
 
     private void initTableDetail() {
+        //widths set here (FXML untouched): Cost fixed, Description takes the leftover space,
+        //so the columns line up with the header and data
+        tblCostDetail.setMinWidth(100);
+        tblCostDetail.setPrefWidth(100);
+        tblCostDetail.setMaxWidth(100);
+        tblDescriptionDetail.setMinWidth(200);
+        tblDescriptionDetail.setPrefWidth(260);
+        tblDescriptionDetail.setMaxWidth(Double.MAX_VALUE);
         JFXUtil.setColumnCenter(tblRowNoDetail, tblOrderNoDetail);
         JFXUtil.setColumnLeft(tblBarcodeDetail, tblDescriptionDetail);
         JFXUtil.setColumnRight(tblCostDetail, tblRequestQuantityDetail, tblOrderQuantityDetail, tblTotalAmountDetail, tblROQDetail);
@@ -2424,11 +2441,11 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
             case "tfTerm":
                 showTerm(po().SearchTerm(fsValue, false));
                 return true;
-            case "tfBrand":
-                searchItem(tfBrand, fsValue, true);
+            case "tfBarcode":
+                searchItem(tfBarcode, fsValue, true);
                 return true;
-            case "tfModel":
-                searchItem(tfModel, fsValue, true);
+            case "tfDescription":
+                searchItem(tfDescription, fsValue, true);
                 return true;
             default:
                 return true;
@@ -2436,30 +2453,20 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
     }
 
     /**
-     * Search of the current row: the Brand field searches the brands, the
-     * Model field searches the items (active items only, PO-BR-006).
+     * Search of the current row: the Barcode field searches by barcode, the
+     * Description field by description (active items only).
      *
      * @param fbBySupplier only the PO supplier's items (Enter / F3); false for F4.
-     *                     Not used by the brand search.
      */
     private void searchItem(TextField foField, String fsValue, boolean fbBySupplier)
-            throws SQLException, GuanzonException {
+            throws SQLException, GuanzonException, CloneNotSupportedException {
         if (!isDetailRowSelected()) {
             return;
         }
-        if (foField == tfBrand) {
-            JSONObject loBrand = po().SearchBrand(fsValue, false, pnTblDetailRow);
-            if (!"error".equals(loBrand.get("result"))) {
-                //the row only keeps the brand id; remember the name to show it until an item is picked
-                String lsBrandId = (String) loBrand.get("sBrandIDx");
-                String lsBrandName = (String) loBrand.get("sBrandDsc");
-                if (lsBrandId != null && lsBrandName != null) {
-                    poBrandNames.put(lsBrandId, lsBrandName);
-                }
-            }
-            showItem(loBrand, foField);
+        if (foField == tfBarcode) {
+            showItem(po().SearchBarcode(fsValue, true, pnTblDetailRow, fbBySupplier), foField);
         } else {
-            showItem(po().SearchModel(fsValue, false, pnTblDetailRow, fbBySupplier), foField);
+            showItem(po().SearchBarcodeDescription(fsValue, false, pnTblDetailRow, fbBySupplier), foField);
         }
     }
 
@@ -2879,20 +2886,20 @@ public class PurchaseOrderMCSP_PreviewController implements Initializable, Scree
             if (pnTblDetailRow >= 0) {
                 try {
                     boolean isSourceNotEmpty = !po().Detail(pnTblDetailRow).getSouceNo().isEmpty();
-                    tfBrand.setDisable(isSourceNotEmpty);
-                    tfModel.setDisable(isSourceNotEmpty);
+                    tfBarcode.setDisable(isSourceNotEmpty);
+                    tfDescription.setDisable(isSourceNotEmpty);
 
                     if (PurchaseOrderStaticData.INVENTORY_TYPE_FREE_ENTRY.equals(inventoryTypeOf(pnTblDetailRow))) {
-                        CustomCommonUtil.setDisable(false, tfBrand, tfModel);
+                        CustomCommonUtil.setDisable(false, tfBarcode, tfDescription);
                         focusDetail(tfOrderQuantity);
                     }
-                    if (isSourceNotEmpty && !tfModel.getText().isEmpty()) {
+                    if (isSourceNotEmpty && !tfBarcode.getText().isEmpty()) {
                         focusDetail(tfOrderQuantity);
                     } else {
-                        if (!tfModel.getText().isEmpty() && (pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW)) {
+                        if (!tfBarcode.getText().isEmpty() && (pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW)) {
                             focusDetail(tfOrderQuantity);
                         } else {
-                            focusDetail(tfModel);
+                            focusDetail(tfBarcode);
                         }
                     }
                 } catch (GuanzonException | SQLException ex) {

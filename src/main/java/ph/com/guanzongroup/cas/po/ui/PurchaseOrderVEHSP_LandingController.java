@@ -227,7 +227,7 @@ public class PurchaseOrderVEHSP_LandingController implements Initializable, Scre
             }
 
             poMCSP.Master().setIndustryID(psIndustryID);
-            poMCSP.Master().setCategoryCode(psCategoryID);
+            poMCSP.Master().setCategoryCode(PurchaseOrderStaticData.VEH_SPAREPARTS);
             if (psCompanyID == null || psCompanyID.trim().isEmpty()) {
                 poMCSP.Master().setCompanyID(poApp.getCompnyId());
             } else {
@@ -800,7 +800,7 @@ public class PurchaseOrderVEHSP_LandingController implements Initializable, Scre
         if (!openSelected()) {
             return;
         }
-        poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+        poJSON = po().printTransaction(PurchaseOrderStaticData.VEH_SPAREPARTS);
         if ("error".equals(poJSON.get("result"))) {
             ShowMessageFX.Warning(String.valueOf(poJSON.get("message")), "Print Purchase Order", null);
             return;

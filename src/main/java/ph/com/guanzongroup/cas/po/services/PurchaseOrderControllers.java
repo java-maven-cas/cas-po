@@ -33,6 +33,7 @@ public class PurchaseOrderControllers {
     private PurchaseOrderVEH poVEH;
     private PurchaseOrderMCSP poMCSP;
     private PurchaseOrderMP poMP;
+    private PurchaseOrderVEHSP poVEHSP;
     private SendMailMaster poSendMailMaster;
 
     public PurchaseOrderControllers(GRiderCAS applicationDriver, LogWrapper logWrapper) {
@@ -91,6 +92,17 @@ public class PurchaseOrderControllers {
             poVEH = setUp(new PurchaseOrderVEH());
         }
         return poVEH;
+    }
+
+    /** VEHSP Inventory controller (one instance per factory). */
+    public PurchaseOrderVEHSP PurchaseOrderVEHSP() {
+        if (!hasDriver("PurchaseOrderVEHSP")) {
+            return null;
+        }
+        if (poVEHSP == null) {
+            poVEHSP = setUp(new PurchaseOrderVEHSP());
+        }
+        return poVEHSP;
     }
 
     public SendMailMaster SendMailMaster() throws SQLException, GuanzonException {

@@ -227,7 +227,7 @@ public class PurchaseOrderMC_LandingController implements Initializable, ScreenI
             }
 
             poMC.Master().setIndustryID(psIndustryID);
-            poMC.Master().setCategoryCode(psCategoryID);
+            poMC.Master().setCategoryCode(PurchaseOrderStaticData.MC_UNIT);
             if (psCompanyID == null || psCompanyID.trim().isEmpty()) {
                 poMC.Master().setCompanyID(poApp.getCompnyId());
             } else {
@@ -797,7 +797,7 @@ public class PurchaseOrderMC_LandingController implements Initializable, ScreenI
         if (!openSelected()) {
             return;
         }
-        poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+        poJSON = po().printTransaction(PurchaseOrderStaticData.MC_UNIT);
         if ("error".equals(poJSON.get("result"))) {
             ShowMessageFX.Warning(String.valueOf(poJSON.get("message")), "Print Purchase Order", null);
             return;

@@ -284,7 +284,7 @@ public class PurchaseOrderVEH_EntryController implements Initializable, ScreenIn
 
             // Set Purchase Order master information
             poVEH.Master().setIndustryID(psIndustryID);
-            poVEH.Master().setCategoryCode(psCategoryID);
+            poVEH.Master().setCategoryCode(PurchaseOrderStaticData.VEH_UNIT);
             if (psCompanyID == null || psCompanyID.trim().isEmpty()) {
                 System.out.println("Company ID is null or empty. Using default company ID: " + poApp.getCompnyId());
                 System.out.println("Company ID from system property: " + System.getProperty("user.selected.company"));
@@ -600,7 +600,7 @@ public class PurchaseOrderVEH_EntryController implements Initializable, ScreenIn
                     if ("success".equals((String) poJSON.get("result"))) {
                         po().Master().setSupplierID(prevSupplier);
                         po().Master().setIndustryID(psIndustryID);
-                        po().Master().setCategoryCode(psCategoryID);
+                        po().Master().setCategoryCode(PurchaseOrderStaticData.VEH_UNIT);
                         if (psCompanyID == null || psCompanyID.trim().isEmpty()) {
                             po().Master().setCompanyID(poApp.getCompnyId());
                         } else {
@@ -748,7 +748,7 @@ public class PurchaseOrderVEH_EntryController implements Initializable, ScreenIn
 
                     // Print Transaction Prompt
                     if (ShowMessageFX.YesNo(null, psFormName, "Do you want to print this transaction?")) {
-                        poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+                        poJSON = po().printTransaction(PurchaseOrderStaticData.VEH_UNIT);
                         if (!"success".equals((String) poJSON.get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                         }
