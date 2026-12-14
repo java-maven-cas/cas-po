@@ -147,6 +147,15 @@ final class PurchaseOrderTestData {
         return loDetail;
     }
 
+    /** Line with a unit price and a source (empty source code and number = direct line). */
+    static Model_PO_Detail line(String fsStockId, double fnQuantity, double fnUnitPrice,
+            String fsSourceCode, String fsSourceNo) {
+        Model_PO_Detail loDetail = detail(fsStockId, fnQuantity, fsSourceNo);
+        stub(loDetail, "getUnitPrice", fnUnitPrice);
+        stub(loDetail, "getSouceCode", fsSourceCode);
+        return loDetail;
+    }
+
     // =====================================================================
     // Stubbing that adapts to the getter's real return type
     // =====================================================================

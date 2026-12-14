@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IndustryLineRules.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.validator</a> &gt; <span class="el_source">IndustryLineRules.java</span></div><h1>IndustryLineRules.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.validator;
+
+import java.util.List;
+import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
+import org.json.simple.JSONObject;
+
+/**
+ * The line and reason rules the project owner decided for every industry
+ * (APR-0009) and switched on per industry as it rolls out: Motorcycle first,
+ * then Mobile Phone (owner 2026-12-11: &quot;MP now, others later&quot;). General and
+ * the industries not rolled out yet do not use them.
+ * &lt;ul&gt;
+ * &lt;li&gt;a PO is either all direct lines or all sourced lines (no mixing, PO-ISS-18);&lt;/li&gt;
+ * &lt;li&gt;a direct PO needs the reason in Remarks (PO-BR-005, PO-ISS-06);&lt;/li&gt;
+ * &lt;li&gt;every line needs a unit price above zero (PO-BR-011, PO-ISS-18);&lt;/li&gt;
+ * &lt;li&gt;optionally, quantities in whole units (Motorcycle).&lt;/li&gt;
+ * &lt;/ul&gt;
+ * Rows with no item are ignored (they are dropped before saving). An error
+ * about one line carries &quot;tableRow&quot;, the line to select.
+ */
+final class IndustryLineRules {
+
+    private IndustryLineRules() {
+    }
+
+    static JSONObject check(PurchaseOrderValidator foRules, boolean fbWholeUnits) {
+<span class="fc" id="L27">        List&lt;Model_PO_Detail&gt; laDetail = foRules.getDetails();</span>
+<span class="fc" id="L28">        int lnFirstRow = -1;</span>
+<span class="fc" id="L29">        boolean lbFirstDirect = false;</span>
+
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt; laDetail.size(); lnRow++) {</span>
+<span class="fc" id="L32">            Model_PO_Detail loDetail = laDetail.get(lnRow);</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">            if (PurchaseOrderValidator.isEmpty(loDetail.getStockID())) {</span>
+<span class="fc" id="L34">                continue;</span>
+            }
+
+<span class="fc" id="L37">            boolean lbDirect = PurchaseOrderValidator.isEmpty(loDetail.getSouceNo());</span>
+<span class="fc bfc" id="L38" title="All 2 branches covered.">            if (lnFirstRow == -1) {</span>
+<span class="fc" id="L39">                lnFirstRow = lnRow;</span>
+<span class="fc" id="L40">                lbFirstDirect = lbDirect;</span>
+<span class="fc bfc" id="L41" title="All 2 branches covered.">            } else if (lbDirect != lbFirstDirect) {</span>
+<span class="fc" id="L42">                return lineError(lnRow, &quot;A purchase order cannot mix direct items with items from a&quot;</span>
+                        + &quot; stock request or quotation. Put them in separate purchase orders.&quot;);
+            }
+
+<span class="fc bfc" id="L46" title="All 2 branches covered.">            if (PurchaseOrderValidator.money(loDetail.getUnitPrice()).signum() &lt;= 0) {</span>
+<span class="fc" id="L47">                return lineError(lnRow, &quot;Row &quot; + (lnRow + 1) + &quot;: the unit price must be greater than zero.&quot;);</span>
+            }
+
+<span class="fc bfc" id="L50" title="All 2 branches covered.">            if (fbWholeUnits) {</span>
+<span class="fc" id="L51">                double lnQuantity = PurchaseOrderValidator.num(loDetail.getQuantity());</span>
+<span class="fc bfc" id="L52" title="All 2 branches covered.">                if (lnQuantity != Math.rint(lnQuantity)) {</span>
+<span class="fc" id="L53">                    return lineError(lnRow, &quot;Row &quot; + (lnRow + 1) + &quot;: the quantity must be in whole units.&quot;);</span>
+                }
+            }
+        }
+
+<span class="pc bpc" id="L58" title="1 of 6 branches missed.">        if (lnFirstRow != -1 &amp;&amp; lbFirstDirect &amp;&amp; PurchaseOrderValidator.isEmpty(foRules.poMaster.getRemarks())) {</span>
+<span class="fc" id="L59">            return PurchaseOrderValidator.error(&quot;A direct purchase order needs a reason. Please enter it in Remarks.&quot;);</span>
+        }
+<span class="fc" id="L61">        return PurchaseOrderValidator.success();</span>
+    }
+
+    private static JSONObject lineError(int fnRow, String fsMessage) {
+<span class="fc" id="L65">        JSONObject loJSON = PurchaseOrderValidator.error(fsMessage);</span>
+<span class="fc" id="L66">        loJSON.put(&quot;tableRow&quot;, fnRow);</span>
+<span class="fc" id="L67">        return loJSON;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

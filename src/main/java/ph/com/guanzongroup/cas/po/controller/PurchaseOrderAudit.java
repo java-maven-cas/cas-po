@@ -6,7 +6,9 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import ph.com.guanzongroup.appdriver.base.GRiderCAS;
 import ph.com.guanzongroup.appdriver.base.GuanzonException;
 import ph.com.guanzongroup.appdriver.base.MiscUtil;
@@ -114,6 +116,47 @@ public class PurchaseOrderAudit {
         loJSON.put("sConfirmed", laUser[0]);
         loJSON.put("sConfrmDte", laUser[1]);
         return loJSON;
+    }
+
+    /**
+     * User IDs (decrypted) of who prepared the PO (its ADD NEW audit entry) and
+     * of everyone who confirmed it or asked for its confirmation (status
+     * history). Used by the no-self-approval rule (WI-0020 Phase A2). A PO with
+     * no ADD NEW audit entry gives no preparer.
+     *
+     * @throws SQLException when the lookup cannot be run
+     */
+    public Set<String> getPreparerAndConfirmerIds(String fsTable, String fsTransNo) throws SQLException, GuanzonException {
+        String lsSQL = "SELECT sModified"
+                + " FROM xxxAuditLogMaster"
+                + " WHERE sSourceNo = " + SQLUtil.toSQL(fsTransNo)
+                + " AND sEventNme LIKE 'ADD%NEW'"
+                + " AND sRemarksx = " + SQLUtil.toSQL(fsTable)
+                + " UNION"
+                + " SELECT sModified"
+                + " FROM Transaction_Status_History"
+                + " WHERE sSourceNo = " + SQLUtil.toSQL(fsTransNo)
+                + " AND sTableNme = " + SQLUtil.toSQL(fsTable)
+                + " AND ( cRefrStat = " + SQLUtil.toSQL(PurchaseOrderStatus.CONFIRMED)
+                + "     OR (ASCII(cRefrStat) - 64) = " + SQLUtil.toSQL(PurchaseOrderStatus.CONFIRMED) + " )";
+
+        ResultSet loRS = poGRider.executeQuery(lsSQL);
+        if (loRS == null) {
+            throw new SQLException("Unable to check who prepared and confirmed purchase order " + fsTransNo + ".");
+        }
+        Set<String> laIds = new HashSet<>();
+        try {
+            while (loRS.next()) {
+                String lsUser = loRS.getString("sModified");
+                if (lsUser != null && !lsUser.isEmpty()) {
+                    //user ids longer than 10 characters are stored encrypted
+                    laIds.add(lsUser.length() > 10 ? poGRider.Decrypt(lsUser) : lsUser);
+                }
+            }
+        } finally {
+            MiscUtil.close(loRS);
+        }
+        return laIds;
     }
 
     /** [user name, "MM-dd-yyyy HH:mm:ss"] from a query returning sModified, dModified. */

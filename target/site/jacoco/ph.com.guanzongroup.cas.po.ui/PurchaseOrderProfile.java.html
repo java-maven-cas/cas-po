@@ -21,17 +21,21 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
 <span class="fc" id="L21">    UNITS_PRE_OWNED(ItemEntry.BRAND_MODEL, false, false, true, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
 <span class="fc" id="L22">    /** MP and Appliances: barcode / description (industry items) and Brand / Model; variant shown. */</span>
 <span class="fc" id="L23">    UNITS_BARCODE(ItemEntry.BARCODE, false, false, false, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
-<span class="fc" id="L24">    /** LP and Monarch Food: decimal quantities, the Pedritos print-out. */</span>
-<span class="fc" id="L25">    FOOD(ItemEntry.BARCODE_GENERAL, false, true, false, PurchaseOrderStaticData.Printing_Pedritos);</span>
+<span class="fc" id="L24">    /**</span>
+     * LP and Monarch Food: the Pedritos print-out. Whole quantities, like the
+     * other industries (owner 2026-12-12: inventory split / merge handles the
+     * unit of measure later; integsys allowed decimals here).
+     */
+<span class="fc" id="L29">    FOOD(ItemEntry.BARCODE_GENERAL, false, false, false, PurchaseOrderStaticData.Printing_Pedritos);</span>
 
     /** How the user picks the item of a detail line. */
-<span class="fc" id="L28">    public enum ItemEntry {</span>
-<span class="fc" id="L29">        /** SearchBarcodeGeneral / SearchBarcodeDescriptionGeneral (General Inventory items). */</span>
-<span class="fc" id="L30">        BARCODE_GENERAL,</span>
-<span class="fc" id="L31">        /** SearchBarcode / SearchBarcodeDescription, plus Brand and Model searches. */</span>
-<span class="fc" id="L32">        BARCODE,</span>
-<span class="fc" id="L33">        /** SearchBrand, then SearchModel (the model picks the item). */</span>
-<span class="fc" id="L34">        BRAND_MODEL</span>
+<span class="fc" id="L32">    public enum ItemEntry {</span>
+<span class="fc" id="L33">        /** SearchBarcodeGeneral / SearchBarcodeDescriptionGeneral (General Inventory items). */</span>
+<span class="fc" id="L34">        BARCODE_GENERAL,</span>
+<span class="fc" id="L35">        /** SearchBarcode / SearchBarcodeDescription, plus Brand and Model searches. */</span>
+<span class="fc" id="L36">        BARCODE,</span>
+<span class="fc" id="L37">        /** SearchBrand, then SearchModel (the model picks the item). */</span>
+<span class="fc" id="L38">        BRAND_MODEL</span>
     }
 
     private final ItemEntry peItemEntry;
@@ -40,74 +44,74 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
     private final boolean pbPreOwned;
     private final String psPrintType;
 
-<span class="fc" id="L43">    PurchaseOrderProfile(ItemEntry feItemEntry, boolean fbProjectLookup, boolean fbDecimalQuantity,</span>
+<span class="fc" id="L47">    PurchaseOrderProfile(ItemEntry feItemEntry, boolean fbProjectLookup, boolean fbDecimalQuantity,</span>
             boolean fbPreOwned, String fsPrintType) {
-<span class="fc" id="L45">        peItemEntry = feItemEntry;</span>
-<span class="fc" id="L46">        pbProjectLookup = fbProjectLookup;</span>
-<span class="fc" id="L47">        pbDecimalQuantity = fbDecimalQuantity;</span>
-<span class="fc" id="L48">        pbPreOwned = fbPreOwned;</span>
-<span class="fc" id="L49">        psPrintType = fsPrintType;</span>
-<span class="fc" id="L50">    }</span>
+<span class="fc" id="L49">        peItemEntry = feItemEntry;</span>
+<span class="fc" id="L50">        pbProjectLookup = fbProjectLookup;</span>
+<span class="fc" id="L51">        pbDecimalQuantity = fbDecimalQuantity;</span>
+<span class="fc" id="L52">        pbPreOwned = fbPreOwned;</span>
+<span class="fc" id="L53">        psPrintType = fsPrintType;</span>
+<span class="fc" id="L54">    }</span>
 
     public ItemEntry getItemEntry() {
-<span class="nc" id="L53">        return peItemEntry;</span>
+<span class="nc" id="L57">        return peItemEntry;</span>
     }
 
     /** Barcode and Description fields are used (not for MC / Car). */
     public boolean hasBarcode() {
-<span class="fc bfc" id="L58" title="All 2 branches covered.">        return peItemEntry != ItemEntry.BRAND_MODEL;</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        return peItemEntry != ItemEntry.BRAND_MODEL;</span>
     }
 
     /** Brand and Model are searchable fields (units); otherwise they only show the item's. */
     public boolean searchesBrandModel() {
-<span class="fc bfc" id="L63" title="All 2 branches covered.">        return peItemEntry != ItemEntry.BARCODE_GENERAL;</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        return peItemEntry != ItemEntry.BARCODE_GENERAL;</span>
     }
 
     /** Units show the variant in place of category and measure. */
     public boolean isUnits() {
-<span class="pc bpc" id="L68" title="1 of 2 branches missed.">        return peItemEntry != ItemEntry.BARCODE_GENERAL;</span>
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        return peItemEntry != ItemEntry.BARCODE_GENERAL;</span>
     }
 
     /** Reference No. searches the projects (General only); elsewhere it is plain text. */
     public boolean hasProjectLookup() {
-<span class="fc" id="L73">        return pbProjectLookup;</span>
+<span class="fc" id="L77">        return pbProjectLookup;</span>
     }
 
-    /** Order quantities with decimals (LP, Monarch Food); whole numbers elsewhere. */
+    /** Order quantities with decimals; no profile uses them now (Food went whole, owner 2026-12-12). */
     public boolean isDecimalQuantity() {
-<span class="nc" id="L78">        return pbDecimalQuantity;</span>
+<span class="fc" id="L82">        return pbDecimalQuantity;</span>
     }
 
     /** The PO's Pre-Owned check box (Car). */
     public boolean hasPreOwned() {
-<span class="fc" id="L83">        return pbPreOwned;</span>
+<span class="fc" id="L87">        return pbPreOwned;</span>
     }
 
     /** PurchaseOrderStaticData print type passed to printTransaction. */
     public String getPrintType() {
-<span class="fc" id="L88">        return psPrintType;</span>
+<span class="fc" id="L92">        return psPrintType;</span>
     }
 
     /** Typed quantity as a number (commas removed); 0 when empty or not a number. */
     public double parseQuantity(String fsValue) {
-<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        if (fsValue == null) {</span>
-<span class="nc" id="L94">            return 0;</span>
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (fsValue == null) {</span>
+<span class="nc" id="L98">            return 0;</span>
         }
-<span class="fc" id="L96">        String lsValue = fsValue.replace(&quot;,&quot;, &quot;&quot;).trim();</span>
-<span class="fc bfc" id="L97" title="All 2 branches covered.">        if (lsValue.isEmpty()) {</span>
-<span class="fc" id="L98">            return 0;</span>
+<span class="fc" id="L100">        String lsValue = fsValue.replace(&quot;,&quot;, &quot;&quot;).trim();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (lsValue.isEmpty()) {</span>
+<span class="fc" id="L102">            return 0;</span>
         }
         try {
-<span class="fc" id="L101">            double lnValue = Double.parseDouble(lsValue);</span>
-<span class="fc bfc" id="L102" title="All 2 branches covered.">            return pbDecimalQuantity ? lnValue : Math.floor(lnValue);</span>
-<span class="fc" id="L103">        } catch (NumberFormatException ex) {</span>
-<span class="fc" id="L104">            return 0;</span>
+<span class="fc" id="L105">            double lnValue = Double.parseDouble(lsValue);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            return pbDecimalQuantity ? lnValue : Math.floor(lnValue);</span>
+<span class="fc" id="L107">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L108">            return 0;</span>
         }
     }
 
     /** Quantity as the order quantity field shows it (&quot;12&quot; or &quot;12.50&quot;). */
     public String formatQuantity(double fnValue) {
-<span class="fc bfc" id="L110" title="All 2 branches covered.">        return pbDecimalQuantity ? String.format(&quot;%,.2f&quot;, fnValue) : String.valueOf((long) fnValue);</span>
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        return pbDecimalQuantity ? String.format(&quot;%,.2f&quot;, fnValue) : String.valueOf((long) fnValue);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

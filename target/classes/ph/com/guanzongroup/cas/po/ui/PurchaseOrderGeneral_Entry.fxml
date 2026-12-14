@@ -99,7 +99,7 @@
                                                                             <CheckBox fx:id="chkbAdvancePayment" mnemonicParsing="false" text="w/ Adv Rate (%)" GridPane.columnIndex="10" GridPane.rowIndex="7"/>
                                                                             <TextField fx:id="tfAdvancePRate" alignment="CENTER_RIGHT" maxWidth="1.7976931348623157E308" promptText="0.00" GridPane.columnIndex="12" GridPane.rowIndex="7"/>
                                                                             <TextField fx:id="tfAdvancePAmount" alignment="CENTER_RIGHT" maxWidth="1.7976931348623157E308" prefWidth="139.0" promptText="0.0000" GridPane.columnIndex="12" GridPane.rowIndex="8"/>
-                                                                            <Label fx:id="lblTransactionStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="STATUS" textAlignment="CENTER" GridPane.columnIndex="12" GridPane.rowIndex="2">
+                                                                            <Label fx:id="lblTransactionStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="UNKNOWN" textAlignment="CENTER" GridPane.columnIndex="12" GridPane.rowIndex="2">
                                                                                 <font>
                                                                                     <Font name="System Bold" size="14.0"/>
                                                                                 </font>

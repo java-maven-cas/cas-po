@@ -23,7 +23,7 @@ import org.json.simple.JSONObject;
     /** Saving an OPEN PO: &quot;with advance payment&quot; needs a rate or an amount. */
     @Override
     protected JSONObject industryNewRules() throws SQLException, GuanzonException {
-<span class="pc bpc" id="L26" title="1 of 2 branches missed.">        if (poMaster.getWithAdvPaym()</span>
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (poMaster.getWithAdvPaym()</span>
 <span class="fc bfc" id="L27" title="All 2 branches covered.">                &amp;&amp; money(poMaster.getDownPaymentRatesPercentage()).signum() &lt;= 0</span>
 <span class="fc bfc" id="L28" title="All 2 branches covered.">                &amp;&amp; money(poMaster.getDownPaymentRatesAmount()).signum() &lt;= 0) {</span>
 <span class="fc" id="L29">            return error(&quot;You selected advance rate, but no Adv Rate and Adv Amount.&quot;);</span>

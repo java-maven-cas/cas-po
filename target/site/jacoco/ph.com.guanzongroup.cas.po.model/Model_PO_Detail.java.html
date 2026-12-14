@@ -231,194 +231,224 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L231">        return (Date) getValue(&quot;dModified&quot;);</span>
     }
 
+    /**
+     * Whether this workstation has the bundle / promo column (sAddlInfo,
+     * PO-BR-030). It comes from the metadata file, which is updated only after
+     * the column is added to PO_Detail (cas-po docs/deploy step 05); until
+     * then the field is not used, so older setups keep working.
+     */
+    public boolean hasAdditionalInfo() {
+<span class="nc bnc" id="L241" title="All 2 branches missed.">        return getColumn(&quot;sAddlInfo&quot;) &gt; 0;</span>
+    }
+
+    /** Bundle / promo information of the line (MP, PO-BR-030); optional, printed when filled. */
+    public JSONObject setAdditionalInfo(String additionalInfo) {
+<span class="nc bnc" id="L246" title="All 2 branches missed.">        if (!hasAdditionalInfo()) {</span>
+<span class="nc" id="L247">            JSONObject loJSON = new JSONObject();</span>
+<span class="nc" id="L248">            loJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L249">            loJSON.put(&quot;message&quot;, &quot;The bundle / promo information column is not set up on this workstation yet.&quot;);</span>
+<span class="nc" id="L250">            return loJSON;</span>
+        }
+<span class="nc" id="L252">        return setValue(&quot;sAddlInfo&quot;, additionalInfo);</span>
+    }
+
+    /** Bundle / promo information; empty when not set or not set up yet. */
+    public String getAdditionalInfo() {
+<span class="nc bnc" id="L257" title="All 2 branches missed.">        if (!hasAdditionalInfo()) {</span>
+<span class="nc" id="L258">            return &quot;&quot;;</span>
+        }
+<span class="nc" id="L260">        Object loValue = getValue(&quot;sAddlInfo&quot;);</span>
+<span class="nc bnc" id="L261" title="All 2 branches missed.">        return loValue == null ? &quot;&quot; : loValue.toString();</span>
+    }
+
     /** Brand filter of the item search (kept in memory, not saved). */
     public String setBrandId(String brandID) {
-<span class="nc" id="L236">        return lsBrand = brandID;</span>
+<span class="nc" id="L266">        return lsBrand = brandID;</span>
     }
 
     public String getBrandId() {
-<span class="nc" id="L240">        return lsBrand;</span>
+<span class="nc" id="L270">        return lsBrand;</span>
     }
 
     public JSONObject setSourceEntryNo(Number entryNo) {
-<span class="nc" id="L244">        return setValue(&quot;nSrEtryNo&quot;, entryNo);</span>
+<span class="nc" id="L274">        return setValue(&quot;nSrEtryNo&quot;, entryNo);</span>
     }
 
     public Number getSourceEntryNo() {
-<span class="nc" id="L248">        return (Number) getValue(&quot;nSrEtryNo&quot;);</span>
+<span class="nc" id="L278">        return (Number) getValue(&quot;nSrEtryNo&quot;);</span>
     }
 
     // =====================================================================
     // Reference records (lazy; see ModelReferences)
     // =====================================================================
     public Model_Branch Branch() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L255" title="All 2 branches missed.">        if (poBranch == null) {</span>
-<span class="nc" id="L256">            poBranch = new ParamModels(poGRider).Branch();</span>
+<span class="nc bnc" id="L285" title="All 2 branches missed.">        if (poBranch == null) {</span>
+<span class="nc" id="L286">            poBranch = new ParamModels(poGRider).Branch();</span>
         }
-<span class="nc" id="L258">        return ModelReferences.load(poBranch, ModelReferences.text(getValue(&quot;sBranchCd&quot;)), &quot;Branch&quot;, Model_Branch::getBranchCode);</span>
+<span class="nc" id="L288">        return ModelReferences.load(poBranch, ModelReferences.text(getValue(&quot;sBranchCd&quot;)), &quot;Branch&quot;, Model_Branch::getBranchCode);</span>
     }
 
     public Model_Industry Industry() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L262" title="All 2 branches missed.">        if (poIndustry == null) {</span>
-<span class="nc" id="L263">            poIndustry = new ParamModels(poGRider).Industry();</span>
+<span class="nc bnc" id="L292" title="All 2 branches missed.">        if (poIndustry == null) {</span>
+<span class="nc" id="L293">            poIndustry = new ParamModels(poGRider).Industry();</span>
         }
-<span class="nc" id="L265">        return ModelReferences.load(poIndustry, ModelReferences.text(getValue(&quot;sIndstCdx&quot;)), &quot;Industry&quot;, Model_Industry::getIndustryId);</span>
+<span class="nc" id="L295">        return ModelReferences.load(poIndustry, ModelReferences.text(getValue(&quot;sIndstCdx&quot;)), &quot;Industry&quot;, Model_Industry::getIndustryId);</span>
     }
 
     public Model_Category Category() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L269" title="All 2 branches missed.">        if (poCategory == null) {</span>
-<span class="nc" id="L270">            poCategory = new ParamModels(poGRider).Category();</span>
+<span class="nc bnc" id="L299" title="All 2 branches missed.">        if (poCategory == null) {</span>
+<span class="nc" id="L300">            poCategory = new ParamModels(poGRider).Category();</span>
         }
-<span class="nc" id="L272">        return ModelReferences.load(poCategory, ModelReferences.text(getValue(&quot;sCategrCd&quot;)), &quot;Category&quot;, Model_Category::getCategoryId);</span>
+<span class="nc" id="L302">        return ModelReferences.load(poCategory, ModelReferences.text(getValue(&quot;sCategrCd&quot;)), &quot;Category&quot;, Model_Category::getCategoryId);</span>
     }
 
     /** NOTE: reads column sCompanyID, as the original. */
     public Model_Company Company() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L277" title="All 2 branches missed.">        if (poCompany == null) {</span>
-<span class="nc" id="L278">            poCompany = new ParamModels(poGRider).Company();</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">        if (poCompany == null) {</span>
+<span class="nc" id="L308">            poCompany = new ParamModels(poGRider).Company();</span>
         }
-<span class="nc" id="L280">        return ModelReferences.load(poCompany, ModelReferences.text(getValue(&quot;sCompanyID&quot;)), &quot;Company&quot;, Model_Company::getCompanyId);</span>
+<span class="nc" id="L310">        return ModelReferences.load(poCompany, ModelReferences.text(getValue(&quot;sCompanyID&quot;)), &quot;Company&quot;, Model_Company::getCompanyId);</span>
     }
 
     public Model_Term Term() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L284" title="All 2 branches missed.">        if (poTerm == null) {</span>
-<span class="nc" id="L285">            poTerm = new ParamModels(poGRider).Term();</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">        if (poTerm == null) {</span>
+<span class="nc" id="L315">            poTerm = new ParamModels(poGRider).Term();</span>
         }
-<span class="nc" id="L287">        return ModelReferences.load(poTerm, ModelReferences.text(getValue(&quot;sTermCode&quot;)), &quot;Term&quot;, Model_Term::getTermId);</span>
+<span class="nc" id="L317">        return ModelReferences.load(poTerm, ModelReferences.text(getValue(&quot;sTermCode&quot;)), &quot;Term&quot;, Model_Term::getTermId);</span>
     }
 
     /** Not cached (transaction record). */
     public Model_Inventory Inventory() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L292" title="All 2 branches missed.">        if (poInventory == null) {</span>
-<span class="nc" id="L293">            poInventory = new InvModels(poGRider).Inventory();</span>
+<span class="nc bnc" id="L322" title="All 2 branches missed.">        if (poInventory == null) {</span>
+<span class="nc" id="L323">            poInventory = new InvModels(poGRider).Inventory();</span>
         }
-<span class="nc" id="L295">        return ModelReferences.load(poInventory, ModelReferences.text(getValue(&quot;sStockIDx&quot;)), null, Model_Inventory::getStockId);</span>
+<span class="nc" id="L325">        return ModelReferences.load(poInventory, ModelReferences.text(getValue(&quot;sStockIDx&quot;)), null, Model_Inventory::getStockId);</span>
     }
 
     /** Not cached (transaction record). */
     public Model_Inv_Master InventoryMaster() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L300" title="All 2 branches missed.">        if (poInventoryMaster == null) {</span>
-<span class="nc" id="L301">            poInventoryMaster = new InvModels(poGRider).InventoryMaster();</span>
+<span class="nc bnc" id="L330" title="All 2 branches missed.">        if (poInventoryMaster == null) {</span>
+<span class="nc" id="L331">            poInventoryMaster = new InvModels(poGRider).InventoryMaster();</span>
         }
-<span class="nc" id="L303">        return ModelReferences.load(poInventoryMaster, ModelReferences.text(getValue(&quot;sStockIDx&quot;)), null, Model_Inv_Master::getStockId);</span>
+<span class="nc" id="L333">        return ModelReferences.load(poInventoryMaster, ModelReferences.text(getValue(&quot;sStockIDx&quot;)), null, Model_Inv_Master::getStockId);</span>
     }
 
     /** Brand of the search filter (setBrandId), not a column. */
     public Model_Brand Brand() throws SQLException, GuanzonException {
-<span class="nc bnc" id="L308" title="All 2 branches missed.">        if (poBrand == null) {</span>
-<span class="nc" id="L309">            poBrand = new ParamModels(poGRider).Brand();</span>
+<span class="nc bnc" id="L338" title="All 2 branches missed.">        if (poBrand == null) {</span>
+<span class="nc" id="L339">            poBrand = new ParamModels(poGRider).Brand();</span>
         }
-<span class="nc bnc" id="L311" title="All 4 branches missed.">        if (lsBrand == null || lsBrand.isEmpty()) {</span>
-<span class="nc" id="L312">            poBrand.initialize();</span>
-<span class="nc" id="L313">            return poBrand;</span>
+<span class="nc bnc" id="L341" title="All 4 branches missed.">        if (lsBrand == null || lsBrand.isEmpty()) {</span>
+<span class="nc" id="L342">            poBrand.initialize();</span>
+<span class="nc" id="L343">            return poBrand;</span>
         }
-<span class="nc bnc" id="L315" title="All 4 branches missed.">        if (poBrand.getEditMode() == EditMode.READY &amp;&amp; poBrand.getBrandId().equals(lsBrand)) {</span>
-<span class="nc" id="L316">            return poBrand;</span>
+<span class="nc bnc" id="L345" title="All 4 branches missed.">        if (poBrand.getEditMode() == EditMode.READY &amp;&amp; poBrand.getBrandId().equals(lsBrand)) {</span>
+<span class="nc" id="L346">            return poBrand;</span>
         }
-<span class="nc bnc" id="L318" title="All 2 branches missed.">        if (ReferenceCache.tryLoad(&quot;Brand&quot;, lsBrand, poBrand)) {</span>
-<span class="nc" id="L319">            return poBrand;</span>
+<span class="nc bnc" id="L348" title="All 2 branches missed.">        if (ReferenceCache.tryLoad(&quot;Brand&quot;, lsBrand, poBrand)) {</span>
+<span class="nc" id="L349">            return poBrand;</span>
         }
-<span class="nc" id="L321">        JSONObject loJSON = poBrand.openRecord(lsBrand);</span>
-<span class="nc bnc" id="L322" title="All 2 branches missed.">        if (&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L323">            ReferenceCache.store(&quot;Brand&quot;, lsBrand, poBrand);</span>
-<span class="nc" id="L324">        } else {</span>
-<span class="nc" id="L325">            poBrand.initialize();</span>
+<span class="nc" id="L351">        JSONObject loJSON = poBrand.openRecord(lsBrand);</span>
+<span class="nc bnc" id="L352" title="All 2 branches missed.">        if (&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L353">            ReferenceCache.store(&quot;Brand&quot;, lsBrand, poBrand);</span>
+<span class="nc" id="L354">        } else {</span>
+<span class="nc" id="L355">            poBrand.initialize();</span>
         }
-<span class="nc" id="L327">        return poBrand;</span>
+<span class="nc" id="L357">        return poBrand;</span>
     }
 
     public Model_Color Color() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L331" title="All 2 branches missed.">        if (poColor == null) {</span>
-<span class="nc" id="L332">            poColor = new ParamModels(poGRider).Color();</span>
+<span class="nc bnc" id="L361" title="All 2 branches missed.">        if (poColor == null) {</span>
+<span class="nc" id="L362">            poColor = new ParamModels(poGRider).Color();</span>
         }
-<span class="nc" id="L334">        return ModelReferences.load(poColor, ModelReferences.text(getValue(&quot;sColorIDx&quot;)), &quot;Color&quot;, Model_Color::getColorId);</span>
+<span class="nc" id="L364">        return ModelReferences.load(poColor, ModelReferences.text(getValue(&quot;sColorIDx&quot;)), &quot;Color&quot;, Model_Color::getColorId);</span>
     }
 
     public Model_Inv_Type InventoryType() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L338" title="All 2 branches missed.">        if (poInv_Type == null) {</span>
-<span class="nc" id="L339">            poInv_Type = new ParamModels(poGRider).InventoryType();</span>
+<span class="nc bnc" id="L368" title="All 2 branches missed.">        if (poInv_Type == null) {</span>
+<span class="nc" id="L369">            poInv_Type = new ParamModels(poGRider).InventoryType();</span>
         }
-<span class="nc" id="L341">        return ModelReferences.load(poInv_Type, ModelReferences.text(getValue(&quot;sInvTypCd&quot;)), &quot;Inv_Type&quot;, Model_Inv_Type::getInventoryTypeId);</span>
+<span class="nc" id="L371">        return ModelReferences.load(poInv_Type, ModelReferences.text(getValue(&quot;sInvTypCd&quot;)), &quot;Inv_Type&quot;, Model_Inv_Type::getInventoryTypeId);</span>
     }
 
     public Model_Measure Measure() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L345" title="All 2 branches missed.">        if (poMeasure == null) {</span>
-<span class="nc" id="L346">            poMeasure = new ParamModels(poGRider).Measurement();</span>
+<span class="nc bnc" id="L375" title="All 2 branches missed.">        if (poMeasure == null) {</span>
+<span class="nc" id="L376">            poMeasure = new ParamModels(poGRider).Measurement();</span>
         }
-<span class="nc" id="L348">        return ModelReferences.load(poMeasure, ModelReferences.text(getValue(&quot;sMeasurID&quot;)), &quot;Measure&quot;, Model_Measure::getMeasureId);</span>
+<span class="nc" id="L378">        return ModelReferences.load(poMeasure, ModelReferences.text(getValue(&quot;sMeasurID&quot;)), &quot;Measure&quot;, Model_Measure::getMeasureId);</span>
     }
 
     public Model_Model Model() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L352" title="All 2 branches missed.">        if (poModel == null) {</span>
-<span class="nc" id="L353">            poModel = new ParamModels(poGRider).Model();</span>
+<span class="nc bnc" id="L382" title="All 2 branches missed.">        if (poModel == null) {</span>
+<span class="nc" id="L383">            poModel = new ParamModels(poGRider).Model();</span>
         }
-<span class="nc" id="L355">        return ModelReferences.load(poModel, ModelReferences.text(getValue(&quot;sModelIDx&quot;)), &quot;Model&quot;, Model_Model::getModelId);</span>
+<span class="nc" id="L385">        return ModelReferences.load(poModel, ModelReferences.text(getValue(&quot;sModelIDx&quot;)), &quot;Model&quot;, Model_Model::getModelId);</span>
     }
 
     /** NOTE: opened by this line's sTransNox, as the original. Not cached (transaction record). */
     public Model_Inv_Stock_Request_Master InvStockRequestMaster() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L360" title="All 2 branches missed.">        if (poInvStockMaster == null) {</span>
-<span class="nc" id="L361">            poInvStockMaster = new InvWarehouseModels(poGRider).InventoryStockRequestMaster();</span>
+<span class="nc bnc" id="L390" title="All 2 branches missed.">        if (poInvStockMaster == null) {</span>
+<span class="nc" id="L391">            poInvStockMaster = new InvWarehouseModels(poGRider).InventoryStockRequestMaster();</span>
         }
-<span class="nc" id="L363">        return ModelReferences.load(poInvStockMaster, ModelReferences.text(getValue(&quot;sTransNox&quot;)), null,</span>
-<span class="nc" id="L364">                Model_Inv_Stock_Request_Master::getTransactionNo);</span>
+<span class="nc" id="L393">        return ModelReferences.load(poInvStockMaster, ModelReferences.text(getValue(&quot;sTransNox&quot;)), null,</span>
+<span class="nc" id="L394">                Model_Inv_Stock_Request_Master::getTransactionNo);</span>
     }
 
     /** Stock request line of this PO line (sSourceNo + sStockIDx). Not cached (transaction record). */
     public Model_Inv_Stock_Request_Detail InvStockRequestDetail() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L369" title="All 2 branches missed.">        if (poInvStockDetail == null) {</span>
-<span class="nc" id="L370">            poInvStockDetail = new InvWarehouseModels(poGRider).InventoryStockRequestDetail();</span>
+<span class="nc bnc" id="L399" title="All 2 branches missed.">        if (poInvStockDetail == null) {</span>
+<span class="nc" id="L400">            poInvStockDetail = new InvWarehouseModels(poGRider).InventoryStockRequestDetail();</span>
         }
-<span class="nc" id="L372">        return ModelReferences.load(poInvStockDetail, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
-<span class="nc" id="L373">                Model_Inv_Stock_Request_Detail::getTransactionNo,</span>
-<span class="nc" id="L374">                (loModel, lsId) -&gt; loModel.openRecordByReference(lsId, getValue(&quot;sStockIDx&quot;)));</span>
+<span class="nc" id="L402">        return ModelReferences.load(poInvStockDetail, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
+<span class="nc" id="L403">                Model_Inv_Stock_Request_Detail::getTransactionNo,</span>
+<span class="nc" id="L404">                (loModel, lsId) -&gt; loModel.openRecordByReference(lsId, getValue(&quot;sStockIDx&quot;)));</span>
     }
 
     /** QUOTATION LINK (cas-poqt). Not cached (transaction record). */
     public Model_PO_Quotation_Master POQuotationMaster() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L379" title="All 2 branches missed.">        if (poPOQuotationMaster == null) {</span>
-<span class="nc" id="L380">            poPOQuotationMaster = new QuotationModels(poGRider).POQuotationMaster();</span>
+<span class="nc bnc" id="L409" title="All 2 branches missed.">        if (poPOQuotationMaster == null) {</span>
+<span class="nc" id="L410">            poPOQuotationMaster = new QuotationModels(poGRider).POQuotationMaster();</span>
         }
-<span class="nc" id="L382">        return ModelReferences.load(poPOQuotationMaster, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
-<span class="nc" id="L383">                Model_PO_Quotation_Master::getTransactionNo);</span>
+<span class="nc" id="L412">        return ModelReferences.load(poPOQuotationMaster, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
+<span class="nc" id="L413">                Model_PO_Quotation_Master::getTransactionNo);</span>
     }
 
     /** QUOTATION LINK (cas-poqt): quotation line of this PO line. Not cached (transaction record). */
     public Model_PO_Quotation_Detail POQuotationDetail() throws GuanzonException, SQLException {
-<span class="nc bnc" id="L388" title="All 2 branches missed.">        if (poPOQuotationDetail == null) {</span>
-<span class="nc" id="L389">            poPOQuotationDetail = new QuotationModels(poGRider).POQuotationDetails();</span>
+<span class="nc bnc" id="L418" title="All 2 branches missed.">        if (poPOQuotationDetail == null) {</span>
+<span class="nc" id="L419">            poPOQuotationDetail = new QuotationModels(poGRider).POQuotationDetails();</span>
         }
-<span class="nc" id="L391">        return ModelReferences.load(poPOQuotationDetail, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
-<span class="nc" id="L392">                Model_PO_Quotation_Detail::getTransactionNo,</span>
-<span class="nc" id="L393">                (loModel, lsId) -&gt; loModel.openRecord(lsId, (String) getValue(&quot;sStockIDx&quot;)));</span>
+<span class="nc" id="L421">        return ModelReferences.load(poPOQuotationDetail, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
+<span class="nc" id="L422">                Model_PO_Quotation_Detail::getTransactionNo,</span>
+<span class="nc" id="L423">                (loModel, lsId) -&gt; loModel.openRecord(lsId, (String) getValue(&quot;sStockIDx&quot;)));</span>
     }
 
     /** Opens the line of a PO (Id1) for an item (Id2). */
     public JSONObject openRecordByReference(String Id1, Object Id2) throws SQLException, GuanzonException {
-<span class="nc" id="L398">        String lsSQL = MiscUtil.addCondition(MiscUtil.makeSelect(this),</span>
-<span class="nc" id="L399">                &quot;sTransNox = &quot; + SQLUtil.toSQL(Id1) + &quot; AND sStockIDx = &quot; + SQLUtil.toSQL(Id2));</span>
+<span class="nc" id="L428">        String lsSQL = MiscUtil.addCondition(MiscUtil.makeSelect(this),</span>
+<span class="nc" id="L429">                &quot;sTransNox = &quot; + SQLUtil.toSQL(Id1) + &quot; AND sStockIDx = &quot; + SQLUtil.toSQL(Id2));</span>
 
-<span class="nc" id="L401">        poJSON = new JSONObject();</span>
-<span class="nc" id="L402">        ResultSet loRS = poGRider.executeQuery(lsSQL);</span>
+<span class="nc" id="L431">        poJSON = new JSONObject();</span>
+<span class="nc" id="L432">        ResultSet loRS = poGRider.executeQuery(lsSQL);</span>
         try {
-<span class="nc bnc" id="L404" title="All 2 branches missed.">            if (loRS.next()) {</span>
-<span class="nc bnc" id="L405" title="All 2 branches missed.">                for (int lnCtr = 1; lnCtr &lt;= loRS.getMetaData().getColumnCount(); lnCtr++) {</span>
-<span class="nc" id="L406">                    setValue(lnCtr, loRS.getObject(lnCtr));</span>
+<span class="nc bnc" id="L434" title="All 2 branches missed.">            if (loRS.next()) {</span>
+<span class="nc bnc" id="L435" title="All 2 branches missed.">                for (int lnCtr = 1; lnCtr &lt;= loRS.getMetaData().getColumnCount(); lnCtr++) {</span>
+<span class="nc" id="L436">                    setValue(lnCtr, loRS.getObject(lnCtr));</span>
                 }
-<span class="nc" id="L408">                pnEditMode = EditMode.READY;</span>
-<span class="nc" id="L409">                poJSON.put(&quot;result&quot;, &quot;success&quot;);</span>
-<span class="nc" id="L410">                poJSON.put(&quot;message&quot;, &quot;Record loaded successfully.&quot;);</span>
-<span class="nc" id="L411">            } else {</span>
-<span class="nc" id="L412">                poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="nc" id="L413">                poJSON.put(&quot;message&quot;, &quot;No record to load.&quot;);</span>
+<span class="nc" id="L438">                pnEditMode = EditMode.READY;</span>
+<span class="nc" id="L439">                poJSON.put(&quot;result&quot;, &quot;success&quot;);</span>
+<span class="nc" id="L440">                poJSON.put(&quot;message&quot;, &quot;Record loaded successfully.&quot;);</span>
+<span class="nc" id="L441">            } else {</span>
+<span class="nc" id="L442">                poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L443">                poJSON.put(&quot;message&quot;, &quot;No record to load.&quot;);</span>
             }
-<span class="nc" id="L415">        } catch (SQLException e) {</span>
-<span class="nc" id="L416">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="nc" id="L417">            poJSON.put(&quot;message&quot;, e.getMessage());</span>
+<span class="nc" id="L445">        } catch (SQLException e) {</span>
+<span class="nc" id="L446">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L447">            poJSON.put(&quot;message&quot;, e.getMessage());</span>
         } finally {
-<span class="nc" id="L419">            MiscUtil.close(loRS);</span>
+<span class="nc" id="L449">            MiscUtil.close(loRS);</span>
         }
-<span class="nc" id="L421">        return poJSON;</span>
+<span class="nc" id="L451">        return poJSON;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -560,7 +561,36 @@ public abstract class PurchaseOrder extends Transaction {
         if (!isSuccess(loJSON)) {
             return result(loJSON);
         }
-        return result(addDetail());
+        loJSON = addDetail();
+        if (isSuccess(loJSON) && getDetailCount() > 1) {
+            prepareNewDetail(Detail(getDetailCount() - 1));
+        }
+        return result(loJSON);
+    }
+
+    /**
+     * Fills in a row added with {@link #AddDetail()} (not the first row).
+     * Default: nothing. Motorcycle: the first row's brand (owner 2026-12-10).
+     */
+    protected void prepareNewDetail(Model_PO_Detail foRow) {
+    }
+
+    /** See {@link #setBrandOnNewLines}. */
+    private boolean pbBrandOnNewLines = true;
+
+    /**
+     * Whether {@link #prepareNewDetail} may give a new line the first line's
+     * brand. The item searches are limited to a line's brand, so a screen
+     * whose item entry has no Brand field (spare parts: barcode only) turns it
+     * off; otherwise later lines could only find the first line's brand.
+     */
+    public void setBrandOnNewLines(boolean fbBrandOnNewLines) {
+        pbBrandOnNewLines = fbBrandOnNewLines;
+    }
+
+    /** @see #setBrandOnNewLines */
+    protected boolean isBrandOnNewLines() {
+        return pbBrandOnNewLines;
     }
 
     /**
@@ -916,6 +946,33 @@ public abstract class PurchaseOrder extends Transaction {
         return result(Search().brand(value, byCode, row));
     }
 
+    /**
+     * Units (MC): picks the line's item by its variant, among the brand's
+     * units (of the line's model once one is picked). Includes inactive models
+     * as SearchModel.
+     *
+     * @param bySupplier only the PO supplier's items (Enter / F3); false for F4
+     */
+    public JSONObject SearchVariant(String value, int row, boolean bySupplier) throws SQLException, GuanzonException {
+        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_VARIANT));
+    }
+
+    /**
+     * Units (MC): picks the line's item by its color, among the brand's units
+     * (of the line's model and variant once picked).
+     *
+     * @param bySupplier only the PO supplier's items (Enter / F3); false for F4
+     */
+    public JSONObject SearchColor(String value, int row, boolean bySupplier) throws SQLException, GuanzonException {
+        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_COLOR));
+    }
+
+    /** The lookup dialog of the search fields, through the {@link UserPrompt}. */
+    JSONObject searchDialog(String fsSQL, String fsValue, String fsHeaders, String fsColumns,
+            String fsCriteria, int fnColumn) throws SQLException, GuanzonException {
+        return prompt().search(poGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);
+    }
+
     // =====================================================================
     // Auto-suggest: the lists (Suggestions()) and loading a picked row by
     // its key, applied like the matching Search... method
@@ -940,6 +997,21 @@ public abstract class PurchaseOrder extends Transaction {
     /** Item picked in the description field (same duplicate message as SearchBarcodeDescription). */
     public JSONObject SelectBarcodeDescription(String stockId, int row) throws SQLException, GuanzonException {
         return result(Search().pickInventory(stockId, row, "Barcode: ", false));
+    }
+
+    /** Units (MC): brand picked in the brand field (as SearchBrand). */
+    public JSONObject SelectBrand(String brandId, int row) throws SQLException, GuanzonException {
+        return result(Search().pickBrand(brandId, row));
+    }
+
+    /** Units (MC): item picked in the model field (same duplicate message as SearchModel). */
+    public JSONObject SelectModel(String stockId, int row) throws SQLException, GuanzonException {
+        return result(Search().pickInventory(stockId, row, "Barcode: ", true));
+    }
+
+    /** Units (MC): item picked in the variant or color field (as SearchVariant / SearchColor). */
+    public JSONObject SelectUnit(String stockId, int row) throws SQLException, GuanzonException {
+        return result(Search().pickInventory(stockId, row, "Model: ", true));
     }
 
     private PurchaseOrderSuggestions poSuggestions;
@@ -1040,12 +1112,20 @@ public abstract class PurchaseOrder extends Transaction {
         ActionAuthManager loAuth = new ActionAuthManager(poGRider, "cas-purchasing");
         JSONObject loJSON = loAuth.isAuthorized();
         if ("true".equalsIgnoreCase((String) loJSON.get("result"))) {
-            return successJSON();
+            return approvedBy(poGRider.getUserID());
         }
 
         //get authorization from an approving officer
         prompt().warning((String) loJSON.get("warning"), "Authorization Required");
-        loJSON = prompt().getUserApproval(poGRider);
+        return seekOfficerApproval(loAuth);
+    }
+
+    /**
+     * An approving officer signs in and must be authorized. On success the
+     * result carries the officer's user ID in "sApprover".
+     */
+    private JSONObject seekOfficerApproval(ActionAuthManager loAuth) throws SQLException, GuanzonException {
+        JSONObject loJSON = prompt().getUserApproval(poGRider);
         if (!isSuccess(loJSON)) {
             return loJSON;
         }
@@ -1058,7 +1138,57 @@ public abstract class PurchaseOrder extends Transaction {
             prompt().warning((String) loJSON.get("warning"), "Authorization Required");
             return errorJSON("User is not an authorized approving officer..");
         }
-        return successJSON();
+        return approvedBy(lsUserId);
+    }
+
+    /** Key set on checkApprovingUser's error when the user prepared or confirmed the PO. */
+    private static final String SELF_APPROVAL = "selfApproval";
+
+    /** Whether the result is the self-approval error (another officer may still approve). */
+    private static boolean isSelfApproval(JSONObject foJSON) {
+        return "true".equals(foJSON.get(SELF_APPROVAL));
+    }
+
+    /** Success result naming the approving user ("sApprover"). */
+    private static JSONObject approvedBy(String fsUserId) {
+        JSONObject loJSON = successJSON();
+        loJSON.put("sApprover", fsUserId);
+        return loJSON;
+    }
+
+    /**
+     * Setting: whether the user who prepared or confirmed a PO may also approve
+     * it. Default: yes (General, unchanged). Motorcycle: no (WI-0020 Phase A2,
+     * APR-0009; Internal Audit sign-off pending, PO-ISS-12).
+     */
+    protected boolean isSelfApprovalAllowed() {
+        return true;
+    }
+
+    /**
+     * Checks the user who approves a status change. When self-approval is not
+     * allowed, the approver of an APPROVED change must not be the user who
+     * prepared or confirmed the PO. A failed lookup stops the approval.
+     */
+    protected JSONObject checkApprovingUser(String fsStatus, String fsUserId) throws GuanzonException {
+        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {
+            return successJSON();
+        }
+        if (fsUserId == null || fsUserId.isEmpty()) {
+            return errorJSON("Unable to identify the approving user.");
+        }
+        try {
+            if (Audit().getPreparerAndConfirmerIds(Master().getTable(), Master().getTransactionNo()).contains(fsUserId)) {
+                JSONObject loJSON = errorJSON("The user who prepared or confirmed this purchase order cannot approve it."
+                        + " Another approving officer must approve it.");
+                loJSON.put(SELF_APPROVAL, "true");
+                return loJSON;
+            }
+            return successJSON();
+        } catch (SQLException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
+            return errorJSON(ex.getMessage());
+        }
     }
 
     /**
@@ -1090,7 +1220,23 @@ public abstract class PurchaseOrder extends Transaction {
 
         //there are no authorization event request
         if (loMatrix == null) {
-            return seekApproval();
+            loJSON = seekApproval();
+            if (!isSuccess(loJSON)) {
+                return loJSON;
+            }
+            String lsApprover = (String) loJSON.get("sApprover");
+            JSONObject loUser = checkApprovingUser(fsStatus, lsApprover);
+            if (isSuccess(loUser) || !isSelfApproval(loUser) || !Objects.equals(lsApprover, poGRider.getUserID())) {
+                return loUser;
+            }
+
+            //the current user may not approve this PO: another approving officer must
+            prompt().warning((String) loUser.get("message"), "Authorization Required");
+            loJSON = seekOfficerApproval(new ActionAuthManager(poGRider, "cas-purchasing"));
+            if (!isSuccess(loJSON)) {
+                return loJSON;
+            }
+            return checkApprovingUser(fsStatus, (String) loJSON.get("sApprover"));
         }
 
         MatrixAuthChecker loCheck = new MatrixAuthChecker(poGRider, SOURCE_CODE, Master().getTransactionNo());
@@ -1110,8 +1256,17 @@ public abstract class PurchaseOrder extends Transaction {
             String lsAuthType = (String) ((JSONObject) loMatrix.get(0)).get("sAuthType");
 
             //check if current user is authorized to approve this transaction
-            loJSON = loCheck.authTrans(lsAuthType, poGRider.getUserID());
+            //(and, when self-approval is not allowed, did not prepare or confirm it)
+            JSONObject loUser = checkApprovingUser(fsStatus, poGRider.getUserID());
+            if (!isSuccess(loUser) && !isSelfApproval(loUser)) {
+                return loUser; //the check itself failed
+            }
+            loJSON = isSuccess(loUser) ? loCheck.authTrans(lsAuthType, poGRider.getUserID()) : loUser;
             if (!"success".equalsIgnoreCase((String) loJSON.get("result"))) {
+                if (!isSuccess(loUser)) {
+                    prompt().warning((String) loUser.get("message"), "Authorization Required");
+                }
+
                 //request approval from an approving officer
                 loJSON = prompt().getUserApproval(poGRider);
                 if (!isSuccess(loJSON)) {
@@ -1120,6 +1275,10 @@ public abstract class PurchaseOrder extends Transaction {
 
                 //authorize the APPROVING OFFICER, not the current user
                 String lsApproverID = (String) loJSON.get("sUserIDxx");
+                loJSON = checkApprovingUser(fsStatus, lsApproverID);
+                if (!isSuccess(loJSON)) {
+                    return loJSON;
+                }
                 loJSON = loCheck.authTrans(lsAuthType, lsApproverID);
                 if (!"success".equalsIgnoreCase((String) loJSON.get("result"))) {
                     return loJSON;

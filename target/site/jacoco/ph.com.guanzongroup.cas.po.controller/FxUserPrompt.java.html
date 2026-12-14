@@ -30,5 +30,11 @@ import org.json.simple.JSONObject;
             String fsColumns, String fsCriteria, int fnSort) throws SQLException, GuanzonException {
 <span class="nc" id="L31">        return ShowDialogFX.Browse(foGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnSort);</span>
     }
+
+    @Override
+    public JSONObject search(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
+            String fsColumns, String fsCriteria, int fnColumn) {
+<span class="nc" id="L37">        return ShowDialogFX.Search(foGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);</span>
+    }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

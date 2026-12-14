@@ -5,57 +5,44 @@ import ph.com.guanzongroup.appdriver.base.GuanzonException;
 import org.json.simple.JSONObject;
 
 /**
- * Purchase Order validator for the Mobile Phone industry.
+ * Purchase Order validator for the Mobile Phone industry (WI-0020, MP phase).
  *
- * The shared General Inventory rules always run first (see
- * {@link PurchaseOrderValidator}). Put Mobile Phone-only rules in the hooks below.
- * Delete the hooks you don't need; the base class already returns success.
+ * &lt;p&gt;
+ * Runs the shared rules ({@link PurchaseOrderValidator}) and the General
+ * Inventory rules ({@link PurchaseOrder_General}), then, on saving and on
+ * confirmation, the rules the owner decided for every industry and switched
+ * on for Mobile Phone on 2026-12-11 ({@link IndustryLineRules}): no mixing of
+ * direct and sourced lines, a reason for a direct PO, prices above zero.
+ * Whole quantities are not checked here: the MP screens already take whole
+ * numbers only (PurchaseOrderProfile.UNITS_BARCODE), as before.&lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * The bundle / promo information (sAddlInfo, PO-BR-030) is optional, so it
+ * has no rule.&lt;/p&gt;
  */
-<span class="nc" id="L14">public class PurchaseOrder_MP extends PurchaseOrderValidator {</span>
+<span class="fc" id="L23">public class PurchaseOrder_MP extends PurchaseOrder_General {</span>
 
-    // ------------------------------------------------------------------
-    // Settings: tune a shared rule for Mobile Phone (remove if not needed)
-    // ------------------------------------------------------------------
-    // @Override
-    // protected double getPriceTolerancePct() {
-    //     return 0.0000; //e.g. allow a small price difference vs quotation
-    // }
-
-    // ------------------------------------------------------------------
-    // Mobile Phone rules per status
-    // ------------------------------------------------------------------
     @Override
     protected JSONObject industryNewRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules for saving an OPEN purchase order
-        //Example (needs setDetail() from the controller):
-        //for (Model_PO_Detail loDetail : getDetails()) {
-        //    if (...) return error(&quot;...&quot;);
-        //}
-<span class="nc" id="L34">        return success();</span>
+<span class="fc" id="L27">        JSONObject loJSON = super.industryNewRules();</span>
+<span class="pc bpc" id="L28" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L29">            return loJSON;</span>
+        }
+<span class="fc" id="L31">        return mobilePhoneRules();</span>
     }
 
     @Override
     protected JSONObject industryConfirmedRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before confirmation
-<span class="nc" id="L40">        return success();</span>
+<span class="fc" id="L36">        JSONObject loJSON = super.industryConfirmedRules();</span>
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L38">            return loJSON;</span>
+        }
+<span class="fc" id="L40">        return mobilePhoneRules();</span>
     }
 
-    @Override
-    protected JSONObject industryApprovedRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before approval (run before the authorization matrix)
-<span class="nc" id="L46">        return success();</span>
-    }
-
-    @Override
-    protected JSONObject industryCancelledRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before cancellation
-<span class="nc" id="L52">        return success();</span>
-    }
-
-    @Override
-    protected JSONObject industryVoidRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before voiding
-<span class="nc" id="L58">        return success();</span>
+    /** The Mobile Phone line and reason rules; &quot;tableRow&quot; points at the first bad line. */
+    protected JSONObject mobilePhoneRules() {
+<span class="fc" id="L45">        return IndustryLineRules.check(this, false);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

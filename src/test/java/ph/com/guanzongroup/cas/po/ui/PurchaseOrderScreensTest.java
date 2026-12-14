@@ -22,7 +22,7 @@ public class PurchaseOrderScreensTest {
     public void everyScreenHasItsFxml() {
         PurchaseOrderScreens screens = new PurchaseOrderScreens();
         assertEquals("cas-po", screens.getModule());
-        assertEquals(31, screens.getScreens().size()); //28 + the units' PO cancellation (3)
+        assertEquals(35, screens.getScreens().size()); //28 + the units' PO cancellation (3) + MP's own 4 (2026-12-11)
         for (ScreenEntry entry : screens.getScreens()) {
             assertNotNull(entry.getFxml(), PurchaseOrderScreens.class.getResource(entry.getFxml()));
             assertTrue(entry.getKeys().toString(), entry.getKeys().stream().anyMatch(k -> k.startsWith("ph.com.guanzongroup.integsys.views.")));

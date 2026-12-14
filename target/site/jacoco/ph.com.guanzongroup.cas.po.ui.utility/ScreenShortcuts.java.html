@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ScreenShortcuts.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.ui.utility</a> &gt; <span class="el_source">ScreenShortcuts.java</span></div><h1>ScreenShortcuts.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.ui.utility;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBoxBase;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.ListView;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.TextInputControl;
+import javafx.scene.control.TreeTableView;
+import javafx.scene.control.TreeView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
@@ -35,15 +45,15 @@ import ph.com.guanzongroup.appdriver.base.CommonUtils;
  */
 public final class ScreenShortcuts {
 
-<span class="nc" id="L38">    private final Map&lt;KeyCombination, Button&gt; poKeys = new LinkedHashMap&lt;&gt;();</span>
+<span class="nc" id="L48">    private final Map&lt;KeyCombination, Button&gt; poKeys = new LinkedHashMap&lt;&gt;();</span>
 
-<span class="nc" id="L40">    private ScreenShortcuts(Node foRoot) {</span>
-<span class="nc" id="L41">        foRoot.addEventHandler(KeyEvent.KEY_PRESSED, this::onKeyPressed);</span>
-<span class="nc" id="L42">    }</span>
+<span class="nc" id="L50">    private ScreenShortcuts(Node foRoot) {</span>
+<span class="nc" id="L51">        foRoot.addEventHandler(KeyEvent.KEY_PRESSED, this::onKeyPressed);</span>
+<span class="nc" id="L52">    }</span>
 
     /** Shortcuts caught on this root pane. */
     public static ScreenShortcuts on(Node foRoot) {
-<span class="nc" id="L46">        return new ScreenShortcuts(foRoot);</span>
+<span class="nc" id="L56">        return new ScreenShortcuts(foRoot);</span>
     }
 
     /**
@@ -51,39 +61,39 @@ public final class ScreenShortcuts {
      * (&quot;Shortcut&quot; is Ctrl on Windows)
      */
     public ScreenShortcuts add(Button foButton, String fsKeys) {
-<span class="nc" id="L54">        KeyCombination loKeys = KeyCombination.valueOf(fsKeys);</span>
-<span class="nc" id="L55">        poKeys.put(loKeys, foButton);</span>
-<span class="nc bnc" id="L56" title="All 4 branches missed.">        String lsText = foButton.getText() == null || foButton.getText().isEmpty() ? &quot;&quot; : foButton.getText() + &quot; &quot;;</span>
-<span class="nc" id="L57">        foButton.setTooltip(new Tooltip(lsText + &quot;(&quot; + loKeys.getDisplayText() + &quot;)&quot;));</span>
-<span class="nc" id="L58">        return this;</span>
+<span class="nc" id="L64">        KeyCombination loKeys = KeyCombination.valueOf(fsKeys);</span>
+<span class="nc" id="L65">        poKeys.put(loKeys, foButton);</span>
+<span class="nc bnc" id="L66" title="All 4 branches missed.">        String lsText = foButton.getText() == null || foButton.getText().isEmpty() ? &quot;&quot; : foButton.getText() + &quot; &quot;;</span>
+<span class="nc" id="L67">        foButton.setTooltip(new Tooltip(lsText + &quot;(&quot; + loKeys.getDisplayText() + &quot;)&quot;));</span>
+<span class="nc" id="L68">        return this;</span>
     }
 
     private void onKeyPressed(KeyEvent foEvent) {
-<span class="nc bnc" id="L62" title="All 2 branches missed.">        for (Map.Entry&lt;KeyCombination, Button&gt; loKey : poKeys.entrySet()) {</span>
-<span class="nc bnc" id="L63" title="All 4 branches missed.">            if (loKey.getKey().match(foEvent) &amp;&amp; isUsable(loKey.getValue())) {</span>
-<span class="nc" id="L64">                foEvent.consume();</span>
-<span class="nc" id="L65">                loKey.getValue().fire();</span>
-<span class="nc" id="L66">                return;</span>
+<span class="nc bnc" id="L72" title="All 2 branches missed.">        for (Map.Entry&lt;KeyCombination, Button&gt; loKey : poKeys.entrySet()) {</span>
+<span class="nc bnc" id="L73" title="All 4 branches missed.">            if (loKey.getKey().match(foEvent) &amp;&amp; isUsable(loKey.getValue())) {</span>
+<span class="nc" id="L74">                foEvent.consume();</span>
+<span class="nc" id="L75">                loKey.getValue().fire();</span>
+<span class="nc" id="L76">                return;</span>
             }
         }
-<span class="nc" id="L69">    }</span>
+<span class="nc" id="L79">    }</span>
 
     /** Shown (with all its parents) and enabled. */
     static boolean isUsable(Node foNode) {
-<span class="nc bnc" id="L73" title="All 4 branches missed.">        if (foNode.isDisabled() || foNode.getScene() == null) {</span>
-<span class="nc" id="L74">            return false;</span>
+<span class="nc bnc" id="L83" title="All 4 branches missed.">        if (foNode.isDisabled() || foNode.getScene() == null) {</span>
+<span class="nc" id="L84">            return false;</span>
         }
-<span class="nc" id="L76">        return isShowing(foNode);</span>
+<span class="nc" id="L86">        return isShowing(foNode);</span>
     }
 
     /** The node and all its parents are visible (a hidden dashboard tab is not). */
     static boolean isShowing(Node foNode) {
-<span class="nc bnc" id="L81" title="All 2 branches missed.">        for (Node loNode = foNode; loNode != null; loNode = loNode.getParent()) {</span>
-<span class="nc bnc" id="L82" title="All 2 branches missed.">            if (!loNode.isVisible()) {</span>
-<span class="nc" id="L83">                return false;</span>
+<span class="nc bnc" id="L91" title="All 2 branches missed.">        for (Node loNode = foNode; loNode != null; loNode = loNode.getParent()) {</span>
+<span class="nc bnc" id="L92" title="All 2 branches missed.">            if (!loNode.isVisible()) {</span>
+<span class="nc" id="L93">                return false;</span>
             }
         }
-<span class="nc" id="L86">        return true;</span>
+<span class="nc" id="L96">        return true;</span>
     }
 
     /**
@@ -96,28 +106,120 @@ public final class ScreenShortcuts {
      * &lt;/ul&gt;
      */
     public static void tabOutOf(TextArea... faAreas) {
-<span class="nc bnc" id="L99" title="All 2 branches missed.">        for (TextArea loArea : faAreas) {</span>
-<span class="nc" id="L100">            loArea.addEventFilter(KeyEvent.KEY_PRESSED, e -&gt; {</span>
-<span class="nc bnc" id="L101" title="All 2 branches missed.">                if (e.getCode() == KeyCode.ENTER) {</span>
-<span class="nc" id="L102">                    e.consume();</span>
-<span class="nc bnc" id="L103" title="All 2 branches missed.">                    if (e.isControlDown()) {</span>
-<span class="nc bnc" id="L104" title="All 4 branches missed.">                        if (loArea.isEditable() &amp;&amp; !loArea.isDisabled()) {</span>
-<span class="nc" id="L105">                            loArea.replaceSelection(&quot;\n&quot;); //line break</span>
+<span class="nc bnc" id="L109" title="All 2 branches missed.">        for (TextArea loArea : faAreas) {</span>
+<span class="nc" id="L110">            loArea.addEventFilter(KeyEvent.KEY_PRESSED, e -&gt; {</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">                if (e.getCode() == KeyCode.ENTER) {</span>
+<span class="nc" id="L112">                    e.consume();</span>
+<span class="nc bnc" id="L113" title="All 2 branches missed.">                    if (e.isControlDown()) {</span>
+<span class="nc bnc" id="L114" title="All 4 branches missed.">                        if (loArea.isEditable() &amp;&amp; !loArea.isDisabled()) {</span>
+<span class="nc" id="L115">                            loArea.replaceSelection(&quot;\n&quot;); //line break</span>
                         }
-<span class="nc" id="L107">                    } else {</span>
-<span class="nc" id="L108">                        CommonUtils.SetNextFocus(loArea);</span>
+<span class="nc" id="L117">                    } else {</span>
+<span class="nc" id="L118">                        moveFocus(loArea, false);</span>
                     }
-<span class="nc bnc" id="L110" title="All 4 branches missed.">                } else if (e.getCode() == KeyCode.TAB &amp;&amp; !e.isControlDown()) {</span>
-<span class="nc" id="L111">                    e.consume();</span>
-<span class="nc bnc" id="L112" title="All 2 branches missed.">                    if (e.isShiftDown()) {</span>
-<span class="nc" id="L113">                        CommonUtils.SetPreviousFocus(loArea);</span>
-<span class="nc" id="L114">                    } else {</span>
-<span class="nc" id="L115">                        CommonUtils.SetNextFocus(loArea);</span>
+<span class="nc bnc" id="L120" title="All 4 branches missed.">                } else if (e.getCode() == KeyCode.TAB &amp;&amp; !e.isControlDown()) {</span>
+<span class="nc" id="L121">                    e.consume();</span>
+<span class="nc" id="L122">                    moveFocus(loArea, e.isShiftDown());</span>
+                }
+<span class="nc" id="L124">            });</span>
+        }
+<span class="nc" id="L126">    }</span>
+
+    /**
+     * Moves the focus to the next (or previous) field of the same screen, in
+     * the order Tab uses (the order of the screen's nodes); after the last
+     * field it goes back to the first.
+     *
+     * &lt;p&gt;
+     * Used for text areas instead of CommonUtils.SetNextFocus, which fires
+     * Ctrl+Tab on a text area: in cas-app Ctrl+Tab switches the dashboard tab,
+     * so Enter in Remarks opened the Home tab (owner, 2026-12-10).&lt;/p&gt;
+     */
+    static void moveFocus(Node foFrom, boolean fbPrevious) {
+<span class="nc" id="L139">        List&lt;Node&gt; laFields = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L140">        collectFields(screenRoot(foFrom), laFields);</span>
+<span class="nc" id="L141">        int lnAt = laFields.indexOf(foFrom);</span>
+<span class="nc bnc" id="L142" title="All 4 branches missed.">        if (lnAt &lt; 0 || laFields.size() &lt; 2) {</span>
+<span class="nc" id="L143">            return;</span>
+        }
+<span class="nc" id="L145">        int lnSize = laFields.size();</span>
+<span class="nc bnc" id="L146" title="All 2 branches missed.">        laFields.get((lnAt + (fbPrevious ? lnSize - 1 : 1)) % lnSize).requestFocus();</span>
+<span class="nc" id="L147">    }</span>
+
+    /**
+     * The screen the node is on: in a dashboard tab, the tab's content (so the
+     * focus never leaves the screen); else the scene's root.
+     */
+    static Parent screenRoot(Node foNode) {
+<span class="nc" id="L154">        Parent loRoot = null;</span>
+<span class="nc bnc" id="L155" title="All 2 branches missed.">        for (Node loNode = foNode; loNode.getParent() != null; loNode = loNode.getParent()) {</span>
+<span class="nc bnc" id="L156" title="All 4 branches missed.">            if (loNode instanceof Parent &amp;&amp; loNode.getParent().getStyleClass().contains(&quot;tab-content-area&quot;)) {</span>
+<span class="nc" id="L157">                loRoot = (Parent) loNode; //keep going: the outermost tab is the dashboard's</span>
+            }
+        }
+<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (loRoot != null) {</span>
+<span class="nc" id="L161">            return loRoot;</span>
+        }
+<span class="nc bnc" id="L163" title="All 2 branches missed.">        return foNode.getScene() != null ? foNode.getScene().getRoot() : foNode.getParent();</span>
+    }
+
+    /** Fields Tab can reach under the node, in order: shown, enabled, focus-traversable. */
+    private static void collectFields(Node foNode, List&lt;Node&gt; faFields) {
+<span class="nc bnc" id="L168" title="All 6 branches missed.">        if (foNode == null || !foNode.isVisible() || foNode.isDisabled()) {</span>
+<span class="nc" id="L169">            return;</span>
+        }
+<span class="nc bnc" id="L171" title="All 2 branches missed.">        if (foNode.isFocusTraversable()) {</span>
+<span class="nc" id="L172">            faFields.add(foNode);</span>
+        }
+        //the parts of an input control (a date field's editor, a text area's scroll pane) are not fields
+<span class="nc bnc" id="L175" title="All 6 branches missed.">        if (foNode instanceof TextInputControl || foNode instanceof ComboBoxBase || foNode instanceof Spinner</span>
+<span class="nc bnc" id="L176" title="All 6 branches missed.">                || foNode instanceof TableView || foNode instanceof ListView || foNode instanceof TreeView</span>
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                || foNode instanceof TreeTableView) {</span>
+<span class="nc" id="L178">            return;</span>
+        }
+<span class="nc bnc" id="L180" title="All 2 branches missed.">        if (foNode instanceof Parent) {</span>
+<span class="nc bnc" id="L181" title="All 2 branches missed.">            for (Node loChild : ((Parent) foNode).getChildrenUnmodifiable()) {</span>
+<span class="nc" id="L182">                collectFields(loChild, faFields);</span>
+            }
+        }
+<span class="nc" id="L185">    }</span>
+
+    /**
+     * Enter in these date fields keeps the typed date (as the date field does
+     * on Enter) and goes to the next field, like the other fields (owner
+     * 2026-12-10). A date that can't be read keeps the focus in the field, so
+     * the user can correct it. Enter while the calendar is open picks the
+     * date as before.
+     */
+    public static void enterMovesOn(DatePicker... faDates) {
+<span class="nc bnc" id="L195" title="All 2 branches missed.">        for (DatePicker loDate : faDates) {</span>
+<span class="nc" id="L196">            loDate.addEventFilter(KeyEvent.KEY_PRESSED, e -&gt; {</span>
+<span class="nc bnc" id="L197" title="All 8 branches missed.">                if (e.getCode() != KeyCode.ENTER || e.isControlDown() || e.isAltDown() || loDate.isShowing()) {</span>
+<span class="nc" id="L198">                    return;</span>
+                }
+<span class="nc bnc" id="L200" title="All 4 branches missed.">                if (loDate.isEditable() &amp;&amp; !loDate.isDisabled()) {</span>
+<span class="nc" id="L201">                    String lsText = loDate.getEditor().getText();</span>
+                    try {
+<span class="nc bnc" id="L203" title="All 4 branches missed.">                        loDate.setValue(lsText == null || lsText.trim().isEmpty()</span>
+<span class="nc" id="L204">                                ? null : loDate.getConverter().fromString(lsText.trim()));</span>
+<span class="nc" id="L205">                    } catch (RuntimeException ex) {</span>
+<span class="nc" id="L206">                        return; //not a date: the field shows it as it does now</span>
                     }
                 }
-<span class="nc" id="L118">            });</span>
+<span class="nc" id="L209">                e.consume();</span>
+<span class="nc" id="L210">                nextField(loDate);</span>
+<span class="nc" id="L211">            });</span>
         }
-<span class="nc" id="L120">    }</span>
+<span class="nc" id="L213">    }</span>
+
+    /** Moves the focus to the field after this one (as Tab does). */
+    static void nextField(Node foNode) {
+<span class="nc bnc" id="L217" title="All 2 branches missed.">        if (foNode.getScene() == null) {</span>
+<span class="nc" id="L218">            return;</span>
+        }
+        //a Tab key press on the node: the control's own focus traversal moves on
+<span class="nc" id="L221">        foNode.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, &quot;&quot;, &quot;&quot;, KeyCode.TAB, false, false, false, false));</span>
+<span class="nc" id="L222">    }</span>
 
     /**
      * Asks before the window closes while there are unsaved changes; closing
@@ -129,25 +231,25 @@ public final class ScreenShortcuts {
      * @param foConfirm asks the user; true closes
      */
     public static void guardClose(Parent foRoot, BooleanSupplier foHasChanges, BooleanSupplier foConfirm) {
-<span class="nc" id="L132">        foRoot.sceneProperty().addListener((obs, oldScene, newScene) -&gt; {</span>
-<span class="nc bnc" id="L133" title="All 2 branches missed.">            if (newScene != null) {</span>
-<span class="nc" id="L134">                newScene.windowProperty().addListener((o, oldWindow, newWindow) -&gt; addCloseFilter(newWindow, foRoot, foHasChanges, foConfirm));</span>
-<span class="nc" id="L135">                addCloseFilter(newScene.getWindow(), foRoot, foHasChanges, foConfirm);</span>
+<span class="nc" id="L234">        foRoot.sceneProperty().addListener((obs, oldScene, newScene) -&gt; {</span>
+<span class="nc bnc" id="L235" title="All 2 branches missed.">            if (newScene != null) {</span>
+<span class="nc" id="L236">                newScene.windowProperty().addListener((o, oldWindow, newWindow) -&gt; addCloseFilter(newWindow, foRoot, foHasChanges, foConfirm));</span>
+<span class="nc" id="L237">                addCloseFilter(newScene.getWindow(), foRoot, foHasChanges, foConfirm);</span>
             }
-<span class="nc" id="L137">        });</span>
-<span class="nc" id="L138">    }</span>
+<span class="nc" id="L239">        });</span>
+<span class="nc" id="L240">    }</span>
 
     private static void addCloseFilter(Window foWindow, Parent foRoot, BooleanSupplier foHasChanges, BooleanSupplier foConfirm) {
-<span class="nc bnc" id="L141" title="All 4 branches missed.">        if (foWindow == null || foWindow.getProperties().containsKey(foRoot)) {</span>
-<span class="nc" id="L142">            return;</span>
+<span class="nc bnc" id="L243" title="All 4 branches missed.">        if (foWindow == null || foWindow.getProperties().containsKey(foRoot)) {</span>
+<span class="nc" id="L244">            return;</span>
         }
-<span class="nc" id="L144">        foWindow.getProperties().put(foRoot, Boolean.TRUE); //once per window</span>
-<span class="nc" id="L145">        foWindow.addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, e -&gt; {</span>
-<span class="nc bnc" id="L146" title="All 4 branches missed.">            if (foRoot.getScene() != null &amp;&amp; foRoot.getScene().getWindow() == foWindow</span>
-<span class="nc bnc" id="L147" title="All 6 branches missed.">                    &amp;&amp; isShowing(foRoot) &amp;&amp; foHasChanges.getAsBoolean() &amp;&amp; !foConfirm.getAsBoolean()) {</span>
-<span class="nc" id="L148">                e.consume();</span>
+<span class="nc" id="L246">        foWindow.getProperties().put(foRoot, Boolean.TRUE); //once per window</span>
+<span class="nc" id="L247">        foWindow.addEventFilter(WindowEvent.WINDOW_CLOSE_REQUEST, e -&gt; {</span>
+<span class="nc bnc" id="L248" title="All 4 branches missed.">            if (foRoot.getScene() != null &amp;&amp; foRoot.getScene().getWindow() == foWindow</span>
+<span class="nc bnc" id="L249" title="All 6 branches missed.">                    &amp;&amp; isShowing(foRoot) &amp;&amp; foHasChanges.getAsBoolean() &amp;&amp; !foConfirm.getAsBoolean()) {</span>
+<span class="nc" id="L250">                e.consume();</span>
             }
-<span class="nc" id="L150">        });</span>
-<span class="nc" id="L151">    }</span>
+<span class="nc" id="L252">        });</span>
+<span class="nc" id="L253">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

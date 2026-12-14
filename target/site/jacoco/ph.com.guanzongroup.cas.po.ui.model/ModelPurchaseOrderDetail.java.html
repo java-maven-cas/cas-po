@@ -23,8 +23,10 @@ public class ModelPurchaseOrderDetail {
     public StringProperty index08;
     public StringProperty index09;
     public StringProperty index10;
+    /** Bundle / promo information (MP screens, PO-BR-030); empty elsewhere. */
+<span class="nc" id="L27">    public StringProperty index11 = new SimpleStringProperty(&quot;&quot;);</span>
 
-<span class="nc" id="L27">    public ModelPurchaseOrderDetail(String index01,</span>
+<span class="nc" id="L29">    public ModelPurchaseOrderDetail(String index01,</span>
             String index02,
             String index03,
             String index04,
@@ -35,96 +37,112 @@ public class ModelPurchaseOrderDetail {
             String index09,
             String index10) {
 
-<span class="nc" id="L38">        this.index01 = new SimpleStringProperty(index01);</span>
-<span class="nc" id="L39">        this.index02 = new SimpleStringProperty(index02);</span>
-<span class="nc" id="L40">        this.index03 = new SimpleStringProperty(index03);</span>
-<span class="nc" id="L41">        this.index04 = new SimpleStringProperty(index04);</span>
-<span class="nc" id="L42">        this.index05 = new SimpleStringProperty(index05);</span>
-<span class="nc" id="L43">        this.index06 = new SimpleStringProperty(index06);</span>
-<span class="nc" id="L44">        this.index07 = new SimpleStringProperty(index07);</span>
-<span class="nc" id="L45">        this.index08 = new SimpleStringProperty(index08);</span>
-<span class="nc" id="L46">        this.index09 = new SimpleStringProperty(index09);</span>
-<span class="nc" id="L47">        this.index10 = new SimpleStringProperty(index10);</span>
-<span class="nc" id="L48">    }</span>
+<span class="nc" id="L40">        this.index01 = new SimpleStringProperty(index01);</span>
+<span class="nc" id="L41">        this.index02 = new SimpleStringProperty(index02);</span>
+<span class="nc" id="L42">        this.index03 = new SimpleStringProperty(index03);</span>
+<span class="nc" id="L43">        this.index04 = new SimpleStringProperty(index04);</span>
+<span class="nc" id="L44">        this.index05 = new SimpleStringProperty(index05);</span>
+<span class="nc" id="L45">        this.index06 = new SimpleStringProperty(index06);</span>
+<span class="nc" id="L46">        this.index07 = new SimpleStringProperty(index07);</span>
+<span class="nc" id="L47">        this.index08 = new SimpleStringProperty(index08);</span>
+<span class="nc" id="L48">        this.index09 = new SimpleStringProperty(index09);</span>
+<span class="nc" id="L49">        this.index10 = new SimpleStringProperty(index10);</span>
+<span class="nc" id="L50">    }</span>
+
+    /** Row with the bundle / promo information (MP screens). */
+    public ModelPurchaseOrderDetail(String index01, String index02, String index03, String index04,
+            String index05, String index06, String index07, String index08, String index09,
+            String index10, String index11) {
+<span class="nc" id="L56">        this(index01, index02, index03, index04, index05, index06, index07, index08, index09, index10);</span>
+<span class="nc" id="L57">        this.index11.set(index11);</span>
+<span class="nc" id="L58">    }</span>
 
     public String getIndex01() {
-<span class="nc" id="L51">        return index01.get();</span>
+<span class="nc" id="L61">        return index01.get();</span>
     }
 
     public void setIndex01(String index01) {
-<span class="nc" id="L55">        this.index01.set(index01);</span>
-<span class="nc" id="L56">    }</span>
+<span class="nc" id="L65">        this.index01.set(index01);</span>
+<span class="nc" id="L66">    }</span>
 
     public String getIndex02() {
-<span class="nc" id="L59">        return index02.get();</span>
+<span class="nc" id="L69">        return index02.get();</span>
     }
 
     public void setIndex02(String index02) {
-<span class="nc" id="L63">        this.index02.set(index02);</span>
-<span class="nc" id="L64">    }</span>
+<span class="nc" id="L73">        this.index02.set(index02);</span>
+<span class="nc" id="L74">    }</span>
 
     public String getIndex03() {
-<span class="nc" id="L67">        return index03.get();</span>
+<span class="nc" id="L77">        return index03.get();</span>
     }
 
     public void setIndex03(String index03) {
-<span class="nc" id="L71">        this.index03.set(index03);</span>
-<span class="nc" id="L72">    }</span>
+<span class="nc" id="L81">        this.index03.set(index03);</span>
+<span class="nc" id="L82">    }</span>
 
     public String getIndex04() {
-<span class="nc" id="L75">        return index04.get();</span>
+<span class="nc" id="L85">        return index04.get();</span>
     }
 
     public void setIndex04(String index04) {
-<span class="nc" id="L79">        this.index04.set(index04);</span>
-<span class="nc" id="L80">    }</span>
+<span class="nc" id="L89">        this.index04.set(index04);</span>
+<span class="nc" id="L90">    }</span>
 
     public String getIndex05() {
-<span class="nc" id="L83">        return index05.get();</span>
+<span class="nc" id="L93">        return index05.get();</span>
     }
 
     public void setIndex05(String index05) {
-<span class="nc" id="L87">        this.index05.set(index05);</span>
-<span class="nc" id="L88">    }</span>
+<span class="nc" id="L97">        this.index05.set(index05);</span>
+<span class="nc" id="L98">    }</span>
 
     public String getIndex06() {
-<span class="nc" id="L91">        return index06.get();</span>
+<span class="nc" id="L101">        return index06.get();</span>
     }
 
     public void setIndex06(String index06) {
-<span class="nc" id="L95">        this.index06.set(index06);</span>
-<span class="nc" id="L96">    }</span>
+<span class="nc" id="L105">        this.index06.set(index06);</span>
+<span class="nc" id="L106">    }</span>
 
     public String getIndex07() {
-<span class="nc" id="L99">        return index07.get();</span>
+<span class="nc" id="L109">        return index07.get();</span>
     }
 
     public void setIndex07(String index07) {
-<span class="nc" id="L103">        this.index07.set(index07);</span>
-<span class="nc" id="L104">    }</span>
+<span class="nc" id="L113">        this.index07.set(index07);</span>
+<span class="nc" id="L114">    }</span>
 
     public String getIndex08() {
-<span class="nc" id="L107">        return index08.get();</span>
+<span class="nc" id="L117">        return index08.get();</span>
     }
 
     public void setIndex08(String index08) {
-<span class="nc" id="L111">        this.index08.set(index08);</span>
-<span class="nc" id="L112">    }</span>
+<span class="nc" id="L121">        this.index08.set(index08);</span>
+<span class="nc" id="L122">    }</span>
 
     public String getIndex09() {
-<span class="nc" id="L115">        return index09.get();</span>
+<span class="nc" id="L125">        return index09.get();</span>
     }
 
     public void setIndex09(String index09) {
-<span class="nc" id="L119">        this.index09.set(index09);</span>
-<span class="nc" id="L120">    }</span>
+<span class="nc" id="L129">        this.index09.set(index09);</span>
+<span class="nc" id="L130">    }</span>
 
     public String getIndex10() {
-<span class="nc" id="L123">        return index10.get();</span>
+<span class="nc" id="L133">        return index10.get();</span>
     }
 
     public void setIndex10(String index10) {
-<span class="nc" id="L127">        this.index10.set(index10);</span>
-<span class="nc" id="L128">    }</span>
+<span class="nc" id="L137">        this.index10.set(index10);</span>
+<span class="nc" id="L138">    }</span>
+
+    public String getIndex11() {
+<span class="nc" id="L141">        return index11.get();</span>
+    }
+
+    public void setIndex11(String index11) {
+<span class="nc" id="L145">        this.index11.set(index11);</span>
+<span class="nc" id="L146">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

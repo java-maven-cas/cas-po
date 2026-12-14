@@ -254,11 +254,16 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
+        ScreenShortcuts.enterMovesOn(dpTransactionDate, dpExpectedDlvrDate);
         try {
-            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper);
+            //the industry's controller (e.g. Motorcycle rules); General when it has none
+            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper, psIndustryID);
             
             po().setTransactionStatus(PurchaseOrderStatus.OPEN + PurchaseOrderStatus.RETURNED);
-            
+            //no Brand field (spare parts): new lines must not be limited to the first line's brand
+            po().setBrandOnNewLines(poProfile.searchesBrandModel());
+
             poJSON = new JSONObject();
             po().setWithUI(true);
             poJSON = po().InitTransaction();

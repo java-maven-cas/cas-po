@@ -95,18 +95,23 @@ public class PurchaseOrderScreens implements ScreenProvider {
         laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationSpareParts.class, VIEWS + "PurchaseOrderGeneral_Confirmation.fxml", keys("Confirmation", laSpareParts)).withActions(confirmationActions()));
         laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalSpareParts.class, VIEWS + "PurchaseOrder_Approval.fxml", keys("Approval", laSpareParts)).withActions(approvalActions()));
         laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistorySpareParts.class, VIEWS + "PurchaseOrderGeneral_History.fxml", keys("History", laSpareParts)).withActions(historyActions()));
-        //MC
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryUnits.class, VIEWS + "PurchaseOrderGeneral_Entry.fxml", keys("Entry", "MC")).withActions(entryActions()));
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationUnits.class, VIEWS + "PurchaseOrderGeneral_Confirmation.fxml", keys("Confirmation", "MC")).withActions(confirmationActions()));
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalUnits.class, VIEWS + "PurchaseOrder_Approval.fxml", keys("Approval", "MC")).withActions(approvalActions()));
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistoryUnits.class, VIEWS + "PurchaseOrderGeneral_History.fxml", keys("History", "MC")).withActions(historyActions()));
-        //Car
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryUnitsPreOwned.class, VIEWS + "PurchaseOrderGeneral_Entry.fxml", keys("Entry", "Car")).withActions(entryActions()));
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationUnitsPreOwned.class, VIEWS + "PurchaseOrderGeneral_Confirmation.fxml", keys("Confirmation", "Car")).withActions(confirmationActions()));
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalUnitsPreOwned.class, VIEWS + "PurchaseOrder_Approval.fxml", keys("Approval", "Car")).withActions(approvalActions()));
-        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistoryUnitsPreOwned.class, VIEWS + "PurchaseOrderGeneral_History.fxml", keys("History", "Car")).withActions(historyActions()));
-        //MP, Appliances
-        String[] laUnitsBarcode = {"MP", "Appliances"};
+        //MC: own screens and layouts (WI-0020, owner decision 2026-12-08: text field sizes and design differ per industry)
+        laScreens.add(ScreenEntry.of(PurchaseOrderMC_EntryController.class, VIEWS + "PurchaseOrderMC_Entry.fxml", keys("Entry", "MC")).withActions(entryActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderMC_ConfirmationController.class, VIEWS + "PurchaseOrderMC_Confirmation.fxml", keys("Confirmation", "MC")).withActions(confirmationActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderMC_ApprovalController.class, VIEWS + "PurchaseOrderMC_Approval.fxml", keys("Approval", "MC")).withActions(approvalActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderMC_HistoryController.class, VIEWS + "PurchaseOrderMC_History.fxml", keys("History", "MC")).withActions(historyActions()));
+        //Vehicle (Car; Auto Group 02 / 05 / 06): own screens and layouts with Pre-Owned (WI-0020 Vehicle phase, owner 2026-12-11)
+        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_EntryController.class, VIEWS + "PurchaseOrderVehicle_Entry.fxml", keys("Entry", "Car")).withActions(entryActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_ConfirmationController.class, VIEWS + "PurchaseOrderVehicle_Confirmation.fxml", keys("Confirmation", "Car")).withActions(confirmationActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_ApprovalController.class, VIEWS + "PurchaseOrderVehicle_Approval.fxml", keys("Approval", "Car")).withActions(approvalActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_HistoryController.class, VIEWS + "PurchaseOrderVehicle_History.fxml", keys("History", "Car")).withActions(historyActions()));
+        //MP: own screens and layouts, with the bundle / promo information (WI-0020 MP phase, owner 2026-12-11)
+        laScreens.add(ScreenEntry.of(PurchaseOrderMP_EntryController.class, VIEWS + "PurchaseOrderMP_Entry.fxml", keys("Entry", "MP")).withActions(entryActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderMP_ConfirmationController.class, VIEWS + "PurchaseOrderMP_Confirmation.fxml", keys("Confirmation", "MP")).withActions(confirmationActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderMP_ApprovalController.class, VIEWS + "PurchaseOrderMP_Approval.fxml", keys("Approval", "MP")).withActions(approvalActions()));
+        laScreens.add(ScreenEntry.of(PurchaseOrderMP_HistoryController.class, VIEWS + "PurchaseOrderMP_History.fxml", keys("History", "MP")).withActions(historyActions()));
+        //Appliances: a separate industry (owner 2026-12-11, PO-ISS-04) on the shared barcode screens until its own phase
+        String[] laUnitsBarcode = {"Appliances"};
         laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryUnitsBarcode.class, VIEWS + "PurchaseOrderGeneral_Entry.fxml", keys("Entry", laUnitsBarcode)).withActions(entryActions()));
         laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationUnitsBarcode.class, VIEWS + "PurchaseOrderGeneral_Confirmation.fxml", keys("Confirmation", laUnitsBarcode)).withActions(confirmationActions()));
         laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalUnitsBarcode.class, VIEWS + "PurchaseOrder_Approval.fxml", keys("Approval", laUnitsBarcode)).withActions(approvalActions()));

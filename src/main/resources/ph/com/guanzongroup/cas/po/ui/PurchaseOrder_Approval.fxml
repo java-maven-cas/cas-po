@@ -144,7 +144,7 @@
                                     <children>
                                         <VBox prefHeight="339.0" spacing="6.0">
                                             <children>
-                                                <AnchorPane fx:id="AnchorMaster" style="-fx-border-color: orange;">
+                                                <AnchorPane fx:id="AnchorMaster" styleClass="screen-card">
                                                     <children>
                                                         <GridPane layoutX="11.0" layoutY="6.0" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="6.0">
                                                             <columnConstraints>
@@ -177,8 +177,8 @@
                                                                 <RowConstraints/>
                                                             </rowConstraints>
                                                             <children>
-                                                                <AnchorPane maxWidth="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="140.0" style="-fx-background-color: FF8201;" GridPane.columnIndex="12" GridPane.rowIndex="2"/>
-                                                                <Label fx:id="lblTransactionStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="STATUS" textAlignment="CENTER" GridPane.columnIndex="12" GridPane.rowIndex="2">
+                                                                <AnchorPane maxWidth="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="140.0" GridPane.columnIndex="12" GridPane.rowIndex="2" styleClass="status-box"/>
+                                                                <Label fx:id="lblTransactionStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="UNKNOWN" textAlignment="CENTER" GridPane.columnIndex="12" GridPane.rowIndex="2">
                                                                     <font>
                                                                         <Font name="System Bold" size="14.0"/>
                                                                     </font>
@@ -228,7 +228,7 @@
                                                         </GridPane>
                                                     </children>
                                                 </AnchorPane>
-                                                <AnchorPane fx:id="AnchorDetails" minWidth="800.0" style="-fx-border-color: orange;">
+                                                <AnchorPane fx:id="AnchorDetails" minWidth="800.0" styleClass="screen-card">
                                                     <children>
                                                         <GridPane AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="6.0">
                                                             <columnConstraints>
@@ -310,7 +310,7 @@
                                                         </GridPane>
                                                     </children>
                                                 </AnchorPane>
-                                                <AnchorPane style="-fx-border-color: orange;" VBox.vgrow="ALWAYS">
+                                                <AnchorPane VBox.vgrow="ALWAYS" styleClass="screen-card">
                                                     <children>
                                                         <GridPane AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
                                                             <columnConstraints>
@@ -343,18 +343,15 @@
                                                 </AnchorPane>
                                             </children>
                                         </VBox>
-                                        <AnchorPane style="-fx-border-color: orange;" HBox.hgrow="ALWAYS">
+                                        <AnchorPane HBox.hgrow="ALWAYS" styleClass="screen-card">
                                             <HBox.margin>
                                                 <Insets/>
                                             </HBox.margin>
                                             <children>
-                                                <AnchorPane minHeight="-Infinity" prefHeight="28.0" style="-fx-background-color: FF8201;" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
+                                                <AnchorPane minHeight="-Infinity" prefHeight="28.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
                                                     <children>
-                                                        <Label alignment="CENTER" contentDisplay="CENTER" text="PURCHASE ORDERS" textAlignment="CENTER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
-                                                            <font>
-                                                                <Font name="System Bold" size="14.0"/>
-                                                            </font>
-                                                        </Label>
+                                                        <Label alignment="CENTER_LEFT" contentDisplay="CENTER" text="Purchase Orders" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" maxWidth="Infinity" styleClass="section-title" style="-fx-padding: 0 8 0 8;">
+                                                                        </Label>
                                                     </children>
                                                 </AnchorPane>
                                                 <TableView fx:id="tblVwPurchaseOrder" minWidth="242.0" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="40.0">

@@ -1,5 +1,6 @@
 package ph.com.guanzongroup.cas.po.ui;
 
+import ph.com.guanzongroup.cas.po.ui.utility.ScreenShortcuts;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenFooter;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenAccess;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenSignals;
@@ -180,6 +181,9 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
+        ScreenShortcuts.tabOutOf(taRemarks);
+        ScreenShortcuts.enterMovesOn(dpTransactionDate, dpReferenceDate);
 
         try {
             poLogWrapper = new LogWrapper(psFormName, psFormName);

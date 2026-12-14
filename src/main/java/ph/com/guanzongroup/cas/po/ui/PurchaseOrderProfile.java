@@ -21,8 +21,12 @@ public enum PurchaseOrderProfile {
     UNITS_PRE_OWNED(ItemEntry.BRAND_MODEL, false, false, true, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),
     /** MP and Appliances: barcode / description (industry items) and Brand / Model; variant shown. */
     UNITS_BARCODE(ItemEntry.BARCODE, false, false, false, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),
-    /** LP and Monarch Food: decimal quantities, the Pedritos print-out. */
-    FOOD(ItemEntry.BARCODE_GENERAL, false, true, false, PurchaseOrderStaticData.Printing_Pedritos);
+    /**
+     * LP and Monarch Food: the Pedritos print-out. Whole quantities, like the
+     * other industries (owner 2026-12-12: inventory split / merge handles the
+     * unit of measure later; integsys allowed decimals here).
+     */
+    FOOD(ItemEntry.BARCODE_GENERAL, false, false, false, PurchaseOrderStaticData.Printing_Pedritos);
 
     /** How the user picks the item of a detail line. */
     public enum ItemEntry {
@@ -73,7 +77,7 @@ public enum PurchaseOrderProfile {
         return pbProjectLookup;
     }
 
-    /** Order quantities with decimals (LP, Monarch Food); whole numbers elsewhere. */
+    /** Order quantities with decimals; no profile uses them now (Food went whole, owner 2026-12-12). */
     public boolean isDecimalQuantity() {
         return pbDecimalQuantity;
     }

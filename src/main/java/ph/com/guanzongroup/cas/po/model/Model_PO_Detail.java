@@ -231,6 +231,36 @@ public class Model_PO_Detail extends Model {
         return (Date) getValue("dModified");
     }
 
+    /**
+     * Whether this workstation has the bundle / promo column (sAddlInfo,
+     * PO-BR-030). It comes from the metadata file, which is updated only after
+     * the column is added to PO_Detail (cas-po docs/deploy step 05); until
+     * then the field is not used, so older setups keep working.
+     */
+    public boolean hasAdditionalInfo() {
+        return getColumn("sAddlInfo") > 0;
+    }
+
+    /** Bundle / promo information of the line (MP, PO-BR-030); optional, printed when filled. */
+    public JSONObject setAdditionalInfo(String additionalInfo) {
+        if (!hasAdditionalInfo()) {
+            JSONObject loJSON = new JSONObject();
+            loJSON.put("result", "error");
+            loJSON.put("message", "The bundle / promo information column is not set up on this workstation yet.");
+            return loJSON;
+        }
+        return setValue("sAddlInfo", additionalInfo);
+    }
+
+    /** Bundle / promo information; empty when not set or not set up yet. */
+    public String getAdditionalInfo() {
+        if (!hasAdditionalInfo()) {
+            return "";
+        }
+        Object loValue = getValue("sAddlInfo");
+        return loValue == null ? "" : loValue.toString();
+    }
+
     /** Brand filter of the item search (kept in memory, not saved). */
     public String setBrandId(String brandID) {
         return lsBrand = brandID;

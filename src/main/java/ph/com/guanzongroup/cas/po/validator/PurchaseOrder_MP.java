@@ -5,56 +5,43 @@ import ph.com.guanzongroup.appdriver.base.GuanzonException;
 import org.json.simple.JSONObject;
 
 /**
- * Purchase Order validator for the Mobile Phone industry.
+ * Purchase Order validator for the Mobile Phone industry (WI-0020, MP phase).
  *
- * The shared General Inventory rules always run first (see
- * {@link PurchaseOrderValidator}). Put Mobile Phone-only rules in the hooks below.
- * Delete the hooks you don't need; the base class already returns success.
+ * <p>
+ * Runs the shared rules ({@link PurchaseOrderValidator}) and the General
+ * Inventory rules ({@link PurchaseOrder_General}), then, on saving and on
+ * confirmation, the rules the owner decided for every industry and switched
+ * on for Mobile Phone on 2026-12-11 ({@link IndustryLineRules}): no mixing of
+ * direct and sourced lines, a reason for a direct PO, prices above zero.
+ * Whole quantities are not checked here: the MP screens already take whole
+ * numbers only (PurchaseOrderProfile.UNITS_BARCODE), as before.</p>
+ *
+ * <p>
+ * The bundle / promo information (sAddlInfo, PO-BR-030) is optional, so it
+ * has no rule.</p>
  */
-public class PurchaseOrder_MP extends PurchaseOrderValidator {
+public class PurchaseOrder_MP extends PurchaseOrder_General {
 
-    // ------------------------------------------------------------------
-    // Settings: tune a shared rule for Mobile Phone (remove if not needed)
-    // ------------------------------------------------------------------
-    // @Override
-    // protected double getPriceTolerancePct() {
-    //     return 0.0000; //e.g. allow a small price difference vs quotation
-    // }
-
-    // ------------------------------------------------------------------
-    // Mobile Phone rules per status
-    // ------------------------------------------------------------------
     @Override
     protected JSONObject industryNewRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules for saving an OPEN purchase order
-        //Example (needs setDetail() from the controller):
-        //for (Model_PO_Detail loDetail : getDetails()) {
-        //    if (...) return error("...");
-        //}
-        return success();
+        JSONObject loJSON = super.industryNewRules();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        return mobilePhoneRules();
     }
 
     @Override
     protected JSONObject industryConfirmedRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before confirmation
-        return success();
+        JSONObject loJSON = super.industryConfirmedRules();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        return mobilePhoneRules();
     }
 
-    @Override
-    protected JSONObject industryApprovedRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before approval (run before the authorization matrix)
-        return success();
-    }
-
-    @Override
-    protected JSONObject industryCancelledRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before cancellation
-        return success();
-    }
-
-    @Override
-    protected JSONObject industryVoidRules() throws SQLException, GuanzonException {
-        //TODO Mobile Phone rules before voiding
-        return success();
+    /** The Mobile Phone line and reason rules; "tableRow" points at the first bad line. */
+    protected JSONObject mobilePhoneRules() {
+        return IndustryLineRules.check(this, false);
     }
 }

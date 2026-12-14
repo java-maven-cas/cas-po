@@ -4,6 +4,7 @@
  */
 package ph.com.guanzongroup.cas.po.ui;
 
+import ph.com.guanzongroup.cas.po.ui.utility.ScreenShortcuts;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenFooter;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenAccess;
 import java.net.URL;
@@ -168,6 +169,8 @@ public class PurchaseOrderReportsController implements Initializable, ScreenInte
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
+        ScreenShortcuts.enterMovesOn(dpDateFrom, dpDateThru);
         poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper);
         poJSON = poPurchasingController.PurchaseOrderGeneral().InitTransaction();
         poPurchasingController.PurchaseOrderGeneral().Master().setIndustryID(psIndustryID);

@@ -264,9 +264,14 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
+        ScreenShortcuts.enterMovesOn(dpTransactionDate, dpExpectedDlvrDate);
         try {
-            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper);
+            //the industry's controller (e.g. Motorcycle rules); General when it has none
+            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper, psIndustryID);
             po().setTransactionStatus(PurchaseOrderStatus.OPEN + PurchaseOrderStatus.RETURNED);
+            //no Brand field (spare parts): new lines must not be limited to the first line's brand
+            po().setBrandOnNewLines(poProfile.searchesBrandModel());
             poJSON = po().InitTransaction();
             if (!"success".equals(poJSON.get("result"))) {
                 ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
@@ -1313,7 +1318,31 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
         }
     }
 
+    /** True while moveFocus fires its Tab, so txtField_KeyPressed does not handle it as the user's key. */
+    private boolean pbMovingFocus;
+
+    /**
+     * Next / previous field. CommonUtils fires a Tab key press on the field, which comes back to
+     * txtField_KeyPressed; handled there as a Tab it ran the Order Qty step again on the next line
+     * (row 2 got row 1's quantity, owner's report 2026-12-08).
+     */
+    private void moveFocus(boolean fbNext, TextField foField) {
+        pbMovingFocus = true;
+        try {
+            if (fbNext) {
+                CommonUtils.SetNextFocus(foField);
+            } else {
+                CommonUtils.SetPreviousFocus(foField);
+            }
+        } finally {
+            pbMovingFocus = false;
+        }
+    }
+
     private void txtField_KeyPressed(KeyEvent event) {
+        if (pbMovingFocus) {
+            return; //the Tab fired by moveFocus below (JavaFX has already moved the focus): not a key of the user
+        }
         TextField lsTxtField = (TextField) event.getSource();
         String txtFieldID = ((TextField) event.getSource()).getId();
         String lsValue = "";
@@ -1330,14 +1359,14 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                     case F3:
                         //Tab only moves to the next field; Enter and F3 open the search
                         if (event.getCode() == TAB && isSearchField(txtFieldID)) {
-                            CommonUtils.SetNextFocus(lsTxtField);
+                            moveFocus(true, lsTxtField);
                             event.consume();
                             break;
                         }
                         //Enter on a field still showing its loaded record (unique id present): no search, move on.
                         //F3 always searches.
                         if (event.getCode() == ENTER && isSearchField(txtFieldID) && isLoadedValue(txtFieldID, lsValue)) {
-                            CommonUtils.SetNextFocus(lsTxtField);
+                            moveFocus(true, lsTxtField);
                             event.consume();
                             break;
                         }
@@ -1355,7 +1384,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                             case "tfDiscountRate":
                             case "tfDiscountAmount":
                             case "tfCost":
-                                CommonUtils.SetNextFocus((TextField) event.getSource());
+                                moveFocus(true, (TextField) event.getSource());
                                 break;
                             case "tfOrderQuantity":
                                 setOrderQuantityToDetail(tfOrderQuantity.getText());
@@ -1370,7 +1399,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                                 if (!detail_data.isEmpty() && pnTblDetailRow < detail_data.size() - 1) {
                                     pnTblDetailRow++;
                                 }
-                                CommonUtils.SetNextFocus((TextField) event.getSource());
+                                moveFocus(true, (TextField) event.getSource());
                                 loadTableDetailAndSelectedRow();
                                 break;
                         }
@@ -1403,7 +1432,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
                         // Prevent going from 'tfOrderQuantity' to 'taRemarks'
                         if (!lsTxtField.equals("tfBarcode") && !lsTxtField.equals("tfOrderQuantity")) {
-                            CommonUtils.SetPreviousFocus((TextField) event.getSource());
+                            moveFocus(false, (TextField) event.getSource());
                         }
                         loadTableDetailAndSelectedRow();
                         event.consume();
@@ -1423,7 +1452,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                                 pnTblDetailRow++;
                             }
                         }
-                        CommonUtils.SetNextFocus(lsTxtField);
+                        moveFocus(true, lsTxtField);
                         loadTableDetailAndSelectedRow();
                         event.consume(); // Consume event after handling focus
                         break;

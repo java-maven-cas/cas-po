@@ -39,4 +39,16 @@ public interface UserPrompt {
      */
     JSONObject browse(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
             String fsColumns, String fsCriteria, int fnSort) throws SQLException, GuanzonException;
+
+    /**
+     * Lets the user pick one record from a query, matching the typed value
+     * against one column (the lookup dialog of the search fields).
+     *
+     * @param fnColumn index of the column the typed value is matched against
+     * @return the picked row, or null when nothing was picked (the default: no user interface)
+     */
+    default JSONObject search(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
+            String fsColumns, String fsCriteria, int fnColumn) throws SQLException, GuanzonException {
+        return null;
+    }
 }

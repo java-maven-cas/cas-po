@@ -304,6 +304,10 @@ public class PurchaseOrderEditingTest extends ControllerTestBase {
         verify(s).department("x", false);
         po.SearchBrand("x", false, 0);
         verify(s).brand("x", false, 0);
+        po.SearchVariant("v", 1, true);
+        verify(s).unit("v", 1, true, PurchaseOrderSearch.UNIT_VARIANT);
+        po.SearchColor("c", 2, false);
+        verify(s).unit("c", 2, false, PurchaseOrderSearch.UNIT_COLOR);
         po.SelectSupplier("C001");
         verify(s).pickSupplier("C001");
         po.SelectTerm("T1");

@@ -103,7 +103,7 @@
                                                                         </rowConstraints>
                                                                         <children>
                                                                             <AnchorPane maxWidth="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="140.0" GridPane.columnIndex="12" GridPane.rowIndex="2" styleClass="status-box"/>
-                                                                            <Label fx:id="lblTransactionStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="STATUS" textAlignment="CENTER" GridPane.columnIndex="12" GridPane.rowIndex="2">
+                                                                            <Label fx:id="lblTransactionStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="UNKNOWN" textAlignment="CENTER" GridPane.columnIndex="12" GridPane.rowIndex="2">
                                                                                 <font>
                                                                                     <Font name="System Bold" size="14.0"/>
                                                                                 </font>

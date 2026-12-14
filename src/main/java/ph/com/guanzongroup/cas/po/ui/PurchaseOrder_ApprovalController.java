@@ -4,6 +4,7 @@
  */
 package ph.com.guanzongroup.cas.po.ui;
 
+import ph.com.guanzongroup.cas.po.ui.utility.ScreenShortcuts;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenFooter;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenAccess;
 import ph.com.guanzongroup.appdriver.agent.screen.ScreenSignals;
@@ -203,8 +204,12 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
+        ScreenShortcuts.tabOutOf(taRemarks);
+        ScreenShortcuts.enterMovesOn(dpTransactionDate, dpExpectedDlvrDate);
         try {
-            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper);
+            //the industry's controller (e.g. Motorcycle rules); General when it has none
+            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper, psIndustryID);
             poPurchasingController.PurchaseOrderGeneral().setTransactionStatus(PurchaseOrderStatus.CONFIRMED);
             poJSON = new JSONObject();
             poPurchasingController.PurchaseOrderGeneral().setWithUI(true);

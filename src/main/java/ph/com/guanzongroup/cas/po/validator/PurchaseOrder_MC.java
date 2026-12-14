@@ -5,56 +5,44 @@ import ph.com.guanzongroup.appdriver.base.GuanzonException;
 import org.json.simple.JSONObject;
 
 /**
- * Purchase Order validator for the Motorcycle industry.
+ * Purchase Order validator for the Motorcycle industry (units and spare parts).
  *
- * The shared General Inventory rules always run first (see
- * {@link PurchaseOrderValidator}). Put Motorcycle-only rules in the hooks below.
- * Delete the hooks you don't need; the base class already returns success.
+ * <p>
+ * Runs the shared rules ({@link PurchaseOrderValidator}) and the General
+ * Inventory rules ({@link PurchaseOrder_General}), then the Motorcycle rules
+ * decided by the project owner (WI-0020 Phase A, APR-0009), on saving and on
+ * confirmation:</p>
+ * <ul>
+ * <li>a PO is either all direct lines or all sourced lines (no mixing);</li>
+ * <li>a direct PO needs the reason in Remarks (PO-BR-005);</li>
+ * <li>every line needs a unit price above zero (PO-BR-011);</li>
+ * <li>quantities are whole units (spare parts follow the same rule).</li>
+ * </ul>
+ * Rows with no item are ignored (they are dropped before saving).
  */
-public class PurchaseOrder_MC extends PurchaseOrderValidator {
+public class PurchaseOrder_MC extends PurchaseOrder_General {
 
-    // ------------------------------------------------------------------
-    // Settings: tune a shared rule for Motorcycle (remove if not needed)
-    // ------------------------------------------------------------------
-    // @Override
-    // protected double getPriceTolerancePct() {
-    //     return 0.0000; //e.g. allow a small price difference vs quotation
-    // }
-
-    // ------------------------------------------------------------------
-    // Motorcycle rules per status
-    // ------------------------------------------------------------------
     @Override
     protected JSONObject industryNewRules() throws SQLException, GuanzonException {
-        //TODO Motorcycle rules for saving an OPEN purchase order
-        //Example (needs setDetail() from the controller):
-        //for (Model_PO_Detail loDetail : getDetails()) {
-        //    if (...) return error("...");
-        //}
-        return success();
+        JSONObject loJSON = super.industryNewRules();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        return motorcycleRules();
     }
 
     @Override
     protected JSONObject industryConfirmedRules() throws SQLException, GuanzonException {
-        //TODO Motorcycle rules before confirmation
-        return success();
+        JSONObject loJSON = super.industryConfirmedRules();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        return motorcycleRules();
     }
 
-    @Override
-    protected JSONObject industryApprovedRules() throws SQLException, GuanzonException {
-        //TODO Motorcycle rules before approval (run before the authorization matrix)
-        return success();
-    }
-
-    @Override
-    protected JSONObject industryCancelledRules() throws SQLException, GuanzonException {
-        //TODO Motorcycle rules before cancellation
-        return success();
-    }
-
-    @Override
-    protected JSONObject industryVoidRules() throws SQLException, GuanzonException {
-        //TODO Motorcycle rules before voiding
-        return success();
+    /** The Motorcycle line and reason rules; "tableRow" points at the first bad line. */
+    protected JSONObject motorcycleRules() {
+        //shared with the other industries as they roll out (IndustryLineRules); MC adds whole units
+        return IndustryLineRules.check(this, true);
     }
 }

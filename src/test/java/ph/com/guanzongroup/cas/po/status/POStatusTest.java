@@ -31,7 +31,7 @@ public class POStatusTest {
         assertEquals(POStatus.CONFIRMED, POStatus.of("A"));
         assertNull(POStatus.of(""));
         assertNull(POStatus.of(null));
-        assertNull(POStatus.of("7"));
+        assertNull(POStatus.of("8"));
         assertTrue(POStatus.isPending("E"));
         assertFalse(POStatus.isPending("5"));
     }
@@ -42,7 +42,7 @@ public class POStatusTest {
         assertEquals("VOID", POStatus.label("4"));
         assertEquals("APPROVED+", POStatus.label("E"));
         assertEquals("CONFIRMED+", POStatus.label("A"));
-        assertEquals("7", POStatus.label("7"));
+        assertEquals("8", POStatus.label("8"));
     }
 
     @Test
@@ -59,6 +59,6 @@ public class POStatusTest {
         assertEquals("VOIDED", POStatus.screenLabel("4"));
         assertEquals("CONFIRMED", POStatus.screenLabel("1"));
         assertEquals("APPROVED+", POStatus.screenLabel("E"));
-        assertEquals("UNKNOWN", POStatus.screenLabel("7"));
+        assertEquals("UNKNOWN", POStatus.screenLabel("8"));
     }
 }

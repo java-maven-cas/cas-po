@@ -135,7 +135,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 <span class="fc" id="L135">            lsCurrent = String.valueOf(lsCurrent.charAt(0) - 64);</span>
         }
 <span class="fc bfc" id="L137" title="All 2 branches covered.">        if (fsNew.equalsIgnoreCase(lsCurrent)) {</span>
-<span class="pc bpc" id="L138" title="3 of 5 branches missed.">            switch (fsNew) {</span>
+<span class="pc bpc" id="L138" title="2 of 5 branches missed.">            switch (fsNew) {</span>
                 case PurchaseOrderStatus.CONFIRMED:
 <span class="fc" id="L140">                    return error(&quot;Transaction was already confirmed.&quot;);</span>
                 case PurchaseOrderStatus.POSTED:
@@ -145,7 +145,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
                 case PurchaseOrderStatus.VOID:
 <span class="nc" id="L146">                    return error(&quot;Transaction was already tagged VOID.&quot;);</span>
                 default:
-<span class="nc" id="L148">                    return success();</span>
+<span class="fc" id="L148">                    return success();</span>
             }
         }
 <span class="fc bfc" id="L151" title="All 5 branches covered.">        switch (fsNew) {</span>
@@ -182,22 +182,22 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 
     @Override
     public final JSONObject validate() {
-<span class="pc bpc" id="L185" title="5 of 6 branches missed.">        if (poGrider == null || poMaster == null || psTranStat == null) {</span>
+<span class="pc bpc" id="L185" title="2 of 6 branches missed.">        if (poGrider == null || poMaster == null || psTranStat == null) {</span>
 <span class="fc" id="L186">            return error(&quot;Validator is not initialized.&quot;);</span>
         }
 
         //validate status change request
-<span class="nc" id="L190">        JSONObject loJSON = validateStatusChange(poMaster.getTransactionStatus(), psTranStat);</span>
-<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L190">        JSONObject loJSON = validateStatusChange(poMaster.getTransactionStatus(), psTranStat);</span>
+<span class="pc bpc" id="L191" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
 <span class="nc" id="L192">            return loJSON;</span>
         }
 
         try {
-<span class="nc bnc" id="L196" title="All 8 branches missed.">            switch (psTranStat) {</span>
+<span class="pc bpc" id="L196" title="6 of 8 branches missed.">            switch (psTranStat) {</span>
                 case PurchaseOrderStatus.OPEN:
-<span class="nc" id="L198">                    return runRules(this::commonNewRules, this::industryNewRules);</span>
+<span class="fc" id="L198">                    return runRules(this::commonNewRules, this::industryNewRules);</span>
                 case PurchaseOrderStatus.CONFIRMED:
-<span class="nc" id="L200">                    return runRules(this::commonConfirmedRules, this::industryConfirmedRules);</span>
+<span class="fc" id="L200">                    return runRules(this::commonConfirmedRules, this::industryConfirmedRules);</span>
                 case PurchaseOrderStatus.APPROVED:
 <span class="nc" id="L202">                    return validateApproved();</span>
                 case PurchaseOrderStatus.POSTED:
@@ -226,12 +226,12 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 
     /** Common rules first; industry rules run only when the common rules pass. */
     private JSONObject runRules(RuleStep foCommon, RuleStep foIndustry) throws SQLException, GuanzonException {
-<span class="nc" id="L229">        JSONObject loJSON = foCommon.run();</span>
-<span class="nc bnc" id="L230" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L231">            return loJSON;</span>
+<span class="fc" id="L229">        JSONObject loJSON = foCommon.run();</span>
+<span class="fc bfc" id="L230" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L231">            return loJSON;</span>
         }
-<span class="nc" id="L233">        loJSON = foIndustry.run();</span>
-<span class="nc bnc" id="L234" title="All 2 branches missed.">        return loJSON != null ? loJSON : success();</span>
+<span class="fc" id="L233">        loJSON = foIndustry.run();</span>
+<span class="pc bpc" id="L234" title="1 of 2 branches missed.">        return loJSON != null ? loJSON : success();</span>
     }
 
     /**
@@ -359,7 +359,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
     }
 
     protected JSONObject industryConfirmedRules() throws SQLException, GuanzonException {
-<span class="nc" id="L362">        return success();</span>
+<span class="fc" id="L362">        return success();</span>
     }
 
     protected JSONObject industryApprovedRules() throws SQLException, GuanzonException {
@@ -833,7 +833,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
     }
 
     public static boolean isSuccess(JSONObject foJSON) {
-<span class="nc" id="L836">        return Results.isSuccess(foJSON);</span>
+<span class="fc" id="L836">        return Results.isSuccess(foJSON);</span>
     }
 
     protected static boolean isEmpty(String fsValue) {
@@ -846,8 +846,8 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 
     /** Money as BigDecimal (exact comparisons; null is zero). */
     protected static BigDecimal money(Number fnValue) {
-<span class="pc bpc" id="L849" title="1 of 2 branches missed.">        if (fnValue == null) {</span>
-<span class="nc" id="L850">            return BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L849" title="All 2 branches covered.">        if (fnValue == null) {</span>
+<span class="fc" id="L850">            return BigDecimal.ZERO;</span>
         }
 <span class="pc bpc" id="L852" title="1 of 2 branches missed.">        if (fnValue instanceof BigDecimal) {</span>
 <span class="fc" id="L853">            return (BigDecimal) fnValue;</span>
@@ -886,7 +886,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 
     /** Details passed through setDetail(). */
     protected ArrayList&lt;Model_PO_Detail&gt; getDetails() {
-<span class="nc" id="L889">        return paDetail;</span>
+<span class="fc" id="L889">        return paDetail;</span>
     }
 
     /** Removed details passed through setRemovedDetail(). */

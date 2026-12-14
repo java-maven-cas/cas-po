@@ -19,6 +19,8 @@ public final class PurchaseOrderStatus {
     public static final String VOID = "4";
     public static final String APPROVED = "5";
     public static final String POSTED = "6";
+    /** Paid (WI-0020, APR-0009); set when the PO is paid. */
+    public static final String PAID = "7";
     public static final String RETURNED = "9";
 
     private PurchaseOrderStatus() {
@@ -54,13 +56,17 @@ public final class PurchaseOrderStatus {
         }
     }
 
-    /** Industry codes (sIndstCdx). */
+    /**
+     * Industry codes (sIndstCdx), as in the live Industry table (WI-0020,
+     * APR-0009). Appliances is 11, added by deploy step 10 (owner 2026-12-12).
+     */
     public static final class IndustryCode {
 
+        public static final String MOBILEPHONE = "00";
         public static final String MOTORCYCLE = "01";
-        public static final String MOBILEPHONE = "02";
-        public static final String AUTO_GROUP_HONDA = "03";
-        public static final String MONARCH = "04";
+        public static final String AUTO_GROUP_HONDA = "02";
+        public static final String HOSPITALITY = "03";
+        public static final String PEDRITOS = "04";
         public static final String AUTO_GROUP_NISSAN = "05";
         public static final String AUTO_GROUP_ANY = "06";
         public static final String GUANZON_SERVICE_OFFICE = "07";
@@ -68,7 +74,6 @@ public final class PurchaseOrderStatus {
         public static final String GENERAL = "09";
         public static final String ENGINEERING = "10";
         public static final String APPLIANCES = "11";
-        public static final String PEDRITOS = "12";
 
         private IndustryCode() {
         }

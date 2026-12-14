@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PurchaseOrderVehicle.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">PurchaseOrderVehicle.java</span></div><h1>PurchaseOrderVehicle.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
+import ph.com.guanzongroup.cas.po.validator.PurchaseOrder_Vehicle;
+
+/**
+ * Purchase Order controller for the Vehicle industries: Auto Group - Honda
+ * Cars (02), Auto Group - Nissan (05) and Auto Group - Any (06), all with the
+ * same rules (owner 2026-12-11).
+ *
+ * &lt;p&gt;
+ * Works like Motorcycle ({@link PurchaseOrderMC}): no self-approval and the
+ * first line's brand as the default on new lines, with the Vehicle rules of
+ * {@link PurchaseOrder_Vehicle}. The PO can be marked pre-owned (cPreOwned);
+ * the pre-owned handling itself is still open (PO-ISS-33 / 34). Override a
+ * procedure here only when Vehicle works differently from Motorcycle.&lt;/p&gt;
+ */
+<span class="fc" id="L18">public class PurchaseOrderVehicle extends PurchaseOrderMC {</span>
+
+    @Override
+    protected PurchaseOrderValidator createValidator() {
+<span class="fc" id="L22">        return new PurchaseOrder_Vehicle();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

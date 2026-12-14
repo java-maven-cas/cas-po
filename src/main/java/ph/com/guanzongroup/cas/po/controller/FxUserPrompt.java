@@ -30,4 +30,10 @@ public class FxUserPrompt implements UserPrompt {
             String fsColumns, String fsCriteria, int fnSort) throws SQLException, GuanzonException {
         return ShowDialogFX.Browse(foGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnSort);
     }
+
+    @Override
+    public JSONObject search(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
+            String fsColumns, String fsCriteria, int fnColumn) {
+        return ShowDialogFX.Search(foGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);
+    }
 }
