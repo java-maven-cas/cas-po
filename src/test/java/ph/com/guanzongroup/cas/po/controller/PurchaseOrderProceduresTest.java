@@ -167,6 +167,32 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
         verify(gr, times(2)).commitTrans();
     }
 
+    /** PO user test MC-20: Disapprove on the approval screens. */
+    @Test
+    public void disapprove_cancelsAPoWaitingForApproval_withTheReason() throws Exception {
+        when(master.getTransactionStatus()).thenReturn("E"); //APPROVED+
+        assertEquals("Transaction disapproved successfully.", po.DisapproveTransaction(" Price too high ").get("message"));
+        when(master.getTransactionStatus()).thenReturn(PurchaseOrderStatus.CONFIRMED);
+        assertEquals("success", result(po.DisapproveTransaction("Wrong supplier")));
+        assertEquals("[3, 3]", stub.statuses.toString());
+        assertEquals("[Price too high, Wrong supplier]", stub.statusRemarks.toString());
+    }
+
+    @Test
+    public void disapprove_needsAReasonAndAPendingPo() throws Exception {
+        when(master.getTransactionStatus()).thenReturn(PurchaseOrderStatus.CONFIRMED);
+        assertEquals("Please enter the reason for the disapproval.", po.DisapproveTransaction(" ").get("message"));
+        assertEquals("Please enter the reason for the disapproval.", po.DisapproveTransaction(null).get("message"));
+        assertEquals("error", result(po.DisapproveTransaction(new String(new char[129]).replace('\0', 'x'))));
+        for (String lsStatus : new String[]{PurchaseOrderStatus.OPEN, PurchaseOrderStatus.APPROVED,
+            PurchaseOrderStatus.RETURNED, PurchaseOrderStatus.CANCELLED, "A"}) {
+            when(master.getTransactionStatus()).thenReturn(lsStatus);
+            assertEquals(lsStatus, "Only a purchase order waiting for approval can be disapproved.",
+                    po.DisapproveTransaction("x").get("message"));
+        }
+        assertTrue(stub.statuses.isEmpty());
+    }
+
     @Test
     public void postWithAParentDoesNotOpenItsOwnTransaction() throws Exception {
         po.parent(true);

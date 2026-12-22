@@ -46,6 +46,7 @@ public class PurchaseOrderScreens implements ScreenProvider {
     private static ScreenAction[] entryActions() {
         return new ScreenAction[]{ScreenAction.of("NEW", "New"),
             ScreenAction.of("UPDATE", "Update"),
+            ScreenAction.of("VOID", "Void"),
             ScreenAction.of("PRINT", "Print"),
             ScreenAction.of("ATTACH", "Add / remove attachments")};
     }
@@ -62,6 +63,7 @@ public class PurchaseOrderScreens implements ScreenProvider {
     private static ScreenAction[] approvalActions() {
         return new ScreenAction[]{ScreenAction.of("UPDATE", "Update"),
             ScreenAction.of("APPROVE", "Approve"),
+            ScreenAction.of("DISAPPROVE", "Disapprove"),
             ScreenAction.of("RETURN", "Return"),
             ScreenAction.of("VOID", "Void"),
             ScreenAction.of("PRINT", "Print")};
@@ -132,6 +134,7 @@ public class PurchaseOrderScreens implements ScreenProvider {
                         INTEGSYS + "PurchaseOrder_EntryController")
                         .withActions(ScreenAction.of("NEW", "New"),
                                 ScreenAction.of("UPDATE", "Update"),
+                                ScreenAction.of("VOID", "Void"),
                                 ScreenAction.of("PRINT", "Print"),
                                 ScreenAction.of("ATTACH", "Add / remove attachments")),
                 ScreenEntry.of(PurchaseOrderGeneral_ConfirmationController.class,
@@ -157,6 +160,7 @@ public class PurchaseOrderScreens implements ScreenProvider {
                         INTEGSYS + "PurchaseOrder_ApprovalController")
                         .withActions(ScreenAction.of("UPDATE", "Update"),
                                 ScreenAction.of("APPROVE", "Approve"),
+                                ScreenAction.of("DISAPPROVE", "Disapprove"),
                                 ScreenAction.of("RETURN", "Return"),
                                 ScreenAction.of("VOID", "Void"),
                                 ScreenAction.of("PRINT", "Print")),

@@ -46,40 +46,42 @@ import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
     private static ScreenAction[] entryActions() {
 <span class="fc" id="L47">        return new ScreenAction[]{ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
 <span class="fc" id="L48">            ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L49">            ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
-<span class="fc" id="L50">            ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)};</span>
+<span class="fc" id="L49">            ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L50">            ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
+<span class="fc" id="L51">            ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)};</span>
     }
 
     private static ScreenAction[] confirmationActions() {
-<span class="fc" id="L54">        return new ScreenAction[]{ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L55">            ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
-<span class="fc" id="L56">            ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
-<span class="fc" id="L57">            ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
-<span class="fc" id="L58">            ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
-<span class="fc" id="L59">            ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)};</span>
+<span class="fc" id="L55">        return new ScreenAction[]{ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L56">            ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
+<span class="fc" id="L57">            ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
+<span class="fc" id="L58">            ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L59">            ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
+<span class="fc" id="L60">            ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)};</span>
     }
 
     private static ScreenAction[] approvalActions() {
-<span class="fc" id="L63">        return new ScreenAction[]{ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L64">            ScreenAction.of(&quot;APPROVE&quot;, &quot;Approve&quot;),</span>
-<span class="fc" id="L65">            ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
-<span class="fc" id="L66">            ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
-<span class="fc" id="L67">            ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)};</span>
+<span class="fc" id="L64">        return new ScreenAction[]{ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L65">            ScreenAction.of(&quot;APPROVE&quot;, &quot;Approve&quot;),</span>
+<span class="fc" id="L66">            ScreenAction.of(&quot;DISAPPROVE&quot;, &quot;Disapprove&quot;),</span>
+<span class="fc" id="L67">            ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
+<span class="fc" id="L68">            ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L69">            ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)};</span>
     }
 
     private static ScreenAction[] historyActions() {
-<span class="fc" id="L71">        return new ScreenAction[]{ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
-<span class="fc" id="L72">            ScreenAction.of(&quot;RECEIVE&quot;, &quot;Receive (forward to Purchase Receiving)&quot;),</span>
-<span class="fc" id="L73">            ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)};</span>
+<span class="fc" id="L73">        return new ScreenAction[]{ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
+<span class="fc" id="L74">            ScreenAction.of(&quot;RECEIVE&quot;, &quot;Receive (forward to Purchase Receiving)&quot;),</span>
+<span class="fc" id="L75">            ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)};</span>
     }
 
     /** integsys menu objects of one PO step for some industries, e.g. PurchaseOrder_EntryMCController. */
     private static String[] keys(String fsStep, String... faIndustries) {
-<span class="fc" id="L78">        String[] laKeys = new String[faIndustries.length];</span>
-<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt; faIndustries.length; lnCtr++) {</span>
-<span class="fc" id="L80">            laKeys[lnCtr] = INTEGSYS + &quot;PurchaseOrder_&quot; + fsStep + faIndustries[lnCtr] + &quot;Controller&quot;;</span>
+<span class="fc" id="L80">        String[] laKeys = new String[faIndustries.length];</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt; faIndustries.length; lnCtr++) {</span>
+<span class="fc" id="L82">            laKeys[lnCtr] = INTEGSYS + &quot;PurchaseOrder_&quot; + fsStep + faIndustries[lnCtr] + &quot;Controller&quot;;</span>
         }
-<span class="fc" id="L82">        return laKeys;</span>
+<span class="fc" id="L84">        return laKeys;</span>
     }
 
     /**
@@ -88,116 +90,118 @@ import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
      * The system monitor still opens POs in the General History screen.
      */
     private static List&lt;ScreenEntry&gt; industryScreens() {
-<span class="fc" id="L91">        List&lt;ScreenEntry&gt; laScreens = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L93">        List&lt;ScreenEntry&gt; laScreens = new ArrayList&lt;&gt;();</span>
         //SP Car, SP MC, Monarch Hospitality
-<span class="fc" id="L93">        String[] laSpareParts = {&quot;SPCar&quot;, &quot;SPMC&quot;, &quot;MonarchHospitality&quot;};</span>
-<span class="fc" id="L94">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntrySpareParts.class, VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;, keys(&quot;Entry&quot;, laSpareParts)).withActions(entryActions()));</span>
-<span class="fc" id="L95">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationSpareParts.class, VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, laSpareParts)).withActions(confirmationActions()));</span>
-<span class="fc" id="L96">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalSpareParts.class, VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;, keys(&quot;Approval&quot;, laSpareParts)).withActions(approvalActions()));</span>
-<span class="fc" id="L97">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistorySpareParts.class, VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;, keys(&quot;History&quot;, laSpareParts)).withActions(historyActions()));</span>
+<span class="fc" id="L95">        String[] laSpareParts = {&quot;SPCar&quot;, &quot;SPMC&quot;, &quot;MonarchHospitality&quot;};</span>
+<span class="fc" id="L96">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntrySpareParts.class, VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;, keys(&quot;Entry&quot;, laSpareParts)).withActions(entryActions()));</span>
+<span class="fc" id="L97">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationSpareParts.class, VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, laSpareParts)).withActions(confirmationActions()));</span>
+<span class="fc" id="L98">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalSpareParts.class, VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;, keys(&quot;Approval&quot;, laSpareParts)).withActions(approvalActions()));</span>
+<span class="fc" id="L99">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistorySpareParts.class, VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;, keys(&quot;History&quot;, laSpareParts)).withActions(historyActions()));</span>
         //MC: own screens and layouts (WI-0020, owner decision 2026-12-08: text field sizes and design differ per industry)
-<span class="fc" id="L99">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_EntryController.class, VIEWS + &quot;PurchaseOrderMC_Entry.fxml&quot;, keys(&quot;Entry&quot;, &quot;MC&quot;)).withActions(entryActions()));</span>
-<span class="fc" id="L100">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_ConfirmationController.class, VIEWS + &quot;PurchaseOrderMC_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, &quot;MC&quot;)).withActions(confirmationActions()));</span>
-<span class="fc" id="L101">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_ApprovalController.class, VIEWS + &quot;PurchaseOrderMC_Approval.fxml&quot;, keys(&quot;Approval&quot;, &quot;MC&quot;)).withActions(approvalActions()));</span>
-<span class="fc" id="L102">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_HistoryController.class, VIEWS + &quot;PurchaseOrderMC_History.fxml&quot;, keys(&quot;History&quot;, &quot;MC&quot;)).withActions(historyActions()));</span>
+<span class="fc" id="L101">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_EntryController.class, VIEWS + &quot;PurchaseOrderMC_Entry.fxml&quot;, keys(&quot;Entry&quot;, &quot;MC&quot;)).withActions(entryActions()));</span>
+<span class="fc" id="L102">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_ConfirmationController.class, VIEWS + &quot;PurchaseOrderMC_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, &quot;MC&quot;)).withActions(confirmationActions()));</span>
+<span class="fc" id="L103">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_ApprovalController.class, VIEWS + &quot;PurchaseOrderMC_Approval.fxml&quot;, keys(&quot;Approval&quot;, &quot;MC&quot;)).withActions(approvalActions()));</span>
+<span class="fc" id="L104">        laScreens.add(ScreenEntry.of(PurchaseOrderMC_HistoryController.class, VIEWS + &quot;PurchaseOrderMC_History.fxml&quot;, keys(&quot;History&quot;, &quot;MC&quot;)).withActions(historyActions()));</span>
         //Vehicle (Car; Auto Group 02 / 05 / 06): own screens and layouts with Pre-Owned (WI-0020 Vehicle phase, owner 2026-12-11)
-<span class="fc" id="L104">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_EntryController.class, VIEWS + &quot;PurchaseOrderVehicle_Entry.fxml&quot;, keys(&quot;Entry&quot;, &quot;Car&quot;)).withActions(entryActions()));</span>
-<span class="fc" id="L105">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_ConfirmationController.class, VIEWS + &quot;PurchaseOrderVehicle_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, &quot;Car&quot;)).withActions(confirmationActions()));</span>
-<span class="fc" id="L106">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_ApprovalController.class, VIEWS + &quot;PurchaseOrderVehicle_Approval.fxml&quot;, keys(&quot;Approval&quot;, &quot;Car&quot;)).withActions(approvalActions()));</span>
-<span class="fc" id="L107">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_HistoryController.class, VIEWS + &quot;PurchaseOrderVehicle_History.fxml&quot;, keys(&quot;History&quot;, &quot;Car&quot;)).withActions(historyActions()));</span>
+<span class="fc" id="L106">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_EntryController.class, VIEWS + &quot;PurchaseOrderVehicle_Entry.fxml&quot;, keys(&quot;Entry&quot;, &quot;Car&quot;)).withActions(entryActions()));</span>
+<span class="fc" id="L107">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_ConfirmationController.class, VIEWS + &quot;PurchaseOrderVehicle_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, &quot;Car&quot;)).withActions(confirmationActions()));</span>
+<span class="fc" id="L108">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_ApprovalController.class, VIEWS + &quot;PurchaseOrderVehicle_Approval.fxml&quot;, keys(&quot;Approval&quot;, &quot;Car&quot;)).withActions(approvalActions()));</span>
+<span class="fc" id="L109">        laScreens.add(ScreenEntry.of(PurchaseOrderVehicle_HistoryController.class, VIEWS + &quot;PurchaseOrderVehicle_History.fxml&quot;, keys(&quot;History&quot;, &quot;Car&quot;)).withActions(historyActions()));</span>
         //MP: own screens and layouts, with the bundle / promo information (WI-0020 MP phase, owner 2026-12-11)
-<span class="fc" id="L109">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_EntryController.class, VIEWS + &quot;PurchaseOrderMP_Entry.fxml&quot;, keys(&quot;Entry&quot;, &quot;MP&quot;)).withActions(entryActions()));</span>
-<span class="fc" id="L110">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_ConfirmationController.class, VIEWS + &quot;PurchaseOrderMP_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, &quot;MP&quot;)).withActions(confirmationActions()));</span>
-<span class="fc" id="L111">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_ApprovalController.class, VIEWS + &quot;PurchaseOrderMP_Approval.fxml&quot;, keys(&quot;Approval&quot;, &quot;MP&quot;)).withActions(approvalActions()));</span>
-<span class="fc" id="L112">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_HistoryController.class, VIEWS + &quot;PurchaseOrderMP_History.fxml&quot;, keys(&quot;History&quot;, &quot;MP&quot;)).withActions(historyActions()));</span>
+<span class="fc" id="L111">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_EntryController.class, VIEWS + &quot;PurchaseOrderMP_Entry.fxml&quot;, keys(&quot;Entry&quot;, &quot;MP&quot;)).withActions(entryActions()));</span>
+<span class="fc" id="L112">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_ConfirmationController.class, VIEWS + &quot;PurchaseOrderMP_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, &quot;MP&quot;)).withActions(confirmationActions()));</span>
+<span class="fc" id="L113">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_ApprovalController.class, VIEWS + &quot;PurchaseOrderMP_Approval.fxml&quot;, keys(&quot;Approval&quot;, &quot;MP&quot;)).withActions(approvalActions()));</span>
+<span class="fc" id="L114">        laScreens.add(ScreenEntry.of(PurchaseOrderMP_HistoryController.class, VIEWS + &quot;PurchaseOrderMP_History.fxml&quot;, keys(&quot;History&quot;, &quot;MP&quot;)).withActions(historyActions()));</span>
         //Appliances: a separate industry (owner 2026-12-11, PO-ISS-04) on the shared barcode screens until its own phase
-<span class="fc" id="L114">        String[] laUnitsBarcode = {&quot;Appliances&quot;};</span>
-<span class="fc" id="L115">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryUnitsBarcode.class, VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;, keys(&quot;Entry&quot;, laUnitsBarcode)).withActions(entryActions()));</span>
-<span class="fc" id="L116">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationUnitsBarcode.class, VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, laUnitsBarcode)).withActions(confirmationActions()));</span>
-<span class="fc" id="L117">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalUnitsBarcode.class, VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;, keys(&quot;Approval&quot;, laUnitsBarcode)).withActions(approvalActions()));</span>
-<span class="fc" id="L118">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistoryUnitsBarcode.class, VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;, keys(&quot;History&quot;, laUnitsBarcode)).withActions(historyActions()));</span>
+<span class="fc" id="L116">        String[] laUnitsBarcode = {&quot;Appliances&quot;};</span>
+<span class="fc" id="L117">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryUnitsBarcode.class, VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;, keys(&quot;Entry&quot;, laUnitsBarcode)).withActions(entryActions()));</span>
+<span class="fc" id="L118">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationUnitsBarcode.class, VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, laUnitsBarcode)).withActions(confirmationActions()));</span>
+<span class="fc" id="L119">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalUnitsBarcode.class, VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;, keys(&quot;Approval&quot;, laUnitsBarcode)).withActions(approvalActions()));</span>
+<span class="fc" id="L120">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistoryUnitsBarcode.class, VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;, keys(&quot;History&quot;, laUnitsBarcode)).withActions(historyActions()));</span>
         //LP, Monarch Food
-<span class="fc" id="L120">        String[] laFood = {&quot;LP&quot;, &quot;MonarchFood&quot;};</span>
-<span class="fc" id="L121">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryFood.class, VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;, keys(&quot;Entry&quot;, laFood)).withActions(entryActions()));</span>
-<span class="fc" id="L122">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationFood.class, VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, laFood)).withActions(confirmationActions()));</span>
-<span class="fc" id="L123">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalFood.class, VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;, keys(&quot;Approval&quot;, laFood)).withActions(approvalActions()));</span>
-<span class="fc" id="L124">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistoryFood.class, VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;, keys(&quot;History&quot;, laFood)).withActions(historyActions()));</span>
-<span class="fc" id="L125">        return laScreens;</span>
+<span class="fc" id="L122">        String[] laFood = {&quot;LP&quot;, &quot;MonarchFood&quot;};</span>
+<span class="fc" id="L123">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.EntryFood.class, VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;, keys(&quot;Entry&quot;, laFood)).withActions(entryActions()));</span>
+<span class="fc" id="L124">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ConfirmationFood.class, VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;, keys(&quot;Confirmation&quot;, laFood)).withActions(confirmationActions()));</span>
+<span class="fc" id="L125">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.ApprovalFood.class, VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;, keys(&quot;Approval&quot;, laFood)).withActions(approvalActions()));</span>
+<span class="fc" id="L126">        laScreens.add(ScreenEntry.of(PurchaseOrderIndustryScreens.HistoryFood.class, VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;, keys(&quot;History&quot;, laFood)).withActions(historyActions()));</span>
+<span class="fc" id="L127">        return laScreens;</span>
     }
 
     private static List&lt;ScreenEntry&gt; generalScreens() {
-<span class="fc" id="L129">        return Arrays.asList(</span>
-<span class="fc" id="L130">                ScreenEntry.of(PurchaseOrderGeneral_EntryController.class,</span>
-<span class="fc" id="L131">                        VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;,</span>
-<span class="fc" id="L132">                        INTEGSYS + &quot;PurchaseOrder_EntryController&quot;)</span>
-<span class="fc" id="L133">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
-<span class="fc" id="L134">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L135">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
-<span class="fc" id="L136">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)),</span>
-<span class="fc" id="L137">                ScreenEntry.of(PurchaseOrderGeneral_ConfirmationController.class,</span>
-<span class="fc" id="L138">                        VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;,</span>
-<span class="fc" id="L139">                        INTEGSYS + &quot;PurchaseOrder_ConfirmationController&quot;)</span>
-<span class="fc" id="L140">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L141">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
-<span class="fc" id="L142">                                ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
-<span class="fc" id="L143">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
-<span class="fc" id="L144">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
-<span class="fc" id="L145">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)),</span>
-<span class="fc" id="L146">                ScreenEntry.of(PurchaseOrderGeneral_HistoryController.class,</span>
-<span class="fc" id="L147">                        VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;,</span>
-<span class="fc" id="L148">                        INTEGSYS + &quot;PurchaseOrder_HistoryController&quot;)</span>
-<span class="fc" id="L149">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
-<span class="fc" id="L150">                                ScreenAction.of(&quot;RECEIVE&quot;, &quot;Receive (forward to Purchase Receiving)&quot;),</span>
-<span class="fc" id="L151">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;))</span>
+<span class="fc" id="L131">        return Arrays.asList(</span>
+<span class="fc" id="L132">                ScreenEntry.of(PurchaseOrderGeneral_EntryController.class,</span>
+<span class="fc" id="L133">                        VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;,</span>
+<span class="fc" id="L134">                        INTEGSYS + &quot;PurchaseOrder_EntryController&quot;)</span>
+<span class="fc" id="L135">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
+<span class="fc" id="L136">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L137">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L138">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
+<span class="fc" id="L139">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)),</span>
+<span class="fc" id="L140">                ScreenEntry.of(PurchaseOrderGeneral_ConfirmationController.class,</span>
+<span class="fc" id="L141">                        VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;,</span>
+<span class="fc" id="L142">                        INTEGSYS + &quot;PurchaseOrder_ConfirmationController&quot;)</span>
+<span class="fc" id="L143">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L144">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
+<span class="fc" id="L145">                                ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
+<span class="fc" id="L146">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L147">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
+<span class="fc" id="L148">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)),</span>
+<span class="fc" id="L149">                ScreenEntry.of(PurchaseOrderGeneral_HistoryController.class,</span>
+<span class="fc" id="L150">                        VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;,</span>
+<span class="fc" id="L151">                        INTEGSYS + &quot;PurchaseOrder_HistoryController&quot;)</span>
+<span class="fc" id="L152">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
+<span class="fc" id="L153">                                ScreenAction.of(&quot;RECEIVE&quot;, &quot;Receive (forward to Purchase Receiving)&quot;),</span>
+<span class="fc" id="L154">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;))</span>
                         //a PO picked in the system monitor opens here (retrieveBySystemMonitor)
-<span class="fc" id="L153">                        .withMonitors(&quot;Undelivered Purchase Order&quot;),</span>
+<span class="fc" id="L156">                        .withMonitors(&quot;Undelivered Purchase Order&quot;),</span>
                 //PO approval (approves confirmed POs) and the PO reports
-<span class="fc" id="L155">                ScreenEntry.of(PurchaseOrder_ApprovalController.class,</span>
-<span class="fc" id="L156">                        VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;,</span>
-<span class="fc" id="L157">                        INTEGSYS + &quot;PurchaseOrder_ApprovalController&quot;)</span>
-<span class="fc" id="L158">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L159">                                ScreenAction.of(&quot;APPROVE&quot;, &quot;Approve&quot;),</span>
-<span class="fc" id="L160">                                ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
-<span class="fc" id="L161">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
-<span class="fc" id="L162">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
-<span class="fc" id="L163">                ScreenEntry.of(PurchaseOrderReportsController.class,</span>
-<span class="fc" id="L164">                        VIEWS + &quot;PurchaseOrderReports.fxml&quot;,</span>
-<span class="fc" id="L165">                        INTEGSYS + &quot;PurchaseOrderReportsController&quot;)</span>
-<span class="fc" id="L166">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
+<span class="fc" id="L158">                ScreenEntry.of(PurchaseOrder_ApprovalController.class,</span>
+<span class="fc" id="L159">                        VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;,</span>
+<span class="fc" id="L160">                        INTEGSYS + &quot;PurchaseOrder_ApprovalController&quot;)</span>
+<span class="fc" id="L161">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L162">                                ScreenAction.of(&quot;APPROVE&quot;, &quot;Approve&quot;),</span>
+<span class="fc" id="L163">                                ScreenAction.of(&quot;DISAPPROVE&quot;, &quot;Disapprove&quot;),</span>
+<span class="fc" id="L164">                                ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
+<span class="fc" id="L165">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L166">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
+<span class="fc" id="L167">                ScreenEntry.of(PurchaseOrderReportsController.class,</span>
+<span class="fc" id="L168">                        VIEWS + &quot;PurchaseOrderReports.fxml&quot;,</span>
+<span class="fc" id="L169">                        INTEGSYS + &quot;PurchaseOrderReportsController&quot;)</span>
+<span class="fc" id="L170">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
                 //PO cancellation (cancels the undelivered quantity of approved POs)
-<span class="fc" id="L168">                ScreenEntry.of(POCancellation_EntryController.class,</span>
-<span class="fc" id="L169">                        VIEWS + &quot;POCancellation_Entry.fxml&quot;,</span>
-<span class="fc" id="L170">                        INTEGSYS + &quot;POCancellation_EntryController&quot;,</span>
-<span class="fc" id="L171">                        INTEGSYS + &quot;POCancellation_EntryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMonarch_Food&quot;)</span>
-<span class="fc" id="L172">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
-<span class="fc" id="L173">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
-<span class="fc" id="L174">                ScreenEntry.of(POCancellation_ConfirmationController.class,</span>
-<span class="fc" id="L175">                        VIEWS + &quot;POCancellation_Confirmation.fxml&quot;,</span>
-<span class="fc" id="L176">                        INTEGSYS + &quot;POCancellation_ConfirmationController&quot;,</span>
-<span class="fc" id="L177">                        INTEGSYS + &quot;POCancellation_ConfirmationControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMonarch_Food&quot;)</span>
-<span class="fc" id="L178">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L179">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
-<span class="fc" id="L180">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;)),</span>
+<span class="fc" id="L172">                ScreenEntry.of(POCancellation_EntryController.class,</span>
+<span class="fc" id="L173">                        VIEWS + &quot;POCancellation_Entry.fxml&quot;,</span>
+<span class="fc" id="L174">                        INTEGSYS + &quot;POCancellation_EntryController&quot;,</span>
+<span class="fc" id="L175">                        INTEGSYS + &quot;POCancellation_EntryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMonarch_Food&quot;)</span>
+<span class="fc" id="L176">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
+<span class="fc" id="L177">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
+<span class="fc" id="L178">                ScreenEntry.of(POCancellation_ConfirmationController.class,</span>
+<span class="fc" id="L179">                        VIEWS + &quot;POCancellation_Confirmation.fxml&quot;,</span>
+<span class="fc" id="L180">                        INTEGSYS + &quot;POCancellation_ConfirmationController&quot;,</span>
+<span class="fc" id="L181">                        INTEGSYS + &quot;POCancellation_ConfirmationControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMonarch_Food&quot;)</span>
+<span class="fc" id="L182">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L183">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
+<span class="fc" id="L184">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;)),</span>
                 //the units' PO cancellation (integsys POCancellation_EntryControllerAppliance / Car / MC / MP, one screen);
                 //SP Car, SP MC, LP and Monarch Food's copies matched the General screens above
-<span class="fc" id="L183">                ScreenEntry.of(POCancellation_EntryControllerAppliance.class,</span>
-<span class="fc" id="L184">                        VIEWS + &quot;POCancellation_EntryAppliance.fxml&quot;,</span>
-<span class="fc" id="L185">                        INTEGSYS + &quot;POCancellation_EntryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_EntryControllerCar&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMP&quot;)</span>
-<span class="fc" id="L186">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
-<span class="fc" id="L187">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
-<span class="fc" id="L188">                ScreenEntry.of(POCancellation_ConfirmationControllerCar.class,</span>
-<span class="fc" id="L189">                        VIEWS + &quot;POCancellation_ConfirmationCar.fxml&quot;,</span>
-<span class="fc" id="L190">                        INTEGSYS + &quot;POCancellation_ConfirmationControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerCar&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMP&quot;)</span>
-<span class="fc" id="L191">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L192">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
-<span class="fc" id="L193">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;)),</span>
-<span class="fc" id="L194">                ScreenEntry.of(POCancellation_HistoryControllerAppliance.class,</span>
-<span class="fc" id="L195">                        VIEWS + &quot;POCancellation_HistoryAppliance.fxml&quot;,</span>
-<span class="fc" id="L196">                        INTEGSYS + &quot;POCancellation_HistoryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerCar&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMP&quot;),</span>
-<span class="fc" id="L197">                ScreenEntry.of(POCancellation_HistoryController.class,</span>
-<span class="fc" id="L198">                        VIEWS + &quot;POCancellation_History.fxml&quot;,</span>
-<span class="fc" id="L199">                        INTEGSYS + &quot;POCancellation_HistoryController&quot;,</span>
-<span class="fc" id="L200">                        INTEGSYS + &quot;POCancellation_HistoryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMonarch_Food&quot;));</span>
+<span class="fc" id="L187">                ScreenEntry.of(POCancellation_EntryControllerAppliance.class,</span>
+<span class="fc" id="L188">                        VIEWS + &quot;POCancellation_EntryAppliance.fxml&quot;,</span>
+<span class="fc" id="L189">                        INTEGSYS + &quot;POCancellation_EntryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_EntryControllerCar&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMP&quot;)</span>
+<span class="fc" id="L190">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
+<span class="fc" id="L191">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
+<span class="fc" id="L192">                ScreenEntry.of(POCancellation_ConfirmationControllerCar.class,</span>
+<span class="fc" id="L193">                        VIEWS + &quot;POCancellation_ConfirmationCar.fxml&quot;,</span>
+<span class="fc" id="L194">                        INTEGSYS + &quot;POCancellation_ConfirmationControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerCar&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMP&quot;)</span>
+<span class="fc" id="L195">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L196">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
+<span class="fc" id="L197">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;)),</span>
+<span class="fc" id="L198">                ScreenEntry.of(POCancellation_HistoryControllerAppliance.class,</span>
+<span class="fc" id="L199">                        VIEWS + &quot;POCancellation_HistoryAppliance.fxml&quot;,</span>
+<span class="fc" id="L200">                        INTEGSYS + &quot;POCancellation_HistoryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerCar&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMP&quot;),</span>
+<span class="fc" id="L201">                ScreenEntry.of(POCancellation_HistoryController.class,</span>
+<span class="fc" id="L202">                        VIEWS + &quot;POCancellation_History.fxml&quot;,</span>
+<span class="fc" id="L203">                        INTEGSYS + &quot;POCancellation_HistoryController&quot;,</span>
+<span class="fc" id="L204">                        INTEGSYS + &quot;POCancellation_HistoryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMonarch_Food&quot;));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -28,6 +28,16 @@ public class PurchaseOrder_General extends PurchaseOrderValidator {
                 && money(poMaster.getDownPaymentRatesAmount()).signum() <= 0) {
             return error("You selected advance rate, but no Adv Rate and Adv Amount.");
         }
+        //the advance was checked when typed; a later line or discount change
+        //may leave it above the amount (PO user test MC-34)
+        if (poMaster.getWithAdvPaym()) {
+            BigDecimal ldAfterDiscounts = getAmountAfterDiscounts();
+            BigDecimal ldTotalAdvance = percentOf(ldAfterDiscounts, money(poMaster.getDownPaymentRatesPercentage()))
+                    .add(money(poMaster.getDownPaymentRatesAmount()));
+            if (ldTotalAdvance.compareTo(ldAfterDiscounts) > 0) {
+                return error("Invalid Downpayment Total.");
+            }
+        }
         return success();
     }
 

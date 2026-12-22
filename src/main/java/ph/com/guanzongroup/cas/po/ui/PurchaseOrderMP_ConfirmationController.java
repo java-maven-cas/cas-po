@@ -695,34 +695,29 @@ public class PurchaseOrderMP_ConfirmationController implements Initializable, Sc
                         tblAttachments.getSelectionModel().select(pnAttachment);
                     }
                     break;
-                case "btnRemoveAttachment":
-                    if (po().getTransactionAttachmentCount() <= 0) {
+                case "btnRemoveAttachment": {
+                    //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
+                    //code removed table row -1 when nothing was selected, and kept pnAttachment on a
+                    //removed attachment, so the next Remove did nothing
+                    int lnSelected = tblAttachments.getSelectionModel().getSelectedIndex();
+                    if (lnSelected < 0 || lnSelected >= attachment_data.size()) {
+                        ShowMessageFX.Warning(null, psFormName, "Please select the attachment to remove.");
                         return;
-                    } else {
-                        for (int lnCtr = 0; lnCtr < po().getTransactionAttachmentCount(); lnCtr++) {
-                            if (RecordStatus.INACTIVE.equals(po().TransactionAttachmentList(lnCtr).getModel().getRecordStatus())) {
-                                if (pnAttachment == lnCtr) {
-                                    return;
-                                }
-                            }
-                        }
                     }
-                    poJSON = po().removeAttachment(pnAttachment);
+                    poJSON = po().removeAttachment(Integer.parseInt(attachment_data.get(lnSelected).getIndex03()));
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning(null, psFormName, (String) poJSON.get("message"));
                         return;
                     }
-                    attachment_data.remove(tblAttachments.getSelectionModel().getSelectedIndex());
-                    if (pnAttachment != 0) {
-                        pnAttachment -= 1;
-                    }
+                    pnAttachment = -1; //loadTableAttachment selects the first remaining attachment
                     loadRecordAttachment(false);
                     loadTableAttachment();
-                    if (attachment_data.size() <= 0) {
+                    if (attachment_data.isEmpty()) {
                         JFXUtil.clearTextFields(apAttachments);
                     }
                     initAttachmentsGrid();
                     break;
+                }
                 case "btnArrowLeft":
                     slideImage(-1);
                     break;

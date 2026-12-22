@@ -62,6 +62,27 @@ public final class PurchaseOrderQueries {
     // =====================================================================
     // Purchase orders
     // =====================================================================
+    /** Deletes the saved lines of a PO (they are inserted again by the same save). */
+    /**
+     * Users who authorized the matrix request of a transaction (recipients
+     * with cTranStat '1'); same tables and links as MatrixAuthChecker.
+     */
+    public static String matrixAuthorizers(String fsSourceCd, String fsSourceNo) {
+        return "SELECT DISTINCT c.sUserIDxx"
+                + " FROM Transaction_Authorization_Master a"
+                + ", Transaction_Authorization_Detail b"
+                + ", Transaction_Authorization_Recipient c"
+                + " WHERE a.sSourceCD = " + SQLUtil.toSQL(fsSourceCd)
+                + " AND a.sSourceNo = " + SQLUtil.toSQL(fsSourceNo)
+                + " AND b.sSourceNo = a.sTransNox"
+                + " AND c.sSourceNo = b.sTransNox"
+                + " AND c.cTranStat = '1'";
+    }
+
+    public static String deleteDetails(String fsTransNo) {
+        return "DELETE FROM PO_Detail WHERE sTransNox = " + SQLUtil.toSQL(fsTransNo);
+    }
+
     /** Browse dialog (SearchTransaction). */
     public static String browse() {
         return "SELECT"
@@ -114,10 +135,14 @@ public final class PurchaseOrderQueries {
 
     /** Inventory type of an industry + category. */
     public static String inventoryType(String fsIndustryId, String fsCategoryCode) {
+        //the category's row for this industry first; otherwise the category's
+        //own row (Category keeps one row per category: Nissan 05 and Auto Any
+        //06 share the Car categories kept under 02, WI-0021 category sync)
         return "SELECT a.sInvTypCd"
                 + " FROM Category a"
-                + " WHERE a.sIndstCdx = " + SQLUtil.toSQL(fsIndustryId)
-                + " AND a.sCategrCd = " + SQLUtil.toSQL(fsCategoryCode);
+                + " WHERE a.sCategrCd = " + SQLUtil.toSQL(fsCategoryCode)
+                + " ORDER BY a.sIndstCdx = " + SQLUtil.toSQL(fsIndustryId) + " DESC"
+                + " LIMIT 1";
     }
 
     // =====================================================================

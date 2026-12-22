@@ -371,6 +371,14 @@
                                                 <Blend/>
                                             </effect>
                                         </Button>
+                                        <Button fx:id="btnVoid" contentDisplay="LEFT" ellipsisString="" mnemonicParsing="false" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Void">
+                                            <graphic>
+                                                <FontAwesomeIconView glyphName="TIMES" size="14"/>
+                                            </graphic>
+                                            <effect>
+                                                <Blend/>
+                                            </effect>
+                                        </Button>
                                         <Button fx:id="btnSearch" contentDisplay="LEFT" ellipsisString="" mnemonicParsing="false" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Search">
                                             <graphic>
                                                 <FontAwesomeIconView glyphName="SEARCH" size="14"/>

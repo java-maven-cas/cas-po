@@ -62,9 +62,30 @@ public final class PurchaseOrderQueries {
     // =====================================================================
     // Purchase orders
     // =====================================================================
+    /** Deletes the saved lines of a PO (they are inserted again by the same save). */
+    /**
+     * Users who authorized the matrix request of a transaction (recipients
+     * with cTranStat '1'); same tables and links as MatrixAuthChecker.
+     */
+    public static String matrixAuthorizers(String fsSourceCd, String fsSourceNo) {
+<span class="fc" id="L71">        return &quot;SELECT DISTINCT c.sUserIDxx&quot;</span>
+                + &quot; FROM Transaction_Authorization_Master a&quot;
+                + &quot;, Transaction_Authorization_Detail b&quot;
+                + &quot;, Transaction_Authorization_Recipient c&quot;
+<span class="fc" id="L75">                + &quot; WHERE a.sSourceCD = &quot; + SQLUtil.toSQL(fsSourceCd)</span>
+<span class="fc" id="L76">                + &quot; AND a.sSourceNo = &quot; + SQLUtil.toSQL(fsSourceNo)</span>
+                + &quot; AND b.sSourceNo = a.sTransNox&quot;
+                + &quot; AND c.sSourceNo = b.sTransNox&quot;
+                + &quot; AND c.cTranStat = '1'&quot;;
+    }
+
+    public static String deleteDetails(String fsTransNo) {
+<span class="fc" id="L83">        return &quot;DELETE FROM PO_Detail WHERE sTransNox = &quot; + SQLUtil.toSQL(fsTransNo);</span>
+    }
+
     /** Browse dialog (SearchTransaction). */
     public static String browse() {
-<span class="fc" id="L67">        return &quot;SELECT&quot;</span>
+<span class="fc" id="L88">        return &quot;SELECT&quot;</span>
                 + &quot;  a.sTransNox&quot;
                 + &quot;, a.dTransact&quot;
                 + &quot;, b.sDescript&quot;
@@ -82,7 +103,7 @@ public final class PurchaseOrderQueries {
 
     /** Purchase order list (getPurchaseOrder / getConfirmedPurchaseOrder). */
     public static String purchaseOrderList() {
-<span class="fc" id="L85">        return &quot;SELECT&quot;</span>
+<span class="fc" id="L106">        return &quot;SELECT&quot;</span>
                 + &quot;  a.sTransNox&quot;
                 + &quot;, c.sBranchNm&quot;
                 + &quot;, a.sBranchCd&quot;
@@ -96,28 +117,32 @@ public final class PurchaseOrderQueries {
 
     /** Most recent earlier status of a purchase order (RevertStatus). */
     public static String previousStatus(String fsTransNo, String fsTable, String fsCurrentStatus) {
-<span class="fc" id="L99">        return &quot;SELECT cRefrStat&quot;</span>
+<span class="fc" id="L120">        return &quot;SELECT cRefrStat&quot;</span>
                 + &quot; FROM Transaction_Status_History&quot;
-<span class="fc" id="L101">                + &quot; WHERE sSourceNo = &quot; + SQLUtil.toSQL(fsTransNo)</span>
-<span class="fc" id="L102">                + &quot; AND sTableNme = &quot; + SQLUtil.toSQL(fsTable)</span>
-<span class="fc" id="L103">                + &quot; AND cRefrStat &lt;&gt; &quot; + SQLUtil.toSQL(fsCurrentStatus)</span>
+<span class="fc" id="L122">                + &quot; WHERE sSourceNo = &quot; + SQLUtil.toSQL(fsTransNo)</span>
+<span class="fc" id="L123">                + &quot; AND sTableNme = &quot; + SQLUtil.toSQL(fsTable)</span>
+<span class="fc" id="L124">                + &quot; AND cRefrStat &lt;&gt; &quot; + SQLUtil.toSQL(fsCurrentStatus)</span>
                 + &quot; ORDER BY sTransNox DESC LIMIT 1&quot;;
     }
 
     /** Saved detail lines of a purchase order, in entry order (returned-PO check). */
     public static String savedLines(String fsTransNo) {
-<span class="fc" id="L109">        return &quot;SELECT sStockIDx, nQuantity&quot;</span>
+<span class="fc" id="L130">        return &quot;SELECT sStockIDx, nQuantity&quot;</span>
                 + &quot; FROM PO_Detail&quot;
-<span class="fc" id="L111">                + &quot; WHERE sTransNox = &quot; + SQLUtil.toSQL(fsTransNo)</span>
+<span class="fc" id="L132">                + &quot; WHERE sTransNox = &quot; + SQLUtil.toSQL(fsTransNo)</span>
                 + &quot; ORDER BY nEntryNox&quot;;
     }
 
     /** Inventory type of an industry + category. */
     public static String inventoryType(String fsIndustryId, String fsCategoryCode) {
-<span class="fc" id="L117">        return &quot;SELECT a.sInvTypCd&quot;</span>
+        //the category's row for this industry first; otherwise the category's
+        //own row (Category keeps one row per category: Nissan 05 and Auto Any
+        //06 share the Car categories kept under 02, WI-0021 category sync)
+<span class="fc" id="L141">        return &quot;SELECT a.sInvTypCd&quot;</span>
                 + &quot; FROM Category a&quot;
-<span class="fc" id="L119">                + &quot; WHERE a.sIndstCdx = &quot; + SQLUtil.toSQL(fsIndustryId)</span>
-<span class="fc" id="L120">                + &quot; AND a.sCategrCd = &quot; + SQLUtil.toSQL(fsCategoryCode);</span>
+<span class="fc" id="L143">                + &quot; WHERE a.sCategrCd = &quot; + SQLUtil.toSQL(fsCategoryCode)</span>
+<span class="fc" id="L144">                + &quot; ORDER BY a.sIndstCdx = &quot; + SQLUtil.toSQL(fsIndustryId) + &quot; DESC&quot;</span>
+                + &quot; LIMIT 1&quot;;
     }
 
     // =====================================================================
@@ -125,7 +150,7 @@ public final class PurchaseOrderQueries {
     // =====================================================================
     /** Stock requests that can be ordered (part 1 of the source list). */
     public static String stockRequestSources() {
-<span class="nc" id="L128">        return &quot;SELECT&quot;</span>
+<span class="nc" id="L153">        return &quot;SELECT&quot;</span>
                 + &quot;  a.sTransNox AS sTransNox&quot;
                 + &quot;, e.sBranchNm AS sBranchNm&quot;
                 + &quot;, a.sBranchCd&quot;
@@ -135,7 +160,7 @@ public final class PurchaseOrderQueries {
                 + &quot;, a.sIndstCdx&quot;
                 + &quot;, COUNT(DISTINCT b.sStockIDx) AS total_details&quot;
                 + &quot;, SUM(b.nApproved - (b.nIssueQty + b.nOrderQty)) AS total_request&quot;
-<span class="nc" id="L138">                + &quot;, &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.STOCKREQUEST) + &quot; AS request_type&quot;</span>
+<span class="nc" id="L163">                + &quot;, &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.STOCKREQUEST) + &quot; AS request_type&quot;</span>
                 + &quot; FROM Inv_Stock_Request_Master a&quot;
                 + &quot; LEFT JOIN Inv_Stock_Request_Detail b ON a.sTransNox = b.sTransNox&quot;
                 + &quot; LEFT JOIN Inventory c ON b.sStockIDx = c.sStockIDx&quot;
@@ -145,7 +170,7 @@ public final class PurchaseOrderQueries {
 
     /** Approved PO quotations (part 2 of the source list). */
     public static String quotationSources() {
-<span class="nc" id="L148">        return &quot;SELECT&quot;</span>
+<span class="nc" id="L173">        return &quot;SELECT&quot;</span>
                 + &quot;  a.sTransNox AS sTransNox&quot;
                 + &quot;, e.sBranchNm AS sBranchNm&quot;
                 + &quot;, a.sBranchCd&quot;
@@ -155,7 +180,7 @@ public final class PurchaseOrderQueries {
                 + &quot;, a.sIndstCdx&quot;
                 + &quot;, COUNT(DISTINCT b.sStockIDx) AS total_details&quot;
                 + &quot;, SUM(b.nQuantity) AS total_request&quot;
-<span class="nc" id="L158">                + &quot;, &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.POQUOTATION) + &quot; AS request_type&quot;</span>
+<span class="nc" id="L183">                + &quot;, &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.POQUOTATION) + &quot; AS request_type&quot;</span>
                 + &quot; FROM PO_Quotation_Master a&quot;
                 + &quot; LEFT JOIN PO_Quotation_Detail b ON a.sTransNox = b.sTransNox&quot;
                 + &quot; LEFT JOIN Branch e ON a.sBranchCd = e.sBranchCd&quot;;
@@ -163,7 +188,7 @@ public final class PurchaseOrderQueries {
 
     /** Items of confirmed stock requests that match the PO (addStockRequestOrdersToPODetail). */
     public static String stockRequestItems() {
-<span class="nc" id="L166">        return &quot;SELECT b.sStockIDx&quot;</span>
+<span class="nc" id="L191">        return &quot;SELECT b.sStockIDx&quot;</span>
                 + &quot; FROM Inv_Stock_Request_Master a&quot;
                 + &quot; LEFT JOIN Branch e ON a.sBranchCd = e.sBranchCd&quot;
                 + &quot; LEFT JOIN Inv_Stock_Request_Detail b ON a.sTransNox = b.sTransNox&quot;
@@ -177,14 +202,14 @@ public final class PurchaseOrderQueries {
      * or approved purchase orders (optionally excluding one PO).
      */
     public static String orderedQuantity(String fsSourceNo, String fsStockId, String fsSourceCode, String fsExcludeTransNo) {
-<span class="fc" id="L180">        return &quot;SELECT IFNULL(SUM(b.nQuantity), 0) AS nQuantity&quot;</span>
+<span class="fc" id="L205">        return &quot;SELECT IFNULL(SUM(b.nQuantity), 0) AS nQuantity&quot;</span>
                 + &quot; FROM PO_Master a&quot;
                 + &quot; JOIN PO_Detail b ON b.sTransNox = a.sTransNox&quot;
-<span class="fc" id="L183">                + &quot; WHERE b.sSourceNo = &quot; + SQLUtil.toSQL(fsSourceNo)</span>
-<span class="fc" id="L184">                + &quot; AND b.sStockIDx = &quot; + SQLUtil.toSQL(fsStockId)</span>
-<span class="fc" id="L185">                + &quot; AND b.sSourceCd = &quot; + SQLUtil.toSQL(fsSourceCode)</span>
-<span class="fc" id="L186">                + &quot; AND &quot; + statusIn(&quot;a.cTranStat&quot;, PurchaseOrderStatus.CONFIRMED + PurchaseOrderStatus.APPROVED)</span>
-<span class="pc bpc" id="L187" title="1 of 2 branches missed.">                + (fsExcludeTransNo == null ? &quot;&quot; : &quot; AND a.sTransNox &lt;&gt; &quot; + SQLUtil.toSQL(fsExcludeTransNo));</span>
+<span class="fc" id="L208">                + &quot; WHERE b.sSourceNo = &quot; + SQLUtil.toSQL(fsSourceNo)</span>
+<span class="fc" id="L209">                + &quot; AND b.sStockIDx = &quot; + SQLUtil.toSQL(fsStockId)</span>
+<span class="fc" id="L210">                + &quot; AND b.sSourceCd = &quot; + SQLUtil.toSQL(fsSourceCode)</span>
+<span class="fc" id="L211">                + &quot; AND &quot; + statusIn(&quot;a.cTranStat&quot;, PurchaseOrderStatus.CONFIRMED + PurchaseOrderStatus.APPROVED)</span>
+<span class="pc bpc" id="L212" title="1 of 2 branches missed.">                + (fsExcludeTransNo == null ? &quot;&quot; : &quot; AND a.sTransNox &lt;&gt; &quot; + SQLUtil.toSQL(fsExcludeTransNo));</span>
     }
 
     // =====================================================================
@@ -192,7 +217,7 @@ public final class PurchaseOrderQueries {
     // =====================================================================
     /** Summary report (one row per PO). Filters use alias a = PO_Master. */
     public static String summaryReport() {
-<span class="fc" id="L195">        return &quot;SELECT DISTINCT&quot;</span>
+<span class="fc" id="L220">        return &quot;SELECT DISTINCT&quot;</span>
                 + &quot;  g.sCompnyNm AS Supplier&quot;
                 + &quot;, c.sBranchNm AS Destination&quot;
                 + &quot;, d.sBranchNm AS Branch&quot;
@@ -214,7 +239,7 @@ public final class PurchaseOrderQueries {
 
     /** Detailed report (one row per PO line). Filters use alias b = PO_Master, a = PO_Detail. */
     public static String detailedReport() {
-<span class="fc" id="L217">        return &quot;SELECT DISTINCT&quot;</span>
+<span class="fc" id="L242">        return &quot;SELECT DISTINCT&quot;</span>
                 + &quot;  h.sCompnyNm AS Supplier&quot;
                 + &quot;, d.sBranchNm AS Destination&quot;
                 + &quot;, b.sTransNox&quot;

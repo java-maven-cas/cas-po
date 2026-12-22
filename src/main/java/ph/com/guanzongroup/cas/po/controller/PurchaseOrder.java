@@ -177,6 +177,7 @@ public abstract class PurchaseOrder extends Transaction {
         }
 
         paDetailRemoved.clear();
+        pbDetailsReshaped = false;
         return result(updateTransaction());
     }
 
@@ -208,6 +209,32 @@ public abstract class PurchaseOrder extends Transaction {
     public JSONObject CancelTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         return result(changeStatus(PurchaseOrderStatus.CANCELLED, remarks, remarks,
                 "Cancel Transaction", "Transaction cancelled successfully.", true));
+    }
+
+    /** Length of Transaction_Status_History.sRemarksx, where the reason is kept. */
+    private static final int REASON_MAX = 128;
+
+    /**
+     * Disapproves a PO waiting for approval (CONFIRMED, or APPROVED+ waiting
+     * for the authorization matrix): status CANCELLED with the reason kept as
+     * the status remarks (PO-BR-019; PO user test MC-20). A reason is
+     * required. The matrix request of an APPROVED+ PO is left as it is (open
+     * question for the owner).
+     */
+    public JSONObject DisapproveTransaction(String fsReason) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
+        String lsReason = fsReason == null ? "" : fsReason.trim();
+        if (lsReason.isEmpty()) {
+            return result(errorJSON("Please enter the reason for the disapproval."));
+        }
+        if (lsReason.length() > REASON_MAX) {
+            return result(errorJSON("The reason must not be longer than " + REASON_MAX + " characters."));
+        }
+        String lsStatus = Master().getTransactionStatus();
+        if (!PurchaseOrderStatus.CONFIRMED.equals(lsStatus) && !PurchaseOrderValidator.isPendingApproval(lsStatus)) {
+            return result(errorJSON("Only a purchase order waiting for approval can be disapproved."));
+        }
+        return result(changeStatus(PurchaseOrderStatus.CANCELLED, lsReason, lsReason,
+                "Disapprove Transaction", "Transaction disapproved successfully.", true));
     }
 
     public JSONObject PostTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
@@ -513,10 +540,47 @@ public abstract class PurchaseOrder extends Transaction {
         return successJSON();
     }
 
-    /** Entry validation before saving: validator rules for OPEN. */
+    /**
+     * Entry validation before saving: validator rules for OPEN. Then, inside
+     * the save transaction, rewrites the saved rows when they were renumbered
+     * (see {@link #rewriteDetailsIfReshaped()}).
+     */
     @Override
     protected JSONObject save() throws CloneNotSupportedException, SQLException, GuanzonException {
-        return isEntryOkay(PurchaseOrderStatus.OPEN);
+        JSONObject loJSON = isEntryOkay(PurchaseOrderStatus.OPEN);
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        return rewriteDetailsIfReshaped();
+    }
+
+    /** Set by prepareDetailsForSave: saved rows were removed, dropped or renumbered. */
+    private boolean pbDetailsReshaped;
+
+    /**
+     * The framework saves an edited row by its (new) entry number and inserts
+     * an added row at its number. After a saved row is removed the rows are
+     * renumbered, so an added row hits an entry number that is still saved
+     * (duplicate key, PO user test MC-30) and a renumbered row may find no
+     * saved row ("No record to load."). So, when the rows were reshaped, the
+     * PO's saved rows are deleted here and every row is inserted again.
+     * Runs inside the save transaction: a failure rolls the whole save back.
+     */
+    protected JSONObject rewriteDetailsIfReshaped() throws SQLException, GuanzonException {
+        //kept until the save completes: after a failed save the rows are
+        //already marked as new, so a retry must delete the saved rows again
+        if (!pbDetailsReshaped) {
+            return successJSON();
+        }
+
+        String lsSQL = PurchaseOrderQueries.deleteDetails(Master().getTransactionNo());
+        if (poGRider.executeQuery(lsSQL, "PO_Detail", psBranchCode, psDestination, "") <= 0) {
+            return errorJSON("Unable to replace the saved purchase order lines.");
+        }
+        for (Model loRow : paDetail) {
+            loRow.setEditMode(EditMode.ADDNEW);
+        }
+        return successJSON();
     }
 
     @Override
@@ -527,6 +591,7 @@ public abstract class PurchaseOrder extends Transaction {
     /** Clears what belongs to the previous PO: removed rows, attachments, then resetOthers(). */
     private void clearEditState() {
         paDetailRemoved.clear();
+        pbDetailsReshaped = false;
         Attachments().reset();
         resetOthers();
     }
@@ -535,6 +600,7 @@ public abstract class PurchaseOrder extends Transaction {
     public void saveComplete() {
         //the removed rows are gone from the database now
         paDetailRemoved.clear();
+        pbDetailsReshaped = false;
     }
 
     @Override
@@ -1083,6 +1149,9 @@ public abstract class PurchaseOrder extends Transaction {
             Master().setTransactionNo(Master().getNextCode());
         }
 
+        boolean lbUpdate = getEditMode() == EditMode.UPDATE;
+        boolean lbReshaped = lbUpdate && !paDetailRemoved.isEmpty();
+
         Iterator<Model> loIterator = Detail().iterator();
         while (loIterator.hasNext()) {
             Model loItem = loIterator.next();
@@ -1091,9 +1160,19 @@ public abstract class PurchaseOrder extends Transaction {
             if (loQuantity == null || loStockId == null
                     || ((String) loStockId).isEmpty()
                     || ((Number) loQuantity).doubleValue() <= 0.00) {
+                //a saved row dropped here leaves a gap in the numbering
+                lbReshaped |= lbUpdate && loItem.getEditMode() != EditMode.ADDNEW;
                 loIterator.remove();
             }
         }
+
+        for (int lnCtr = 0; lnCtr <= getDetailCount() - 1; lnCtr++) {
+            if (lbUpdate && Detail(lnCtr).getEditMode() != EditMode.ADDNEW) {
+                Number lnOldEntry = Detail(lnCtr).getEntryNo();
+                lbReshaped |= lnOldEntry == null || lnOldEntry.intValue() != lnCtr + 1;
+            }
+        }
+        pbDetailsReshaped |= lbReshaped;
 
         for (int lnCtr = 0; lnCtr <= getDetailCount() - 1; lnCtr++) {
             Detail(lnCtr).setTransactionNo(Master().getTransactionNo());
@@ -1192,6 +1271,34 @@ public abstract class PurchaseOrder extends Transaction {
     }
 
     /**
+     * Self-approval check on the matrix path (PO user test MC-19): the matrix
+     * may be authorized outside this screen, so each user who authorized it
+     * goes through {@link #checkApprovingUser}. A failed lookup stops the
+     * approval.
+     */
+    protected JSONObject checkMatrixAuthorizers(String fsStatus) throws GuanzonException {
+        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {
+            return successJSON();
+        }
+        String lsSQL = PurchaseOrderQueries.matrixAuthorizers(SOURCE_CODE, Master().getTransactionNo());
+        try (ResultSet loRS = poGRider.executeQuery(lsSQL)) {
+            if (loRS == null) {
+                return errorJSON("Unable to read who authorized this purchase order.");
+            }
+            while (loRS.next()) {
+                JSONObject loJSON = checkApprovingUser(fsStatus, loRS.getString("sUserIDxx"));
+                if (!isSuccess(loJSON)) {
+                    return loJSON;
+                }
+            }
+            return successJSON();
+        } catch (SQLException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
+            return errorJSON(ex.getMessage());
+        }
+    }
+
+    /**
      * Authorization gate for a status change.
      *
      * Returns:
@@ -1248,7 +1355,7 @@ public abstract class PurchaseOrder extends Transaction {
 
         //already approved by all authorizing personnel
         if (loCheck.isAuthOkay()) {
-            return successJSON();
+            return checkMatrixAuthorizers(fsStatus);
         }
 
         //authorization request allows system approval
@@ -1287,7 +1394,7 @@ public abstract class PurchaseOrder extends Transaction {
         }
 
         if (loCheck.isAuthOkay()) {
-            return successJSON();
+            return checkMatrixAuthorizers(fsStatus);
         }
 
         //still pending: tag the transaction with the pending status letter

@@ -92,6 +92,14 @@
                                                 <FontAwesomeIconView glyphName="REPEAT" size="20"/>
                                             </graphic>
                                         </Button>
+                                        <Button fx:id="btnDisapprove" contentDisplay="LEFT" ellipsisString="" mnemonicParsing="false" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Disapprove">
+                                            <graphic>
+                                                <FontAwesomeIconView glyphName="BAN" size="14"/>
+                                            </graphic>
+                                            <effect>
+                                                <Blend/>
+                                            </effect>
+                                        </Button>
                                         <Button fx:id="btnVoid" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Void">
                                             <graphic>
                                                 <FontAwesomeIconView glyphName="TIMES" size="20"/>

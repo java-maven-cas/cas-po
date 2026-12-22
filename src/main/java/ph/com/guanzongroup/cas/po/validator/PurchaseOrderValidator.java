@@ -20,6 +20,7 @@ import ph.com.guanzongroup.appdriver.iface.GValidator;
 import ph.com.guanzongroup.cas.invx.InvTransCons;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
+import ph.com.guanzongroup.cas.po.status.POStatus;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
 import ph.com.guanzongroup.cas.po.utility.Results;
@@ -159,7 +160,10 @@ public abstract class PurchaseOrderValidator implements GValidator {
                         ? success()
                         : error("Transaction posting failed! Please check transaction status.");
             case PurchaseOrderStatus.CANCELLED:
+                //also a PO still waiting for the approval matrix (APPROVED+), so the
+                //approver can disapprove it (PO-BR-019); an APPROVED PO is not
                 return isAnyOf(lsCurrent, PurchaseOrderStatus.CONFIRMED, PurchaseOrderStatus.RETURNED)
+                        || isPendingApproval(fsCurrent)
                         ? success()
                         : error("Transaction CANCELLATION failed! Please check transaction status.");
             case PurchaseOrderStatus.VOID:
@@ -169,6 +173,11 @@ public abstract class PurchaseOrderValidator implements GValidator {
             default:
                 return success();
         }
+    }
+
+    /** Whether the status is APPROVED waiting for the authorization matrix ("APPROVED+"). */
+    public static boolean isPendingApproval(String fsStatus) {
+        return fsStatus != null && fsStatus.equalsIgnoreCase(POStatus.APPROVED.getPendingCode());
     }
 
     private static boolean isAnyOf(String fsValue, String... faAllowed) {
@@ -271,6 +280,16 @@ public abstract class PurchaseOrderValidator implements GValidator {
     // Common status rules (General Inventory) - apply to every industry
     // =====================================================================
     protected final JSONObject commonNewRules() throws SQLException {
+        JSONObject loJSON = validateHeaderKeys();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+
+        loJSON = validateLineNetTotal();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+
         if (isEmpty(poMaster.getSupplierID())) {
             return error("Invalid Supplier.");
         }
@@ -320,6 +339,16 @@ public abstract class PurchaseOrderValidator implements GValidator {
     }
 
     protected final JSONObject commonConfirmedRules() throws SQLException {
+        //POs saved before these rules may still be blank or negative
+        JSONObject loJSON = validateHeaderKeys();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        loJSON = validateLineNetTotal();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+
         //above the limit, confirmation requires at least one attachment
         if (money(poMaster.getTranTotal()).compareTo(money(getAttachmentRequiredAmount())) > 0 && pnActiveAttachments <= 0) {
             return error("Transaction attachment cannot be empty.");
@@ -617,6 +646,52 @@ public abstract class PurchaseOrderValidator implements GValidator {
     public JSONObject validateNetTotal() {
         if (money(poMaster.getNetTotal()).signum() < 0) {
             return error("Invalid Total Transaction Amount");
+        }
+        return success();
+    }
+
+    /**
+     * The PO's keys must be set (PO user test MC-26: POs were saved with no
+     * company when the company was not picked). Shared by save and confirm.
+     */
+    public JSONObject validateHeaderKeys() {
+        if (isEmpty(poMaster.getIndustryID())) {
+            return error("Industry is not set.");
+        }
+        if (isEmpty(poMaster.getCategoryCode())) {
+            return error("Category is not set.");
+        }
+        if (isEmpty(poMaster.getInventoryTypeCode())) {
+            return error("Inventory type is not set. Please check the category setup.");
+        }
+        if (isEmpty(poMaster.getCompanyID())) {
+            return error("Company is not set.");
+        }
+        if (isEmpty(poMaster.getBranchCode())) {
+            return error("Branch is not set.");
+        }
+        return success();
+    }
+
+    /**
+     * The lines less the discount rate and discount amount must not be
+     * negative; computed from the lines, so a total that was not refreshed
+     * after a line change cannot hide it (PO user test MC-34).
+     */
+    public JSONObject validateLineNetTotal() {
+        BigDecimal ldLines = BigDecimal.ZERO;
+        for (Model_PO_Detail loDetail : paDetail) {
+            BigDecimal ldQuantity = money(loDetail.getQuantity());
+            BigDecimal ldPrice = money(loDetail.getUnitPrice());
+            //a line with no quantity or no price is reported by the line rules
+            if (ldQuantity.signum() > 0 && ldPrice.signum() > 0) {
+                ldLines = ldLines.add(ldQuantity.multiply(ldPrice));
+            }
+        }
+        BigDecimal ldNet = ldLines.subtract(percentOf(ldLines, money(poMaster.getDiscount())))
+                .subtract(money(poMaster.getAdditionalDiscount()));
+        if (ldNet.signum() < 0) {
+            return error("The net total cannot be negative. Please check the discounts.");
         }
         return success();
     }

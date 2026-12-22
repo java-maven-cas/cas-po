@@ -152,7 +152,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
     private HBox hbButtons;
     @FXML
     private Button btnBrowse, btnNew, btnUpdate, btnSearch, btnSave, btnCancel,
-            btnPrint, btnRetrieve, btnTransHistory, btnClose;
+            btnPrint, btnRetrieve, btnTransHistory, btnClose, btnVoid;
     @FXML
     private TextField tfTransactionNo, tfSupplier, tfDestination, tfReferenceNo,
             tfTerm, tfDiscountRate, tfDiscountAmount, tfAdvancePRate, tfAdvancePAmount, tfTotalAmount, tfNetAmount;
@@ -314,6 +314,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
         ScreenAccess.of(poApp, this)
                 .action("NEW", btnNew)
                 .action("UPDATE", btnUpdate)
+                .action("VOID", btnVoid)
                 .action("PRINT", btnPrint)
                 .action("ATTACH", btnAddAttachment, btnRemoveAttachment)
                 .apply();
@@ -470,7 +471,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
 
     private void initButtonsClickActions() {
         List<Button> buttons = Arrays.asList(btnBrowse, btnNew, btnUpdate, btnSearch, btnSave, btnCancel,
-                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);
+                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnVoid, btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);
 
         buttons.forEach(button -> button.setOnAction(this::handleButtonAction));
     }
@@ -708,6 +709,26 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                         ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
                     }
                     break;
+                case "btnVoid":
+                    //void a saved OPEN / RETURNED PO here too, not only on Confirmation (PO user test MC-21)
+                    if (!ShowMessageFX.YesNo(null, psFormName, "Are you sure you want to void transaction?")) {
+                        return;
+                    }
+                    poJSON = ScreenSignals.changed(po().VoidTransaction(""));
+                    if (!"success".equals((String) poJSON.get("result"))) {
+                        ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                        break;
+                    }
+                    ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
+                    //reload: the screen shows VOID and no edit buttons
+                    poJSON = po().OpenTransaction(po().Master().getTransactionNo());
+                    if ("success".equals((String) poJSON.get("result"))) {
+                        loadRecordMaster();
+                        pnEditMode = po().getEditMode();
+                        loadTableDetail();
+                        loadTableAttachment();
+                    }
+                    break;
                 case "btnRetrieve":
                     if (tfSupplier.getText().isEmpty()) {
                         ShowMessageFX.Warning("Invalid to retrieve stock request, supplier is empty.", psFormName, null);
@@ -791,34 +812,29 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                         tblAttachments.getSelectionModel().select(pnAttachment);
                     }
                     break;
-                case "btnRemoveAttachment":
-                    if (po().getTransactionAttachmentCount() <= 0) {
+                case "btnRemoveAttachment": {
+                    //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
+                    //code removed table row -1 when nothing was selected, and kept pnAttachment on a
+                    //removed attachment, so the next Remove did nothing
+                    int lnSelected = tblAttachments.getSelectionModel().getSelectedIndex();
+                    if (lnSelected < 0 || lnSelected >= attachment_data.size()) {
+                        ShowMessageFX.Warning(null, psFormName, "Please select the attachment to remove.");
                         return;
-                    } else {
-                        for (int lnCtr = 0; lnCtr < po().getTransactionAttachmentCount(); lnCtr++) {
-                            if (RecordStatus.INACTIVE.equals(po().TransactionAttachmentList(lnCtr).getModel().getRecordStatus())) {
-                                if (pnAttachment == lnCtr) {
-                                    return;
-                                }
-                            }
-                        }
                     }
-                    poJSON = po().removeAttachment(pnAttachment);
+                    poJSON = po().removeAttachment(Integer.parseInt(attachment_data.get(lnSelected).getIndex03()));
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning(null, psFormName, (String) poJSON.get("message"));
                         return;
                     }
-                    attachment_data.remove(tblAttachments.getSelectionModel().getSelectedIndex());
-                    if (pnAttachment != 0) {
-                        pnAttachment -= 1;
-                    }
+                    pnAttachment = -1; //loadTableAttachment selects the first remaining attachment
                     loadRecordAttachment(false);
                     loadTableAttachment();
-                    if (attachment_data.size() <= 0) {
+                    if (attachment_data.isEmpty()) {
                         JFXUtil.clearTextFields(apAttachments);
                     }
                     initAttachmentsGrid();
                     break;
+                }
                 case "btnArrowLeft":
                     slideImage(-1);
                     break;
@@ -1804,8 +1820,8 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
         CustomCommonUtil.setVisible(lbShow, btnSearch, btnSave, btnCancel);
         CustomCommonUtil.setManaged(lbShow, btnSearch, btnSave, btnCancel);
 
-        CustomCommonUtil.setVisible(false, btnUpdate, btnPrint);
-        CustomCommonUtil.setManaged(false, btnUpdate, btnPrint);
+        CustomCommonUtil.setVisible(false, btnUpdate, btnPrint, btnVoid);
+        CustomCommonUtil.setManaged(false, btnUpdate, btnPrint, btnVoid);
 
         btnTransHistory.setVisible(fnEditMode != EditMode.ADDNEW && fnEditMode != EditMode.UNKNOWN);
         btnTransHistory.setManaged(fnEditMode != EditMode.ADDNEW && fnEditMode != EditMode.UNKNOWN);
@@ -1821,6 +1837,10 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                 case PurchaseOrderStatus.RETURNED:
                     CustomCommonUtil.setVisible(true, btnPrint, btnUpdate);
                     CustomCommonUtil.setManaged(true, btnPrint, btnUpdate);
+                    //Void: only an OPEN or RETURNED PO (the validator's rule)
+                    boolean lbVoid = !PurchaseOrderStatus.CONFIRMED.equals(po().Master().getConvertedTransactionStatus());
+                    CustomCommonUtil.setVisible(lbVoid, btnVoid);
+                    CustomCommonUtil.setManaged(lbVoid, btnVoid);
                     break;
                 case PurchaseOrderStatus.APPROVED:
                     btnPrint.setVisible(true);

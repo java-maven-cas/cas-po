@@ -57,6 +57,10 @@ public class PurchaseOrderStatusChangeTest {
         //'A' = CONFIRMED pending approval
         refused("A", PurchaseOrderStatus.CONFIRMED, "already confirmed");
         ok("A", PurchaseOrderStatus.CANCELLED);
+        //APPROVED+ (waiting for the matrix) may be disapproved; APPROVED may not
+        ok("E", PurchaseOrderStatus.CANCELLED);
+        ok("e", PurchaseOrderStatus.CANCELLED);
+        refused(PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.CANCELLED, "CANCELLATION failed");
     }
 
     @Test

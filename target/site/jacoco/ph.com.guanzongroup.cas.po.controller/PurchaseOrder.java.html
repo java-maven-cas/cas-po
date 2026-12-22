@@ -177,17 +177,18 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
         }
 
 <span class="fc" id="L179">        paDetailRemoved.clear();</span>
-<span class="fc" id="L180">        return result(updateTransaction());</span>
+<span class="fc" id="L180">        pbDetailsReshaped = false;</span>
+<span class="fc" id="L181">        return result(updateTransaction());</span>
     }
 
     /** Saves through the framework: willSave, save (validator), saveOthers, saveComplete. */
     public JSONObject SaveTransaction() throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L185">        return result(saveTransaction());</span>
+<span class="fc" id="L186">        return result(saveTransaction());</span>
     }
 
     public JSONObject ConfirmTransaction(String remarks) throws ParseException, SQLException, CloneNotSupportedException, GuanzonException {
-<span class="fc" id="L189">        return result(changeStatus(PurchaseOrderStatus.CONFIRMED, remarks, remarks,</span>
-<span class="fc" id="L190">                &quot;ConfirmTransaction&quot;, &quot;Transaction confirmed successfully.&quot;, true));</span>
+<span class="fc" id="L190">        return result(changeStatus(PurchaseOrderStatus.CONFIRMED, remarks, remarks,</span>
+<span class="fc" id="L191">                &quot;ConfirmTransaction&quot;, &quot;Transaction confirmed successfully.&quot;, true));</span>
     }
 
     /**
@@ -196,29 +197,55 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * UI treats it as done), as before.
      */
     public JSONObject ApproveTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L199">        JSONObject loJSON = changeStatus(PurchaseOrderStatus.APPROVED, remarks, &quot;Approval matrix&quot;,</span>
-<span class="fc" id="L200">                &quot;Approve Transaction&quot;, &quot;Transaction approved successfully.&quot;, true);</span>
+<span class="fc" id="L200">        JSONObject loJSON = changeStatus(PurchaseOrderStatus.APPROVED, remarks, &quot;Approval matrix&quot;,</span>
+<span class="fc" id="L201">                &quot;Approve Transaction&quot;, &quot;Transaction approved successfully.&quot;, true);</span>
 
-<span class="fc bfc" id="L202" title="All 2 branches covered.">        if (&quot;matrix&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="fc" id="L203">            loJSON = successJSON(&quot;Transaction approving request submitted successfully.&quot;);</span>
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (&quot;matrix&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="fc" id="L204">            loJSON = successJSON(&quot;Transaction approving request submitted successfully.&quot;);</span>
         }
-<span class="fc" id="L205">        return result(loJSON);</span>
+<span class="fc" id="L206">        return result(loJSON);</span>
     }
 
     public JSONObject CancelTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L209">        return result(changeStatus(PurchaseOrderStatus.CANCELLED, remarks, remarks,</span>
-<span class="fc" id="L210">                &quot;Cancel Transaction&quot;, &quot;Transaction cancelled successfully.&quot;, true));</span>
+<span class="fc" id="L210">        return result(changeStatus(PurchaseOrderStatus.CANCELLED, remarks, remarks,</span>
+<span class="fc" id="L211">                &quot;Cancel Transaction&quot;, &quot;Transaction cancelled successfully.&quot;, true));</span>
+    }
+
+    /** Length of Transaction_Status_History.sRemarksx, where the reason is kept. */
+    private static final int REASON_MAX = 128;
+
+    /**
+     * Disapproves a PO waiting for approval (CONFIRMED, or APPROVED+ waiting
+     * for the authorization matrix): status CANCELLED with the reason kept as
+     * the status remarks (PO-BR-019; PO user test MC-20). A reason is
+     * required. The matrix request of an APPROVED+ PO is left as it is (open
+     * question for the owner).
+     */
+    public JSONObject DisapproveTransaction(String fsReason) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
+<span class="fc bfc" id="L225" title="All 2 branches covered.">        String lsReason = fsReason == null ? &quot;&quot; : fsReason.trim();</span>
+<span class="fc bfc" id="L226" title="All 2 branches covered.">        if (lsReason.isEmpty()) {</span>
+<span class="fc" id="L227">            return result(errorJSON(&quot;Please enter the reason for the disapproval.&quot;));</span>
+        }
+<span class="fc bfc" id="L229" title="All 2 branches covered.">        if (lsReason.length() &gt; REASON_MAX) {</span>
+<span class="fc" id="L230">            return result(errorJSON(&quot;The reason must not be longer than &quot; + REASON_MAX + &quot; characters.&quot;));</span>
+        }
+<span class="fc" id="L232">        String lsStatus = Master().getTransactionStatus();</span>
+<span class="fc bfc" id="L233" title="All 4 branches covered.">        if (!PurchaseOrderStatus.CONFIRMED.equals(lsStatus) &amp;&amp; !PurchaseOrderValidator.isPendingApproval(lsStatus)) {</span>
+<span class="fc" id="L234">            return result(errorJSON(&quot;Only a purchase order waiting for approval can be disapproved.&quot;));</span>
+        }
+<span class="fc" id="L236">        return result(changeStatus(PurchaseOrderStatus.CANCELLED, lsReason, lsReason,</span>
+<span class="fc" id="L237">                &quot;Disapprove Transaction&quot;, &quot;Transaction disapproved successfully.&quot;, true));</span>
     }
 
     public JSONObject PostTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         //when called with a parent, the parent owns the DB transaction
-<span class="fc" id="L215">        return result(changeStatus(PurchaseOrderStatus.POSTED, remarks, remarks,</span>
-<span class="pc bpc" id="L216" title="1 of 2 branches missed.">                &quot;Post Transaction&quot;, &quot;Transaction posted successfully.&quot;, !pbWthParent));</span>
+<span class="fc" id="L242">        return result(changeStatus(PurchaseOrderStatus.POSTED, remarks, remarks,</span>
+<span class="pc bpc" id="L243" title="1 of 2 branches missed.">                &quot;Post Transaction&quot;, &quot;Transaction posted successfully.&quot;, !pbWthParent));</span>
     }
 
     public JSONObject VoidTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L220">        return result(changeStatus(PurchaseOrderStatus.VOID, remarks, remarks,</span>
-<span class="fc" id="L221">                &quot;Void Transaction&quot;, &quot;Transaction voided successfully.&quot;, true));</span>
+<span class="fc" id="L247">        return result(changeStatus(PurchaseOrderStatus.VOID, remarks, remarks,</span>
+<span class="fc" id="L248">                &quot;Void Transaction&quot;, &quot;Transaction voided successfully.&quot;, true));</span>
     }
 
     /**
@@ -226,81 +253,81 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * encoders) instead of the authorization matrix.
      */
     public JSONObject ReturnTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L229">        final String lsStatus = PurchaseOrderStatus.RETURNED;</span>
+<span class="fc" id="L256">        final String lsStatus = PurchaseOrderStatus.RETURNED;</span>
 
-<span class="fc bfc" id="L231" title="All 2 branches covered.">        if (getEditMode() != EditMode.READY) {</span>
-<span class="fc" id="L232">            return result(errorJSON(&quot;No transaction was loaded.&quot;));</span>
+<span class="fc bfc" id="L258" title="All 2 branches covered.">        if (getEditMode() != EditMode.READY) {</span>
+<span class="fc" id="L259">            return result(errorJSON(&quot;No transaction was loaded.&quot;));</span>
         }
 
-<span class="fc" id="L235">        JSONObject loJSON = isEntryOkay(lsStatus);</span>
-<span class="fc bfc" id="L236" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L237">            return result(loJSON);</span>
+<span class="fc" id="L262">        JSONObject loJSON = isEntryOkay(lsStatus);</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L264">            return result(loJSON);</span>
         }
 
-<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (poGRider.getUserLevel() &lt;= UserRight.ENCODER) {</span>
-<span class="fc" id="L241">            loJSON = prompt().getUserApproval(poGRider);</span>
-<span class="fc bfc" id="L242" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L243">                return result(loJSON);</span>
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        if (poGRider.getUserLevel() &lt;= UserRight.ENCODER) {</span>
+<span class="fc" id="L268">            loJSON = prompt().getUserApproval(poGRider);</span>
+<span class="fc bfc" id="L269" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L270">                return result(loJSON);</span>
             }
-<span class="fc bfc" id="L245" title="All 2 branches covered.">            if (Integer.parseInt(loJSON.get(&quot;nUserLevl&quot;).toString()) &lt;= UserRight.ENCODER) {</span>
-<span class="fc" id="L246">                return result(errorJSON(&quot;User is not an authorized approving officer..&quot;));</span>
+<span class="fc bfc" id="L272" title="All 2 branches covered.">            if (Integer.parseInt(loJSON.get(&quot;nUserLevl&quot;).toString()) &lt;= UserRight.ENCODER) {</span>
+<span class="fc" id="L273">                return result(errorJSON(&quot;User is not an authorized approving officer..&quot;));</span>
             }
-<span class="fc" id="L248">            setApproving((String) loJSON.get(&quot;sUserIDxx&quot;));</span>
+<span class="fc" id="L275">            setApproving((String) loJSON.get(&quot;sUserIDxx&quot;));</span>
         }
 
-<span class="fc" id="L251">        loJSON = prepareStatusChange(lsStatus);</span>
-<span class="fc bfc" id="L252" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L253">            return result(loJSON);</span>
+<span class="fc" id="L278">        loJSON = prepareStatusChange(lsStatus);</span>
+<span class="fc bfc" id="L279" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L280">            return result(loJSON);</span>
         }
 
-<span class="fc" id="L256">        return result(inTransaction(&quot;Return Transaction&quot;, true, () -&gt; {</span>
-<span class="fc" id="L257">            JSONObject loStep = processStatusChange(lsStatus, remarks);</span>
-<span class="fc bfc" id="L258" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
-<span class="fc" id="L259">                return loStep;</span>
+<span class="fc" id="L283">        return result(inTransaction(&quot;Return Transaction&quot;, true, () -&gt; {</span>
+<span class="fc" id="L284">            JSONObject loStep = processStatusChange(lsStatus, remarks);</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
+<span class="fc" id="L286">                return loStep;</span>
             }
-<span class="fc" id="L261">            loStep = statusChange(poMaster.getTable(), (String) poMaster.getValue(&quot;sTransNox&quot;), remarks, lsStatus, false, true);</span>
-<span class="fc bfc" id="L262" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
-<span class="fc" id="L263">                return loStep;</span>
+<span class="fc" id="L288">            loStep = statusChange(poMaster.getTable(), (String) poMaster.getValue(&quot;sTransNox&quot;), remarks, lsStatus, false, true);</span>
+<span class="fc bfc" id="L289" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
+<span class="fc" id="L290">                return loStep;</span>
             }
-<span class="fc" id="L265">            return successJSON(&quot;Transaction returned successfully.&quot;);</span>
+<span class="fc" id="L292">            return successJSON(&quot;Transaction returned successfully.&quot;);</span>
         }));
     }
 
     /** Cancels inside a parent's DB transaction (the parent rolls back on error). */
     public JSONObject POCancelTransaction() throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L271">        return result(writeStatus(PurchaseOrderStatus.CANCELLED, &quot;CancelTransaction&quot;, &quot;Transaction cancelled successfully.&quot;));</span>
+<span class="fc" id="L298">        return result(writeStatus(PurchaseOrderStatus.CANCELLED, &quot;CancelTransaction&quot;, &quot;Transaction cancelled successfully.&quot;));</span>
     }
 
     /** Puts back the previous status, inside a parent's DB transaction. */
     public JSONObject RevertStatus() throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L276">        String lsStatus = getPrevStatus();</span>
-<span class="pc bpc" id="L277" title="1 of 4 branches missed.">        if (lsStatus == null || lsStatus.isEmpty()) {</span>
-<span class="fc" id="L278">            return result(successJSON());</span>
+<span class="fc" id="L303">        String lsStatus = getPrevStatus();</span>
+<span class="pc bpc" id="L304" title="1 of 4 branches missed.">        if (lsStatus == null || lsStatus.isEmpty()) {</span>
+<span class="fc" id="L305">            return result(successJSON());</span>
         }
-<span class="fc" id="L280">        return result(writeStatus(lsStatus, &quot;RevertStatus&quot;, &quot;Transaction status reverted successfully.&quot;));</span>
+<span class="fc" id="L307">        return result(writeStatus(lsStatus, &quot;RevertStatus&quot;, &quot;Transaction status reverted successfully.&quot;));</span>
     }
 
     private JSONObject writeStatus(String fsStatus, String fsRemarks, String fsSuccessMessage) {
         try {
-<span class="fc" id="L285">            JSONObject loJSON = statusChange(poMaster.getTable(), (String) poMaster.getValue(&quot;sTransNox&quot;), fsRemarks, fsStatus, false, true);</span>
-<span class="fc bfc" id="L286" title="All 2 branches covered.">            return isSuccess(loJSON) ? successJSON(fsSuccessMessage) : loJSON;</span>
-<span class="fc" id="L287">        } catch (GuanzonException | SQLException | CloneNotSupportedException ex) {</span>
-<span class="fc" id="L288">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-<span class="fc" id="L289">            return errorJSON(MiscUtil.getException(ex));</span>
+<span class="fc" id="L312">            JSONObject loJSON = statusChange(poMaster.getTable(), (String) poMaster.getValue(&quot;sTransNox&quot;), fsRemarks, fsStatus, false, true);</span>
+<span class="fc bfc" id="L313" title="All 2 branches covered.">            return isSuccess(loJSON) ? successJSON(fsSuccessMessage) : loJSON;</span>
+<span class="fc" id="L314">        } catch (GuanzonException | SQLException | CloneNotSupportedException ex) {</span>
+<span class="fc" id="L315">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="fc" id="L316">            return errorJSON(MiscUtil.getException(ex));</span>
         }
     }
 
     /** Most recent status before the current one; empty when none. */
     public String getPrevStatus() throws SQLException {
-<span class="fc" id="L295">        String lsSQL = PurchaseOrderQueries.previousStatus(Master().getTransactionNo(), Master().getTable(), Master().getTransactionStatus());</span>
-<span class="fc" id="L296">        ResultSet loRS = poGRider.executeQuery(lsSQL);</span>
-<span class="fc bfc" id="L297" title="All 2 branches covered.">        if (loRS == null) {</span>
-<span class="fc" id="L298">            return &quot;&quot;;</span>
+<span class="fc" id="L322">        String lsSQL = PurchaseOrderQueries.previousStatus(Master().getTransactionNo(), Master().getTable(), Master().getTransactionStatus());</span>
+<span class="fc" id="L323">        ResultSet loRS = poGRider.executeQuery(lsSQL);</span>
+<span class="fc bfc" id="L324" title="All 2 branches covered.">        if (loRS == null) {</span>
+<span class="fc" id="L325">            return &quot;&quot;;</span>
         }
         try {
-<span class="fc bfc" id="L301" title="All 2 branches covered.">            return loRS.next() ? loRS.getString(&quot;cRefrStat&quot;) : &quot;&quot;;</span>
+<span class="fc bfc" id="L328" title="All 2 branches covered.">            return loRS.next() ? loRS.getString(&quot;cRefrStat&quot;) : &quot;&quot;;</span>
         } finally {
-<span class="fc" id="L303">            MiscUtil.close(loRS);</span>
+<span class="fc" id="L330">            MiscUtil.close(loRS);</span>
         }
     }
 
@@ -330,41 +357,41 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     protected JSONObject changeStatus(String fsStatus, String fsRemarks, String fsPendingRemarks,
             String fsEvent, String fsSuccessMessage, boolean fbOwnTrans)
             throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc bfc" id="L333" title="All 2 branches covered.">        if (getEditMode() != EditMode.READY) {</span>
-<span class="fc" id="L334">            return errorJSON(&quot;No transaction was loaded.&quot;);</span>
+<span class="fc bfc" id="L360" title="All 2 branches covered.">        if (getEditMode() != EditMode.READY) {</span>
+<span class="fc" id="L361">            return errorJSON(&quot;No transaction was loaded.&quot;);</span>
         }
 
-<span class="fc" id="L337">        final MatrixAuthChecker[] loCheck = new MatrixAuthChecker[1];</span>
-<span class="fc" id="L338">        JSONObject loJSON = authorizeStatus(fsStatus, fsPendingRemarks, fsEvent, loCheck);</span>
-<span class="fc bfc" id="L339" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L340">            return loJSON; //error or &quot;matrix&quot;</span>
+<span class="fc" id="L364">        final MatrixAuthChecker[] loCheck = new MatrixAuthChecker[1];</span>
+<span class="fc" id="L365">        JSONObject loJSON = authorizeStatus(fsStatus, fsPendingRemarks, fsEvent, loCheck);</span>
+<span class="fc bfc" id="L366" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L367">            return loJSON; //error or &quot;matrix&quot;</span>
         }
 
-<span class="fc" id="L343">        loJSON = prepareStatusChange(fsStatus);</span>
-<span class="fc bfc" id="L344" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L345">            return loJSON;</span>
+<span class="fc" id="L370">        loJSON = prepareStatusChange(fsStatus);</span>
+<span class="fc bfc" id="L371" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L372">            return loJSON;</span>
         }
 
-<span class="fc" id="L348">        return inTransaction(fsEvent, fbOwnTrans, () -&gt; {</span>
-<span class="fc" id="L349">            JSONObject loStep = processStatusChange(fsStatus, fsRemarks);</span>
-<span class="fc bfc" id="L350" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
-<span class="fc" id="L351">                return loStep;</span>
+<span class="fc" id="L375">        return inTransaction(fsEvent, fbOwnTrans, () -&gt; {</span>
+<span class="fc" id="L376">            JSONObject loStep = processStatusChange(fsStatus, fsRemarks);</span>
+<span class="fc bfc" id="L377" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
+<span class="fc" id="L378">                return loStep;</span>
             }
 
-<span class="fc" id="L354">            loStep = postInventoryLedger(fsStatus);</span>
-<span class="pc bpc" id="L355" title="1 of 2 branches missed.">            if (!isSuccess(loStep)) {</span>
-<span class="nc" id="L356">                return loStep;</span>
+<span class="fc" id="L381">            loStep = postInventoryLedger(fsStatus);</span>
+<span class="pc bpc" id="L382" title="1 of 2 branches missed.">            if (!isSuccess(loStep)) {</span>
+<span class="nc" id="L383">                return loStep;</span>
             }
 
-<span class="fc" id="L359">            loStep = statusChange(poMaster.getTable(), (String) poMaster.getValue(&quot;sTransNox&quot;), fsRemarks, fsStatus, false, true);</span>
-<span class="fc bfc" id="L360" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
-<span class="fc" id="L361">                return loStep;</span>
+<span class="fc" id="L386">            loStep = statusChange(poMaster.getTable(), (String) poMaster.getValue(&quot;sTransNox&quot;), fsRemarks, fsStatus, false, true);</span>
+<span class="fc bfc" id="L387" title="All 2 branches covered.">            if (!isSuccess(loStep)) {</span>
+<span class="fc" id="L388">                return loStep;</span>
             }
 
-<span class="fc bfc" id="L364" title="All 2 branches covered.">            if (loCheck[0] != null) {</span>
-<span class="fc" id="L365">                loCheck[0].postAuth();</span>
+<span class="fc bfc" id="L391" title="All 2 branches covered.">            if (loCheck[0] != null) {</span>
+<span class="fc" id="L392">                loCheck[0].postAuth();</span>
             }
-<span class="fc" id="L367">            return successJSON(fsSuccessMessage);</span>
+<span class="fc" id="L394">            return successJSON(fsSuccessMessage);</span>
         });
     }
 
@@ -376,7 +403,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 
     /** Extra objects created by InitTransaction. Default: none. */
     protected void initOthers() {
-<span class="fc" id="L379">    }</span>
+<span class="fc" id="L406">    }</span>
 
     /**
      * Work before the status-change DB transaction starts (e.g. prepare the
@@ -384,7 +411,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      */
     protected JSONObject prepareStatusChange(String fsStatus)
             throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L387">        return successJSON();</span>
+<span class="fc" id="L414">        return successJSON();</span>
     }
 
     /**
@@ -393,7 +420,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * whole change back. Default: none.
      */
     protected JSONObject processStatusChange(String fsStatus, String fsRemarks) throws Exception {
-<span class="fc" id="L396">        return successJSON();</span>
+<span class="fc" id="L423">        return successJSON();</span>
     }
 
     /**
@@ -406,24 +433,24 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      */
     protected JSONObject postInventoryLedger(String fsStatus) throws Exception {
         boolean lbReverse;
-<span class="fc bfc" id="L409" title="All 2 branches covered.">        if (PurchaseOrderStatus.APPROVED.equals(fsStatus)) {</span>
-<span class="fc" id="L410">            lbReverse = false;</span>
-<span class="fc bfc" id="L411" title="All 2 branches covered.">        } else if (PurchaseOrderStatus.CANCELLED.equals(fsStatus)</span>
-<span class="fc bfc" id="L412" title="All 2 branches covered.">                &amp;&amp; PurchaseOrderStatus.APPROVED.equalsIgnoreCase((String) poMaster.getValue(&quot;cTranStat&quot;))) {</span>
-<span class="fc" id="L413">            lbReverse = true;</span>
-<span class="fc" id="L414">        } else {</span>
-<span class="fc" id="L415">            return successJSON();</span>
+<span class="fc bfc" id="L436" title="All 2 branches covered.">        if (PurchaseOrderStatus.APPROVED.equals(fsStatus)) {</span>
+<span class="fc" id="L437">            lbReverse = false;</span>
+<span class="fc bfc" id="L438" title="All 2 branches covered.">        } else if (PurchaseOrderStatus.CANCELLED.equals(fsStatus)</span>
+<span class="fc bfc" id="L439" title="All 2 branches covered.">                &amp;&amp; PurchaseOrderStatus.APPROVED.equalsIgnoreCase((String) poMaster.getValue(&quot;cTranStat&quot;))) {</span>
+<span class="fc" id="L440">            lbReverse = true;</span>
+<span class="fc" id="L441">        } else {</span>
+<span class="fc" id="L442">            return successJSON();</span>
         }
 
-<span class="fc" id="L418">        InventoryTransaction loTrans = new InventoryTransaction(poGRider, psBranchCode);</span>
-<span class="fc" id="L419">        loTrans.PurchaseOrder((String) poMaster.getValue(&quot;sTransNox&quot;), (Date) poMaster.getValue(&quot;dTransact&quot;), lbReverse);</span>
-<span class="fc bfc" id="L420" title="All 2 branches covered.">        for (Model loDetail : paDetail) {</span>
-<span class="fc" id="L421">            Model_PO_Detail detail = (Model_PO_Detail) loDetail;</span>
-<span class="fc" id="L422">            loTrans.addDetail((String) poMaster.getValue(&quot;sIndstCdx&quot;), detail.getStockID(), &quot;0&quot;, 0,</span>
-<span class="fc" id="L423">                    detail.getQuantity().doubleValue(), detail.getUnitPrice().doubleValue());</span>
+<span class="fc" id="L445">        InventoryTransaction loTrans = new InventoryTransaction(poGRider, psBranchCode);</span>
+<span class="fc" id="L446">        loTrans.PurchaseOrder((String) poMaster.getValue(&quot;sTransNox&quot;), (Date) poMaster.getValue(&quot;dTransact&quot;), lbReverse);</span>
+<span class="fc bfc" id="L447" title="All 2 branches covered.">        for (Model loDetail : paDetail) {</span>
+<span class="fc" id="L448">            Model_PO_Detail detail = (Model_PO_Detail) loDetail;</span>
+<span class="fc" id="L449">            loTrans.addDetail((String) poMaster.getValue(&quot;sIndstCdx&quot;), detail.getStockID(), &quot;0&quot;, 0,</span>
+<span class="fc" id="L450">                    detail.getQuantity().doubleValue(), detail.getUnitPrice().doubleValue());</span>
         }
-<span class="fc" id="L425">        loTrans.saveTransaction();</span>
-<span class="fc" id="L426">        return successJSON();</span>
+<span class="fc" id="L452">        loTrans.saveTransaction();</span>
+<span class="fc" id="L453">        return successJSON();</span>
     }
 
     /**
@@ -431,11 +458,11 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * nothing from the previous PO carries over. Default: nothing.
      */
     protected void resetOthers() {
-<span class="nc" id="L434">    }</span>
+<span class="nc" id="L461">    }</span>
 
     /** Extra context for the validator. Default: none; removed details and the attachment count are always passed. */
     protected void prepareRules(PurchaseOrderValidator foRules) {
-<span class="fc" id="L438">    }</span>
+<span class="fc" id="L465">    }</span>
 
     // =====================================================================
     // Framework callbacks
@@ -453,24 +480,24 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      */
     @Override
     public JSONObject willSave() throws SQLException, CloneNotSupportedException, GuanzonException {
-<span class="fc" id="L456">        prepareDetailsForSave();</span>
+<span class="fc" id="L483">        prepareDetailsForSave();</span>
 
-<span class="fc" id="L458">        JSONObject loJSON = checkConfirmedEditApproval();</span>
-<span class="fc bfc" id="L459" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L460">            return loJSON;</span>
+<span class="fc" id="L485">        JSONObject loJSON = checkConfirmedEditApproval();</span>
+<span class="fc bfc" id="L486" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L487">            return loJSON;</span>
         }
 
-<span class="fc" id="L463">        loJSON = checkReturnedEdit();</span>
-<span class="fc bfc" id="L464" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L465">            return loJSON;</span>
+<span class="fc" id="L490">        loJSON = checkReturnedEdit();</span>
+<span class="fc bfc" id="L491" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L492">            return loJSON;</span>
         }
 
-<span class="fc" id="L468">        loJSON = prepareIndustrySave();</span>
-<span class="fc bfc" id="L469" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L470">            return loJSON;</span>
+<span class="fc" id="L495">        loJSON = prepareIndustrySave();</span>
+<span class="fc bfc" id="L496" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L497">            return loJSON;</span>
         }
 
-<span class="fc" id="L473">        return Attachments().prepareForSave(Master().getTransactionNo(), Master().getBranchCode());</span>
+<span class="fc" id="L500">        return Attachments().prepareForSave(Master().getTransactionNo(), Master().getBranchCode());</span>
     }
 
     /**
@@ -481,14 +508,14 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     @Override
     public JSONObject saveOthers() {
         try {
-<span class="fc" id="L484">            JSONObject loJSON = Attachments().save();</span>
-<span class="fc bfc" id="L485" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L486">                return loJSON;</span>
+<span class="fc" id="L511">            JSONObject loJSON = Attachments().save();</span>
+<span class="fc bfc" id="L512" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L513">                return loJSON;</span>
             }
-<span class="fc" id="L488">            return saveIndustryRecords();</span>
-<span class="fc" id="L489">        } catch (CloneNotSupportedException | SQLException | GuanzonException ex) {</span>
-<span class="fc" id="L490">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-<span class="fc" id="L491">            return errorJSON(ex.getMessage());</span>
+<span class="fc" id="L515">            return saveIndustryRecords();</span>
+<span class="fc" id="L516">        } catch (CloneNotSupportedException | SQLException | GuanzonException ex) {</span>
+<span class="fc" id="L517">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="fc" id="L518">            return errorJSON(ex.getMessage());</span>
         }
     }
 
@@ -497,7 +524,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * shared save rules. Default: nothing.
      */
     protected JSONObject prepareIndustrySave() throws SQLException, CloneNotSupportedException, GuanzonException {
-<span class="fc" id="L500">        return successJSON();</span>
+<span class="fc" id="L527">        return successJSON();</span>
     }
 
     /**
@@ -505,51 +532,90 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * DB transaction, after the attachments. Default: nothing.
      */
     protected JSONObject saveIndustryRecords() throws SQLException, CloneNotSupportedException, GuanzonException {
-<span class="fc" id="L508">        return successJSON();</span>
+<span class="fc" id="L535">        return successJSON();</span>
     }
 
     @Override
     public JSONObject initFields() {
-<span class="fc" id="L513">        return successJSON();</span>
+<span class="fc" id="L540">        return successJSON();</span>
     }
 
-    /** Entry validation before saving: validator rules for OPEN. */
+    /**
+     * Entry validation before saving: validator rules for OPEN. Then, inside
+     * the save transaction, rewrites the saved rows when they were renumbered
+     * (see {@link #rewriteDetailsIfReshaped()}).
+     */
     @Override
     protected JSONObject save() throws CloneNotSupportedException, SQLException, GuanzonException {
-<span class="fc" id="L519">        return isEntryOkay(PurchaseOrderStatus.OPEN);</span>
+<span class="fc" id="L550">        JSONObject loJSON = isEntryOkay(PurchaseOrderStatus.OPEN);</span>
+<span class="pc bpc" id="L551" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L552">            return loJSON;</span>
+        }
+<span class="nc" id="L554">        return rewriteDetailsIfReshaped();</span>
+    }
+
+    /** Set by prepareDetailsForSave: saved rows were removed, dropped or renumbered. */
+    private boolean pbDetailsReshaped;
+
+    /**
+     * The framework saves an edited row by its (new) entry number and inserts
+     * an added row at its number. After a saved row is removed the rows are
+     * renumbered, so an added row hits an entry number that is still saved
+     * (duplicate key, PO user test MC-30) and a renumbered row may find no
+     * saved row (&quot;No record to load.&quot;). So, when the rows were reshaped, the
+     * PO's saved rows are deleted here and every row is inserted again.
+     * Runs inside the save transaction: a failure rolls the whole save back.
+     */
+    protected JSONObject rewriteDetailsIfReshaped() throws SQLException, GuanzonException {
+        //kept until the save completes: after a failed save the rows are
+        //already marked as new, so a retry must delete the saved rows again
+<span class="fc bfc" id="L572" title="All 2 branches covered.">        if (!pbDetailsReshaped) {</span>
+<span class="fc" id="L573">            return successJSON();</span>
+        }
+
+<span class="fc" id="L576">        String lsSQL = PurchaseOrderQueries.deleteDetails(Master().getTransactionNo());</span>
+<span class="fc bfc" id="L577" title="All 2 branches covered.">        if (poGRider.executeQuery(lsSQL, &quot;PO_Detail&quot;, psBranchCode, psDestination, &quot;&quot;) &lt;= 0) {</span>
+<span class="fc" id="L578">            return errorJSON(&quot;Unable to replace the saved purchase order lines.&quot;);</span>
+        }
+<span class="fc bfc" id="L580" title="All 2 branches covered.">        for (Model loRow : paDetail) {</span>
+<span class="fc" id="L581">            loRow.setEditMode(EditMode.ADDNEW);</span>
+        }
+<span class="fc" id="L583">        return successJSON();</span>
     }
 
     @Override
     protected JSONObject isEntryOkay(String status) throws CloneNotSupportedException {
-<span class="fc" id="L524">        return rules(status).validate();</span>
+<span class="fc" id="L588">        return rules(status).validate();</span>
     }
 
     /** Clears what belongs to the previous PO: removed rows, attachments, then resetOthers(). */
     private void clearEditState() {
-<span class="fc" id="L529">        paDetailRemoved.clear();</span>
-<span class="fc" id="L530">        Attachments().reset();</span>
-<span class="fc" id="L531">        resetOthers();</span>
-<span class="fc" id="L532">    }</span>
+<span class="fc" id="L593">        paDetailRemoved.clear();</span>
+<span class="fc" id="L594">        pbDetailsReshaped = false;</span>
+<span class="fc" id="L595">        Attachments().reset();</span>
+<span class="fc" id="L596">        resetOthers();</span>
+<span class="fc" id="L597">    }</span>
 
     @Override
     public void saveComplete() {
         //the removed rows are gone from the database now
-<span class="fc" id="L537">        paDetailRemoved.clear();</span>
-<span class="fc" id="L538">    }</span>
+<span class="fc" id="L602">        paDetailRemoved.clear();</span>
+<span class="fc" id="L603">        pbDetailsReshaped = false;</span>
+<span class="fc" id="L604">    }</span>
 
     @Override
     public String getSourceCode() {
-<span class="fc" id="L542">        return SOURCE_CODE;</span>
+<span class="fc" id="L608">        return SOURCE_CODE;</span>
     }
 
     @Override
     public Model_PO_Master Master() {
-<span class="fc" id="L547">        return (Model_PO_Master) poMaster;</span>
+<span class="fc" id="L613">        return (Model_PO_Master) poMaster;</span>
     }
 
     @Override
     public Model_PO_Detail Detail(int row) {
-<span class="fc" id="L552">        return (Model_PO_Detail) paDetail.get(row);</span>
+<span class="fc" id="L618">        return (Model_PO_Detail) paDetail.get(row);</span>
     }
 
     // =====================================================================
@@ -557,15 +623,15 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // =====================================================================
     /** Adds a row when the last row has an item. */
     public JSONObject AddDetail() throws CloneNotSupportedException {
-<span class="fc" id="L560">        JSONObject loJSON = rules().validateCanAddDetail();</span>
-<span class="fc bfc" id="L561" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L562">            return result(loJSON);</span>
+<span class="fc" id="L626">        JSONObject loJSON = rules().validateCanAddDetail();</span>
+<span class="fc bfc" id="L627" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L628">            return result(loJSON);</span>
         }
-<span class="fc" id="L564">        loJSON = addDetail();</span>
-<span class="pc bpc" id="L565" title="2 of 4 branches missed.">        if (isSuccess(loJSON) &amp;&amp; getDetailCount() &gt; 1) {</span>
-<span class="nc" id="L566">            prepareNewDetail(Detail(getDetailCount() - 1));</span>
+<span class="fc" id="L630">        loJSON = addDetail();</span>
+<span class="pc bpc" id="L631" title="2 of 4 branches missed.">        if (isSuccess(loJSON) &amp;&amp; getDetailCount() &gt; 1) {</span>
+<span class="nc" id="L632">            prepareNewDetail(Detail(getDetailCount() - 1));</span>
         }
-<span class="fc" id="L568">        return result(loJSON);</span>
+<span class="fc" id="L634">        return result(loJSON);</span>
     }
 
     /**
@@ -573,10 +639,10 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * Default: nothing. Motorcycle: the first row's brand (owner 2026-12-10).
      */
     protected void prepareNewDetail(Model_PO_Detail foRow) {
-<span class="fc" id="L576">    }</span>
+<span class="fc" id="L642">    }</span>
 
     /** See {@link #setBrandOnNewLines}. */
-<span class="fc" id="L579">    private boolean pbBrandOnNewLines = true;</span>
+<span class="fc" id="L645">    private boolean pbBrandOnNewLines = true;</span>
 
     /**
      * Whether {@link #prepareNewDetail} may give a new line the first line's
@@ -585,12 +651,12 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * off; otherwise later lines could only find the first line's brand.
      */
     public void setBrandOnNewLines(boolean fbBrandOnNewLines) {
-<span class="fc" id="L588">        pbBrandOnNewLines = fbBrandOnNewLines;</span>
-<span class="fc" id="L589">    }</span>
+<span class="fc" id="L654">        pbBrandOnNewLines = fbBrandOnNewLines;</span>
+<span class="fc" id="L655">    }</span>
 
     /** @see #setBrandOnNewLines */
     protected boolean isBrandOnNewLines() {
-<span class="fc" id="L593">        return pbBrandOnNewLines;</span>
+<span class="fc" id="L659">        return pbBrandOnNewLines;</span>
     }
 
     /**
@@ -608,49 +674,49 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * has a row to type in.&lt;/p&gt;
      */
     public JSONObject RemoveDetail(int row) throws CloneNotSupportedException {
-<span class="pc bpc" id="L611" title="1 of 4 branches missed.">        if (getEditMode() != EditMode.ADDNEW &amp;&amp; getEditMode() != EditMode.UPDATE) {</span>
-<span class="fc" id="L612">            return result(errorJSON(&quot;Invalid edit mode detected.&quot;));</span>
+<span class="pc bpc" id="L677" title="1 of 4 branches missed.">        if (getEditMode() != EditMode.ADDNEW &amp;&amp; getEditMode() != EditMode.UPDATE) {</span>
+<span class="fc" id="L678">            return result(errorJSON(&quot;Invalid edit mode detected.&quot;));</span>
         }
-<span class="fc bfc" id="L614" title="All 4 branches covered.">        if (row &lt; 0 || row &gt;= getDetailCount()) {</span>
-<span class="fc" id="L615">            return result(errorJSON(&quot;Invalid row number.&quot;));</span>
+<span class="fc bfc" id="L680" title="All 4 branches covered.">        if (row &lt; 0 || row &gt;= getDetailCount()) {</span>
+<span class="fc" id="L681">            return result(errorJSON(&quot;Invalid row number.&quot;));</span>
         }
 
-<span class="fc" id="L618">        Model loItem = Detail().get(row);</span>
-<span class="fc bfc" id="L619" title="All 2 branches covered.">        if (loItem.getEditMode() != EditMode.ADDNEW) {</span>
-<span class="fc" id="L620">            paDetailRemoved.add(loItem);</span>
+<span class="fc" id="L684">        Model loItem = Detail().get(row);</span>
+<span class="fc bfc" id="L685" title="All 2 branches covered.">        if (loItem.getEditMode() != EditMode.ADDNEW) {</span>
+<span class="fc" id="L686">            paDetailRemoved.add(loItem);</span>
         }
-<span class="fc" id="L622">        Detail().remove(row);</span>
+<span class="fc" id="L688">        Detail().remove(row);</span>
 
-<span class="fc bfc" id="L624" title="All 2 branches covered.">        if (getDetailCount() == 0) {</span>
-<span class="fc" id="L625">            JSONObject loJSON = addDetail();</span>
-<span class="fc bfc" id="L626" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L627">                return result(loJSON);</span>
+<span class="fc bfc" id="L690" title="All 2 branches covered.">        if (getDetailCount() == 0) {</span>
+<span class="fc" id="L691">            JSONObject loJSON = addDetail();</span>
+<span class="fc bfc" id="L692" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L693">                return result(loJSON);</span>
             }
         }
-<span class="fc" id="L630">        return result(successJSON());</span>
+<span class="fc" id="L696">        return result(successJSON());</span>
     }
 
     public int getDetailRemovedCount() {
-<span class="fc" id="L634">        return paDetailRemoved.size();</span>
+<span class="fc" id="L700">        return paDetailRemoved.size();</span>
     }
 
     public Model_PO_Detail DetailRemove(int row) {
-<span class="fc" id="L638">        return (Model_PO_Detail) paDetailRemoved.get(row);</span>
+<span class="fc" id="L704">        return (Model_PO_Detail) paDetailRemoved.get(row);</span>
     }
 
     /** Quantity check: &quot;tableRow&quot; of the first zero line, &quot;warning&quot; &quot;true&quot; when all are zero. */
     public JSONObject isDetailHasZeroQty() {
-<span class="fc" id="L643">        return result(rules().validateQuantities());</span>
+<span class="fc" id="L709">        return result(rules().validateQuantities());</span>
     }
 
     /** Status label for the screen (e.g. &quot;APPROVED&quot;, &quot;APPROVED+&quot; while pending). */
     /** Sets the default term (supplier cleared or changed). */
     public JSONObject resetTerm() {
-<span class="fc" id="L649">        return Master().setTermCode(PurchaseOrderStaticData.DEFAULT_TERM);</span>
+<span class="fc" id="L715">        return Master().setTermCode(PurchaseOrderStaticData.DEFAULT_TERM);</span>
     }
 
     public String getStatusValue() {
-<span class="fc" id="L653">        return POStatus.screenLabel(Master().getTransactionStatus());</span>
+<span class="fc" id="L719">        return POStatus.screenLabel(Master().getTransactionStatus());</span>
     }
 
     // =====================================================================
@@ -658,13 +724,13 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // Rules live in the validator; on a failed rule the field is reset to 0.
     // =====================================================================
     public JSONObject setDiscountRate(String fsValue) {
-<span class="fc" id="L661">        return applyAmount(fsValue, lnValue -&gt; rules().validateDiscountRate(lnValue),</span>
-<span class="fc" id="L662">                lnValue -&gt; Master().setDiscount(lnValue));</span>
+<span class="fc" id="L727">        return applyAmount(fsValue, lnValue -&gt; rules().validateDiscountRate(lnValue),</span>
+<span class="fc" id="L728">                lnValue -&gt; Master().setDiscount(lnValue));</span>
     }
 
     public JSONObject setDiscountAmount(String fsValue) {
-<span class="fc" id="L666">        return applyAmount(fsValue, lnValue -&gt; rules().validateDiscountAmount(lnValue),</span>
-<span class="fc" id="L667">                lnValue -&gt; Master().setAdditionalDiscount(lnValue));</span>
+<span class="fc" id="L732">        return applyAmount(fsValue, lnValue -&gt; rules().validateDiscountAmount(lnValue),</span>
+<span class="fc" id="L733">                lnValue -&gt; Master().setAdditionalDiscount(lnValue));</span>
     }
 
     /** Rule for an amount entry (see applyAmount). */
@@ -681,54 +747,54 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     protected JSONObject applyAmount(String fsValue, AmountRule foRule, Consumer&lt;Double&gt; foSetter) {
         double lnValue;
         try {
-<span class="pc bpc" id="L684" title="1 of 4 branches missed.">            lnValue = fsValue == null || fsValue.trim().isEmpty()</span>
-<span class="fc" id="L685">                    ? 0.0</span>
-<span class="fc" id="L686">                    : new BigDecimal(fsValue.replace(&quot;,&quot;, &quot;&quot;).trim()).doubleValue();</span>
-<span class="fc" id="L687">        } catch (NumberFormatException ex) {</span>
-<span class="fc" id="L688">            return result(resetAmount(foSetter, errorJSON(&quot;Invalid amount: &quot; + fsValue)));</span>
+<span class="pc bpc" id="L750" title="1 of 4 branches missed.">            lnValue = fsValue == null || fsValue.trim().isEmpty()</span>
+<span class="fc" id="L751">                    ? 0.0</span>
+<span class="fc" id="L752">                    : new BigDecimal(fsValue.replace(&quot;,&quot;, &quot;&quot;).trim()).doubleValue();</span>
+<span class="fc" id="L753">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L754">            return result(resetAmount(foSetter, errorJSON(&quot;Invalid amount: &quot; + fsValue)));</span>
         }
 
-<span class="fc" id="L691">        JSONObject loJSON = foRule.check(lnValue);</span>
-<span class="fc bfc" id="L692" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L693">            return result(resetAmount(foSetter, loJSON));</span>
+<span class="fc" id="L757">        JSONObject loJSON = foRule.check(lnValue);</span>
+<span class="fc bfc" id="L758" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L759">            return result(resetAmount(foSetter, loJSON));</span>
         }
 
-<span class="fc" id="L696">        foSetter.accept(lnValue);</span>
-<span class="fc" id="L697">        computeNetTotal();</span>
+<span class="fc" id="L762">        foSetter.accept(lnValue);</span>
+<span class="fc" id="L763">        computeNetTotal();</span>
 
-<span class="fc" id="L699">        loJSON = rules().validateNetTotal();</span>
-<span class="fc bfc" id="L700" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L701">            return result(resetAmount(foSetter, loJSON));</span>
+<span class="fc" id="L765">        loJSON = rules().validateNetTotal();</span>
+<span class="fc bfc" id="L766" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L767">            return result(resetAmount(foSetter, loJSON));</span>
         }
-<span class="fc" id="L703">        return result(loJSON);</span>
+<span class="fc" id="L769">        return result(loJSON);</span>
     }
 
     private JSONObject resetAmount(Consumer&lt;Double&gt; foSetter, JSONObject foError) {
-<span class="fc" id="L707">        foSetter.accept(PurchaseOrderStaticData.default_value_double);</span>
-<span class="fc" id="L708">        computeNetTotal();</span>
-<span class="fc" id="L709">        return foError;</span>
+<span class="fc" id="L773">        foSetter.accept(PurchaseOrderStaticData.default_value_double);</span>
+<span class="fc" id="L774">        computeNetTotal();</span>
+<span class="fc" id="L775">        return foError;</span>
     }
 
     /** Net total = total - total x discount% - discount amount (4 decimals). */
     public void computeNetTotal() {
-<span class="fc" id="L714">        BigDecimal ldTotal = money(Master().getTranTotal());</span>
-<span class="fc" id="L715">        BigDecimal ldRateDiscount = ldTotal.multiply(money(Master().getDiscount()))</span>
-<span class="fc" id="L716">                .divide(HUNDRED, 4, RoundingMode.HALF_UP);</span>
-<span class="fc" id="L717">        BigDecimal ldNet = ldTotal.subtract(ldRateDiscount)</span>
-<span class="fc" id="L718">                .subtract(money(Master().getAdditionalDiscount()));</span>
-<span class="fc" id="L719">        Master().setNetTotal(ldNet.doubleValue());</span>
-<span class="fc" id="L720">    }</span>
+<span class="fc" id="L780">        BigDecimal ldTotal = money(Master().getTranTotal());</span>
+<span class="fc" id="L781">        BigDecimal ldRateDiscount = ldTotal.multiply(money(Master().getDiscount()))</span>
+<span class="fc" id="L782">                .divide(HUNDRED, 4, RoundingMode.HALF_UP);</span>
+<span class="fc" id="L783">        BigDecimal ldNet = ldTotal.subtract(ldRateDiscount)</span>
+<span class="fc" id="L784">                .subtract(money(Master().getAdditionalDiscount()));</span>
+<span class="fc" id="L785">        Master().setNetTotal(ldNet.doubleValue());</span>
+<span class="fc" id="L786">    }</span>
 
     /** Net total plus this line must stay below the limit; otherwise the line quantity goes back to 0. */
     public JSONObject netTotalChecker(int pnRow) {
-<span class="fc" id="L724">        BigDecimal ldLine = money(Detail(pnRow).getQuantity())</span>
-<span class="fc" id="L725">                .multiply(money(Detail(pnRow).getUnitPrice()));</span>
-<span class="fc" id="L726">        JSONObject loJSON = rules().validateNetTotalWithLine(ldLine.doubleValue());</span>
-<span class="fc bfc" id="L727" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L728">            Detail(pnRow).setQuantity(0);</span>
-<span class="fc" id="L729">            computeNetTotal();</span>
+<span class="fc" id="L790">        BigDecimal ldLine = money(Detail(pnRow).getQuantity())</span>
+<span class="fc" id="L791">                .multiply(money(Detail(pnRow).getUnitPrice()));</span>
+<span class="fc" id="L792">        JSONObject loJSON = rules().validateNetTotalWithLine(ldLine.doubleValue());</span>
+<span class="fc bfc" id="L793" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L794">            Detail(pnRow).setQuantity(0);</span>
+<span class="fc" id="L795">            computeNetTotal();</span>
         }
-<span class="fc" id="L731">        return result(loJSON);</span>
+<span class="fc" id="L797">        return result(loJSON);</span>
     }
 
     // =====================================================================
@@ -739,15 +805,15 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * officer. Success for any other case. Run by willSave.
      */
     protected JSONObject checkConfirmedEditApproval() throws SQLException, GuanzonException {
-<span class="fc bfc" id="L742" title="All 4 branches covered.">        if (PurchaseOrderStatus.CONFIRMED.equals(Master().getTransactionStatus()) &amp;&amp; pnEditMode == EditMode.UPDATE</span>
-<span class="pc bpc" id="L743" title="1 of 2 branches missed.">                &amp;&amp; poGRider.getUserLevel() &lt;= UserRight.ENCODER) {</span>
-<span class="fc" id="L744">            JSONObject loJSON = prompt().getUserApproval(poGRider);</span>
-<span class="fc bfc" id="L745" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L746">                return loJSON;</span>
+<span class="fc bfc" id="L808" title="All 4 branches covered.">        if (PurchaseOrderStatus.CONFIRMED.equals(Master().getTransactionStatus()) &amp;&amp; pnEditMode == EditMode.UPDATE</span>
+<span class="pc bpc" id="L809" title="1 of 2 branches missed.">                &amp;&amp; poGRider.getUserLevel() &lt;= UserRight.ENCODER) {</span>
+<span class="fc" id="L810">            JSONObject loJSON = prompt().getUserApproval(poGRider);</span>
+<span class="fc bfc" id="L811" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L812">                return loJSON;</span>
             }
-<span class="fc" id="L748">            setApproving((String) loJSON.get(&quot;sUserIDxx&quot;));</span>
+<span class="fc" id="L814">            setApproving((String) loJSON.get(&quot;sUserIDxx&quot;));</span>
         }
-<span class="fc" id="L750">        return successJSON();</span>
+<span class="fc" id="L816">        return successJSON();</span>
     }
 
     /**
@@ -756,91 +822,91 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * Success for any other status. Run by willSave.
      */
     protected JSONObject checkReturnedEdit() throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc bfc" id="L759" title="All 2 branches covered.">        if (!PurchaseOrderStatus.RETURNED.equals(Master().getTransactionStatus())) {</span>
-<span class="fc" id="L760">            return successJSON();</span>
+<span class="fc bfc" id="L825" title="All 2 branches covered.">        if (!PurchaseOrderStatus.RETURNED.equals(Master().getTransactionStatus())) {</span>
+<span class="fc" id="L826">            return successJSON();</span>
         }
 
-<span class="fc" id="L763">        Model_PO_Master loSaved = new PurchaseOrderModels(poGRider).PurchaseOrderMaster();</span>
-<span class="fc" id="L764">        JSONObject loJSON = loSaved.openRecord(Master().getTransactionNo());</span>
-<span class="fc bfc" id="L765" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L766">            return loJSON;</span>
+<span class="fc" id="L829">        Model_PO_Master loSaved = new PurchaseOrderModels(poGRider).PurchaseOrderMaster();</span>
+<span class="fc" id="L830">        JSONObject loJSON = loSaved.openRecord(Master().getTransactionNo());</span>
+<span class="fc bfc" id="L831" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L832">            return loJSON;</span>
         }
 
-<span class="fc" id="L769">        List&lt;PurchaseOrderValidator.SavedLine&gt; laLines = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L770">        ResultSet loRS = poGRider.executeQuery(PurchaseOrderQueries.savedLines(Master().getTransactionNo()));</span>
-<span class="fc bfc" id="L771" title="All 2 branches covered.">        if (loRS == null) {</span>
-<span class="fc" id="L772">            return errorJSON(&quot;Query execution failed.&quot;);</span>
+<span class="fc" id="L835">        List&lt;PurchaseOrderValidator.SavedLine&gt; laLines = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L836">        ResultSet loRS = poGRider.executeQuery(PurchaseOrderQueries.savedLines(Master().getTransactionNo()));</span>
+<span class="fc bfc" id="L837" title="All 2 branches covered.">        if (loRS == null) {</span>
+<span class="fc" id="L838">            return errorJSON(&quot;Query execution failed.&quot;);</span>
         }
         try {
-<span class="fc bfc" id="L775" title="All 2 branches covered.">            while (loRS.next()) {</span>
-<span class="fc" id="L776">                laLines.add(new PurchaseOrderValidator.SavedLine(loRS.getString(&quot;sStockIDx&quot;), loRS.getDouble(&quot;nQuantity&quot;)));</span>
+<span class="fc bfc" id="L841" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L842">                laLines.add(new PurchaseOrderValidator.SavedLine(loRS.getString(&quot;sStockIDx&quot;), loRS.getDouble(&quot;nQuantity&quot;)));</span>
             }
-<span class="fc" id="L778">        } finally {</span>
-<span class="fc" id="L779">            MiscUtil.close(loRS);</span>
+<span class="fc" id="L844">        } finally {</span>
+<span class="fc" id="L845">            MiscUtil.close(loRS);</span>
         }
-<span class="fc" id="L781">        return rules().validateReturnedEditLines(loSaved, laLines);</span>
+<span class="fc" id="L847">        return rules().validateReturnedEditLines(loSaved, laLines);</span>
     }
 
     // =====================================================================
     // Attachments (shared by all industries; saved by willSave / saveOthers)
     // =====================================================================
     public void resetattachment() {
-<span class="fc" id="L788">        Attachments().reset();</span>
-<span class="fc" id="L789">    }</span>
+<span class="fc" id="L854">        Attachments().reset();</span>
+<span class="fc" id="L855">    }</span>
 
     public TransactionAttachment TransactionAttachmentList(int row) {
-<span class="fc" id="L792">        return Attachments().get(row);</span>
+<span class="fc" id="L858">        return Attachments().get(row);</span>
     }
 
     public int getTransactionAttachmentCount() {
-<span class="fc" id="L796">        return Attachments().getCount();</span>
+<span class="fc" id="L862">        return Attachments().getCount();</span>
     }
 
     public JSONObject addAttachment() throws SQLException, GuanzonException {
-<span class="fc" id="L800">        return result(Attachments().add());</span>
+<span class="fc" id="L866">        return result(Attachments().add());</span>
     }
 
     public int addAttachment(String fFileName) throws SQLException, GuanzonException {
-<span class="fc" id="L804">        return Attachments().add(fFileName, Master().getTransactionNo());</span>
+<span class="fc" id="L870">        return Attachments().add(fFileName, Master().getTransactionNo());</span>
     }
 
     public JSONObject removeAttachment(int fnRow) throws GuanzonException, SQLException {
-<span class="fc" id="L808">        return result(Attachments().remove(fnRow));</span>
+<span class="fc" id="L874">        return result(Attachments().remove(fnRow));</span>
     }
 
     public void copyFile(String fsPath) {
-<span class="fc" id="L812">        result(Attachments().copyToTemp(fsPath));</span>
-<span class="fc" id="L813">    }</span>
+<span class="fc" id="L878">        result(Attachments().copyToTemp(fsPath));</span>
+<span class="fc" id="L879">    }</span>
 
     public JSONObject loadAttachments() throws SQLException, GuanzonException {
-<span class="pc bpc" id="L816" title="1 of 2 branches missed.">        return result(Attachments().load(Master().getTransactionNo(), Master().getEditMode() == EditMode.UPDATE));</span>
+<span class="pc bpc" id="L882" title="1 of 2 branches missed.">        return result(Attachments().load(Master().getTransactionNo(), Master().getEditMode() == EditMode.UPDATE));</span>
     }
 
     /** @deprecated use {@code Attachments().upload(row, originalFileName)}; instance and access are not needed. */
     @Deprecated
     public JSONObject uploadCASAttachments(GRiderCAS instance, String access, int fnRow, String fsOriginalFileName) throws Exception {
-<span class="fc" id="L822">        return result(Attachments().upload(fnRow, fsOriginalFileName));</span>
+<span class="fc" id="L888">        return result(Attachments().upload(fnRow, fsOriginalFileName));</span>
     }
 
     /** Error when the file name is already used by a saved attachment. */
     public JSONObject checkExistingFileName(String fsFileName) throws SQLException, GuanzonException {
-<span class="fc bfc" id="L827" title="All 2 branches covered.">        if (Attachments().isFileNameUsed(fsFileName)) {</span>
-<span class="fc" id="L828">            return result(errorJSON(&quot;File name already exist in database.\nTry changing the file name to upload.&quot;));</span>
+<span class="fc bfc" id="L893" title="All 2 branches covered.">        if (Attachments().isFileNameUsed(fsFileName)) {</span>
+<span class="fc" id="L894">            return result(errorJSON(&quot;File name already exist in database.\nTry changing the file name to upload.&quot;));</span>
         }
-<span class="fc" id="L830">        return result(successJSON());</span>
+<span class="fc" id="L896">        return result(successJSON());</span>
     }
 
     private PurchaseOrderAttachments poAttachments;
 
     protected PurchaseOrderAttachments createAttachments() {
-<span class="fc" id="L836">        return new PurchaseOrderAttachments(poGRider, getSourceCode());</span>
+<span class="fc" id="L902">        return new PurchaseOrderAttachments(poGRider, getSourceCode());</span>
     }
 
     public PurchaseOrderAttachments Attachments() {
-<span class="fc bfc" id="L840" title="All 2 branches covered.">        if (poAttachments == null) {</span>
-<span class="fc" id="L841">            poAttachments = createAttachments();</span>
+<span class="fc bfc" id="L906" title="All 2 branches covered.">        if (poAttachments == null) {</span>
+<span class="fc" id="L907">            poAttachments = createAttachments();</span>
         }
-<span class="fc" id="L843">        return poAttachments;</span>
+<span class="fc" id="L909">        return poAttachments;</span>
     }
 
     // =====================================================================
@@ -848,32 +914,32 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // it stay in the industry controller)
     // =====================================================================
     public List&lt;String&gt; getApprover() throws SQLException {
-<span class="fc" id="L851">        return Audit().getApprovers(Master().getTransactionNo());</span>
+<span class="fc" id="L917">        return Audit().getApprovers(Master().getTransactionNo());</span>
     }
 
     public String getSysUser(String fsId) throws SQLException, GuanzonException {
-<span class="fc" id="L855">        return Audit().getSysUserName(fsId);</span>
+<span class="fc" id="L921">        return Audit().getSysUserName(fsId);</span>
     }
 
     public JSONObject getEntryBy() throws SQLException, GuanzonException {
-<span class="fc" id="L859">        return result(Audit().getEntryBy(Master().getTable(), Master().getTransactionNo()));</span>
+<span class="fc" id="L925">        return result(Audit().getEntryBy(Master().getTable(), Master().getTransactionNo()));</span>
     }
 
     public JSONObject getConfirmedBy() throws SQLException, GuanzonException {
-<span class="fc" id="L863">        return result(Audit().getConfirmedBy(Master().getTransactionNo()));</span>
+<span class="fc" id="L929">        return result(Audit().getConfirmedBy(Master().getTransactionNo()));</span>
     }
 
     private PurchaseOrderAudit poAudit;
 
     protected PurchaseOrderAudit createAudit() {
-<span class="fc" id="L869">        return new PurchaseOrderAudit(poGRider, getSourceCode());</span>
+<span class="fc" id="L935">        return new PurchaseOrderAudit(poGRider, getSourceCode());</span>
     }
 
     public PurchaseOrderAudit Audit() {
-<span class="fc bfc" id="L873" title="All 2 branches covered.">        if (poAudit == null) {</span>
-<span class="fc" id="L874">            poAudit = createAudit();</span>
+<span class="fc bfc" id="L939" title="All 2 branches covered.">        if (poAudit == null) {</span>
+<span class="fc" id="L940">            poAudit = createAudit();</span>
         }
-<span class="fc" id="L876">        return poAudit;</span>
+<span class="fc" id="L942">        return poAudit;</span>
     }
 
     // =====================================================================
@@ -881,14 +947,14 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // =====================================================================
     /** Inventory type of the PO's industry + category; null when not found. */
     public String getInventoryTypeCode() throws SQLException {
-<span class="fc" id="L884">        ResultSet loRS = poGRider.executeQuery(PurchaseOrderQueries.inventoryType(Master().getIndustryID(), Master().getCategoryCode()));</span>
-<span class="fc bfc" id="L885" title="All 2 branches covered.">        if (loRS == null) {</span>
-<span class="fc" id="L886">            return null;</span>
+<span class="fc" id="L950">        ResultSet loRS = poGRider.executeQuery(PurchaseOrderQueries.inventoryType(Master().getIndustryID(), Master().getCategoryCode()));</span>
+<span class="fc bfc" id="L951" title="All 2 branches covered.">        if (loRS == null) {</span>
+<span class="fc" id="L952">            return null;</span>
         }
         try {
-<span class="fc bfc" id="L889" title="All 2 branches covered.">            return loRS.next() ? loRS.getString(&quot;sInvTypCd&quot;) : null;</span>
+<span class="fc bfc" id="L955" title="All 2 branches covered.">            return loRS.next() ? loRS.getString(&quot;sInvTypCd&quot;) : null;</span>
         } finally {
-<span class="fc" id="L891">            MiscUtil.close(loRS);</span>
+<span class="fc" id="L957">            MiscUtil.close(loRS);</span>
         }
     }
 
@@ -896,54 +962,54 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // Searches shared by all industries
     // =====================================================================
     public JSONObject SearchBranch(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L899">        return result(Search().branch(value, byCode));</span>
+<span class="fc" id="L965">        return result(Search().branch(value, byCode));</span>
     }
 
     public JSONObject SearchIndustry(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L903">        return result(Search().industry(value, byCode));</span>
+<span class="fc" id="L969">        return result(Search().industry(value, byCode));</span>
     }
 
     public JSONObject SearchCategory(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L907">        return result(Search().category(value, byCode));</span>
+<span class="fc" id="L973">        return result(Search().category(value, byCode));</span>
     }
 
     public JSONObject SearchTerm(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L911">        return result(Search().term(value, byCode));</span>
+<span class="fc" id="L977">        return result(Search().term(value, byCode));</span>
     }
 
     public JSONObject SearchBarcode(String value, boolean byCode, int row, boolean hasNoSupplier)
             throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L916">        return result(Search().inventory(value, byCode, row, hasNoSupplier, true, RecordStatus.ACTIVE, &quot;Model: &quot;, false));</span>
+<span class="fc" id="L982">        return result(Search().inventory(value, byCode, row, hasNoSupplier, true, RecordStatus.ACTIVE, &quot;Model: &quot;, false));</span>
     }
 
     public JSONObject SearchBarcodeDescription(String value, boolean byCode, int row, boolean hasNoSupplier)
             throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L921">        return result(Search().inventory(value, byCode, row, hasNoSupplier, true, RecordStatus.ACTIVE, &quot;Barcode: &quot;, false));</span>
+<span class="fc" id="L987">        return result(Search().inventory(value, byCode, row, hasNoSupplier, true, RecordStatus.ACTIVE, &quot;Barcode: &quot;, false));</span>
     }
 
     /** Includes inactive models (record statuses 1, 2, 3) and copies the brand. */
     public JSONObject SearchModel(String value, boolean byCode, int row, boolean hasNoSupplier) throws SQLException, GuanzonException {
-<span class="fc" id="L926">        return result(Search().inventory(value, byCode, row, hasNoSupplier, true, &quot;123&quot;, &quot;Barcode: &quot;, true));</span>
+<span class="fc" id="L992">        return result(Search().inventory(value, byCode, row, hasNoSupplier, true, &quot;123&quot;, &quot;Barcode: &quot;, true));</span>
     }
 
     public JSONObject SearchSupplier(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L930">        return result(Search().supplier(value, byCode));</span>
+<span class="fc" id="L996">        return result(Search().supplier(value, byCode));</span>
     }
 
     public JSONObject SearchCompany(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L934">        return result(Search().company(value, byCode));</span>
+<span class="fc" id="L1000">        return result(Search().company(value, byCode));</span>
     }
 
     public JSONObject SearchDestination(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L938">        return result(Search().destination(value, byCode));</span>
+<span class="fc" id="L1004">        return result(Search().destination(value, byCode));</span>
     }
 
     public JSONObject SearchDepartment(String value, boolean byCode) throws SQLException, GuanzonException {
-<span class="fc" id="L942">        return result(Search().department(value, byCode));</span>
+<span class="fc" id="L1008">        return result(Search().department(value, byCode));</span>
     }
 
     public JSONObject SearchBrand(String value, boolean byCode, int row) throws SQLException, GuanzonException {
-<span class="fc" id="L946">        return result(Search().brand(value, byCode, row));</span>
+<span class="fc" id="L1012">        return result(Search().brand(value, byCode, row));</span>
     }
 
     /**
@@ -954,7 +1020,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * @param bySupplier only the PO supplier's items (Enter / F3); false for F4
      */
     public JSONObject SearchVariant(String value, int row, boolean bySupplier) throws SQLException, GuanzonException {
-<span class="fc" id="L957">        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_VARIANT));</span>
+<span class="fc" id="L1023">        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_VARIANT));</span>
     }
 
     /**
@@ -964,13 +1030,13 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * @param bySupplier only the PO supplier's items (Enter / F3); false for F4
      */
     public JSONObject SearchColor(String value, int row, boolean bySupplier) throws SQLException, GuanzonException {
-<span class="fc" id="L967">        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_COLOR));</span>
+<span class="fc" id="L1033">        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_COLOR));</span>
     }
 
     /** The lookup dialog of the search fields, through the {@link UserPrompt}. */
     JSONObject searchDialog(String fsSQL, String fsValue, String fsHeaders, String fsColumns,
             String fsCriteria, int fnColumn) throws SQLException, GuanzonException {
-<span class="nc" id="L973">        return prompt().search(poGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);</span>
+<span class="nc" id="L1039">        return prompt().search(poGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);</span>
     }
 
     // =====================================================================
@@ -978,58 +1044,58 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // its key, applied like the matching Search... method
     // =====================================================================
     public JSONObject SelectSupplier(String clientId) throws SQLException, GuanzonException {
-<span class="fc" id="L981">        return result(Search().pickSupplier(clientId));</span>
+<span class="fc" id="L1047">        return result(Search().pickSupplier(clientId));</span>
     }
 
     public JSONObject SelectTerm(String termCode) throws SQLException, GuanzonException {
-<span class="fc" id="L985">        return result(Search().pickTerm(termCode));</span>
+<span class="fc" id="L1051">        return result(Search().pickTerm(termCode));</span>
     }
 
     public JSONObject SelectDestination(String branchCode) throws SQLException, GuanzonException {
-<span class="fc" id="L989">        return result(Search().pickDestination(branchCode));</span>
+<span class="fc" id="L1055">        return result(Search().pickDestination(branchCode));</span>
     }
 
     /** Item picked in the barcode field (same duplicate message as SearchBarcode). */
     public JSONObject SelectBarcode(String stockId, int row) throws SQLException, GuanzonException {
-<span class="fc" id="L994">        return result(Search().pickInventory(stockId, row, &quot;Model: &quot;, false));</span>
+<span class="fc" id="L1060">        return result(Search().pickInventory(stockId, row, &quot;Model: &quot;, false));</span>
     }
 
     /** Item picked in the description field (same duplicate message as SearchBarcodeDescription). */
     public JSONObject SelectBarcodeDescription(String stockId, int row) throws SQLException, GuanzonException {
-<span class="fc" id="L999">        return result(Search().pickInventory(stockId, row, &quot;Barcode: &quot;, false));</span>
+<span class="fc" id="L1065">        return result(Search().pickInventory(stockId, row, &quot;Barcode: &quot;, false));</span>
     }
 
     /** Units (MC): brand picked in the brand field (as SearchBrand). */
     public JSONObject SelectBrand(String brandId, int row) throws SQLException, GuanzonException {
-<span class="nc" id="L1004">        return result(Search().pickBrand(brandId, row));</span>
+<span class="nc" id="L1070">        return result(Search().pickBrand(brandId, row));</span>
     }
 
     /** Units (MC): item picked in the model field (same duplicate message as SearchModel). */
     public JSONObject SelectModel(String stockId, int row) throws SQLException, GuanzonException {
-<span class="nc" id="L1009">        return result(Search().pickInventory(stockId, row, &quot;Barcode: &quot;, true));</span>
+<span class="nc" id="L1075">        return result(Search().pickInventory(stockId, row, &quot;Barcode: &quot;, true));</span>
     }
 
     /** Units (MC): item picked in the variant or color field (as SearchVariant / SearchColor). */
     public JSONObject SelectUnit(String stockId, int row) throws SQLException, GuanzonException {
-<span class="nc" id="L1014">        return result(Search().pickInventory(stockId, row, &quot;Model: &quot;, true));</span>
+<span class="nc" id="L1080">        return result(Search().pickInventory(stockId, row, &quot;Model: &quot;, true));</span>
     }
 
     private PurchaseOrderSuggestions poSuggestions;
 
     protected PurchaseOrderSuggestions createSuggestions() {
-<span class="fc" id="L1020">        return new PurchaseOrderSuggestions(this,</span>
-<span class="pc" id="L1021">                () -&gt; poGRider,</span>
-<span class="pc" id="L1022">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
-<span class="pc" id="L1023">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
-<span class="pc" id="L1024">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
+<span class="fc" id="L1086">        return new PurchaseOrderSuggestions(this,</span>
+<span class="pc" id="L1087">                () -&gt; poGRider,</span>
+<span class="pc" id="L1088">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L1089">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L1090">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
     }
 
     /** Auto-suggest lists for the searchable fields. */
     public PurchaseOrderSuggestions Suggestions() {
-<span class="fc bfc" id="L1029" title="All 2 branches covered.">        if (poSuggestions == null) {</span>
-<span class="fc" id="L1030">            poSuggestions = createSuggestions();</span>
+<span class="fc bfc" id="L1095" title="All 2 branches covered.">        if (poSuggestions == null) {</span>
+<span class="fc" id="L1096">            poSuggestions = createSuggestions();</span>
         }
-<span class="fc" id="L1032">        return poSuggestions;</span>
+<span class="fc" id="L1098">        return poSuggestions;</span>
     }
 
     // =====================================================================
@@ -1039,17 +1105,17 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     private PurchaseOrderSearch poSearch;
 
     protected PurchaseOrderSearch createSearch() {
-<span class="fc" id="L1042">        return new PurchaseOrderSearch(this,</span>
-<span class="pc" id="L1043">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
-<span class="pc" id="L1044">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
-<span class="pc" id="L1045">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
+<span class="fc" id="L1108">        return new PurchaseOrderSearch(this,</span>
+<span class="pc" id="L1109">                () -&gt; new ParamControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L1110">                () -&gt; new InvControllers(poGRider, logwrapr),</span>
+<span class="pc" id="L1111">                () -&gt; new ClientControllers(poGRider, logwrapr));</span>
     }
 
     public PurchaseOrderSearch Search() {
-<span class="fc bfc" id="L1049" title="All 2 branches covered.">        if (poSearch == null) {</span>
-<span class="fc" id="L1050">            poSearch = createSearch();</span>
+<span class="fc bfc" id="L1115" title="All 2 branches covered.">        if (poSearch == null) {</span>
+<span class="fc" id="L1116">            poSearch = createSearch();</span>
         }
-<span class="fc" id="L1052">        return poSearch;</span>
+<span class="fc" id="L1118">        return poSearch;</span>
     }
 
     // =====================================================================
@@ -1057,20 +1123,20 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     // =====================================================================
     /** Validator loaded with the master, details and industry context for the given status. */
     protected PurchaseOrderValidator rules(String fsStatus) {
-<span class="fc" id="L1060">        PurchaseOrderValidator loRules = createValidator();</span>
-<span class="fc" id="L1061">        loRules.setApplicationDriver(poGRider);</span>
-<span class="fc" id="L1062">        loRules.setTransactionStatus(fsStatus);</span>
-<span class="fc" id="L1063">        loRules.setMaster(Master());</span>
-<span class="fc" id="L1064">        loRules.setDetail(new ArrayList&lt;Object&gt;(paDetail));</span>
-<span class="fc" id="L1065">        loRules.setRemovedDetail(new ArrayList&lt;Object&gt;(paDetailRemoved));</span>
-<span class="fc" id="L1066">        loRules.setActiveAttachmentCount(Attachments().getActiveCount());</span>
-<span class="fc" id="L1067">        prepareRules(loRules);</span>
-<span class="fc" id="L1068">        return loRules;</span>
+<span class="fc" id="L1126">        PurchaseOrderValidator loRules = createValidator();</span>
+<span class="fc" id="L1127">        loRules.setApplicationDriver(poGRider);</span>
+<span class="fc" id="L1128">        loRules.setTransactionStatus(fsStatus);</span>
+<span class="fc" id="L1129">        loRules.setMaster(Master());</span>
+<span class="fc" id="L1130">        loRules.setDetail(new ArrayList&lt;Object&gt;(paDetail));</span>
+<span class="fc" id="L1131">        loRules.setRemovedDetail(new ArrayList&lt;Object&gt;(paDetailRemoved));</span>
+<span class="fc" id="L1132">        loRules.setActiveAttachmentCount(Attachments().getActiveCount());</span>
+<span class="fc" id="L1133">        prepareRules(loRules);</span>
+<span class="fc" id="L1134">        return loRules;</span>
     }
 
     /** Validator for entry checks while editing (uses the current status). */
     protected PurchaseOrderValidator rules() {
-<span class="fc" id="L1073">        return rules(Master().getTransactionStatus());</span>
+<span class="fc" id="L1139">        return rules(Master().getTransactionStatus());</span>
     }
 
     /**
@@ -1079,28 +1145,41 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * quantity, and numbers the remaining rows.
      */
     protected void prepareDetailsForSave() throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc bfc" id="L1082" title="All 2 branches covered.">        if (Master().getEditMode() == EditMode.ADDNEW) {</span>
-<span class="fc" id="L1083">            Master().setTransactionNo(Master().getNextCode());</span>
+<span class="fc bfc" id="L1148" title="All 2 branches covered.">        if (Master().getEditMode() == EditMode.ADDNEW) {</span>
+<span class="fc" id="L1149">            Master().setTransactionNo(Master().getNextCode());</span>
         }
 
-<span class="fc" id="L1086">        Iterator&lt;Model&gt; loIterator = Detail().iterator();</span>
-<span class="fc bfc" id="L1087" title="All 2 branches covered.">        while (loIterator.hasNext()) {</span>
-<span class="fc" id="L1088">            Model loItem = loIterator.next();</span>
-<span class="fc" id="L1089">            Object loQuantity = loItem.getValue(&quot;nQuantity&quot;);</span>
-<span class="fc" id="L1090">            Object loStockId = loItem.getValue(&quot;sStockIDx&quot;);</span>
-<span class="pc bpc" id="L1091" title="1 of 4 branches missed.">            if (loQuantity == null || loStockId == null</span>
-<span class="fc bfc" id="L1092" title="All 2 branches covered.">                    || ((String) loStockId).isEmpty()</span>
-<span class="fc bfc" id="L1093" title="All 2 branches covered.">                    || ((Number) loQuantity).doubleValue() &lt;= 0.00) {</span>
-<span class="fc" id="L1094">                loIterator.remove();</span>
+<span class="fc bfc" id="L1152" title="All 2 branches covered.">        boolean lbUpdate = getEditMode() == EditMode.UPDATE;</span>
+<span class="fc bfc" id="L1153" title="All 4 branches covered.">        boolean lbReshaped = lbUpdate &amp;&amp; !paDetailRemoved.isEmpty();</span>
+
+<span class="fc" id="L1155">        Iterator&lt;Model&gt; loIterator = Detail().iterator();</span>
+<span class="fc bfc" id="L1156" title="All 2 branches covered.">        while (loIterator.hasNext()) {</span>
+<span class="fc" id="L1157">            Model loItem = loIterator.next();</span>
+<span class="fc" id="L1158">            Object loQuantity = loItem.getValue(&quot;nQuantity&quot;);</span>
+<span class="fc" id="L1159">            Object loStockId = loItem.getValue(&quot;sStockIDx&quot;);</span>
+<span class="pc bpc" id="L1160" title="1 of 4 branches missed.">            if (loQuantity == null || loStockId == null</span>
+<span class="fc bfc" id="L1161" title="All 2 branches covered.">                    || ((String) loStockId).isEmpty()</span>
+<span class="fc bfc" id="L1162" title="All 2 branches covered.">                    || ((Number) loQuantity).doubleValue() &lt;= 0.00) {</span>
+                //a saved row dropped here leaves a gap in the numbering
+<span class="pc bpc" id="L1164" title="1 of 4 branches missed.">                lbReshaped |= lbUpdate &amp;&amp; loItem.getEditMode() != EditMode.ADDNEW;</span>
+<span class="fc" id="L1165">                loIterator.remove();</span>
             }
         }
 
-<span class="fc bfc" id="L1098" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt;= getDetailCount() - 1; lnCtr++) {</span>
-<span class="fc" id="L1099">            Detail(lnCtr).setTransactionNo(Master().getTransactionNo());</span>
-<span class="fc" id="L1100">            Detail(lnCtr).setEntryNo(lnCtr + 1);</span>
-<span class="fc" id="L1101">            Detail(lnCtr).setModifiedDate(poGRider.getServerDate());</span>
+<span class="fc bfc" id="L1169" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt;= getDetailCount() - 1; lnCtr++) {</span>
+<span class="fc bfc" id="L1170" title="All 4 branches covered.">            if (lbUpdate &amp;&amp; Detail(lnCtr).getEditMode() != EditMode.ADDNEW) {</span>
+<span class="fc" id="L1171">                Number lnOldEntry = Detail(lnCtr).getEntryNo();</span>
+<span class="pc bpc" id="L1172" title="1 of 4 branches missed.">                lbReshaped |= lnOldEntry == null || lnOldEntry.intValue() != lnCtr + 1;</span>
+            }
         }
-<span class="fc" id="L1103">    }</span>
+<span class="fc" id="L1175">        pbDetailsReshaped |= lbReshaped;</span>
+
+<span class="fc bfc" id="L1177" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt;= getDetailCount() - 1; lnCtr++) {</span>
+<span class="fc" id="L1178">            Detail(lnCtr).setTransactionNo(Master().getTransactionNo());</span>
+<span class="fc" id="L1179">            Detail(lnCtr).setEntryNo(lnCtr + 1);</span>
+<span class="fc" id="L1180">            Detail(lnCtr).setModifiedDate(poGRider.getServerDate());</span>
+        }
+<span class="fc" id="L1182">    }</span>
 
     /**
      * Checks the current user's authority for the purchasing module and, if
@@ -1109,15 +1188,15 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
     public JSONObject seekApproval() throws SQLException, GuanzonException {
         //authority of the current user for the purchasing module
         //(&quot;cas-purchasing&quot; is the module key in the user rights, not the Maven project)
-<span class="fc" id="L1112">        ActionAuthManager loAuth = new ActionAuthManager(poGRider, &quot;cas-purchasing&quot;);</span>
-<span class="fc" id="L1113">        JSONObject loJSON = loAuth.isAuthorized();</span>
-<span class="fc bfc" id="L1114" title="All 2 branches covered.">        if (&quot;true&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="fc" id="L1115">            return approvedBy(poGRider.getUserID());</span>
+<span class="fc" id="L1191">        ActionAuthManager loAuth = new ActionAuthManager(poGRider, &quot;cas-purchasing&quot;);</span>
+<span class="fc" id="L1192">        JSONObject loJSON = loAuth.isAuthorized();</span>
+<span class="fc bfc" id="L1193" title="All 2 branches covered.">        if (&quot;true&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="fc" id="L1194">            return approvedBy(poGRider.getUserID());</span>
         }
 
         //get authorization from an approving officer
-<span class="fc" id="L1119">        prompt().warning((String) loJSON.get(&quot;warning&quot;), &quot;Authorization Required&quot;);</span>
-<span class="fc" id="L1120">        return seekOfficerApproval(loAuth);</span>
+<span class="fc" id="L1198">        prompt().warning((String) loJSON.get(&quot;warning&quot;), &quot;Authorization Required&quot;);</span>
+<span class="fc" id="L1199">        return seekOfficerApproval(loAuth);</span>
     }
 
     /**
@@ -1125,35 +1204,35 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * result carries the officer's user ID in &quot;sApprover&quot;.
      */
     private JSONObject seekOfficerApproval(ActionAuthManager loAuth) throws SQLException, GuanzonException {
-<span class="fc" id="L1128">        JSONObject loJSON = prompt().getUserApproval(poGRider);</span>
-<span class="fc bfc" id="L1129" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L1130">            return loJSON;</span>
+<span class="fc" id="L1207">        JSONObject loJSON = prompt().getUserApproval(poGRider);</span>
+<span class="fc bfc" id="L1208" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1209">            return loJSON;</span>
         }
 
         //the approving officer must be authorized too
-<span class="fc" id="L1134">        String lsUserId = loJSON.get(&quot;sUserIDxx&quot;).toString();</span>
-<span class="fc" id="L1135">        int lnUserLevel = Integer.parseInt(loJSON.get(&quot;nUserLevl&quot;).toString());</span>
-<span class="fc" id="L1136">        loJSON = loAuth.isAuthorized(lsUserId, lnUserLevel);</span>
-<span class="fc bfc" id="L1137" title="All 2 branches covered.">        if (!&quot;true&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="fc" id="L1138">            prompt().warning((String) loJSON.get(&quot;warning&quot;), &quot;Authorization Required&quot;);</span>
-<span class="fc" id="L1139">            return errorJSON(&quot;User is not an authorized approving officer..&quot;);</span>
+<span class="fc" id="L1213">        String lsUserId = loJSON.get(&quot;sUserIDxx&quot;).toString();</span>
+<span class="fc" id="L1214">        int lnUserLevel = Integer.parseInt(loJSON.get(&quot;nUserLevl&quot;).toString());</span>
+<span class="fc" id="L1215">        loJSON = loAuth.isAuthorized(lsUserId, lnUserLevel);</span>
+<span class="fc bfc" id="L1216" title="All 2 branches covered.">        if (!&quot;true&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="fc" id="L1217">            prompt().warning((String) loJSON.get(&quot;warning&quot;), &quot;Authorization Required&quot;);</span>
+<span class="fc" id="L1218">            return errorJSON(&quot;User is not an authorized approving officer..&quot;);</span>
         }
-<span class="fc" id="L1141">        return approvedBy(lsUserId);</span>
+<span class="fc" id="L1220">        return approvedBy(lsUserId);</span>
     }
 
     /** Key set on checkApprovingUser's error when the user prepared or confirmed the PO. */
-<span class="fc" id="L1145">    private static final String SELF_APPROVAL = &quot;selfApproval&quot;;</span>
+<span class="fc" id="L1224">    private static final String SELF_APPROVAL = &quot;selfApproval&quot;;</span>
 
     /** Whether the result is the self-approval error (another officer may still approve). */
     private static boolean isSelfApproval(JSONObject foJSON) {
-<span class="fc" id="L1149">        return &quot;true&quot;.equals(foJSON.get(SELF_APPROVAL));</span>
+<span class="fc" id="L1228">        return &quot;true&quot;.equals(foJSON.get(SELF_APPROVAL));</span>
     }
 
     /** Success result naming the approving user (&quot;sApprover&quot;). */
     private static JSONObject approvedBy(String fsUserId) {
-<span class="fc" id="L1154">        JSONObject loJSON = successJSON();</span>
-<span class="fc" id="L1155">        loJSON.put(&quot;sApprover&quot;, fsUserId);</span>
-<span class="fc" id="L1156">        return loJSON;</span>
+<span class="fc" id="L1233">        JSONObject loJSON = successJSON();</span>
+<span class="fc" id="L1234">        loJSON.put(&quot;sApprover&quot;, fsUserId);</span>
+<span class="fc" id="L1235">        return loJSON;</span>
     }
 
     /**
@@ -1162,7 +1241,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * APR-0009; Internal Audit sign-off pending, PO-ISS-12).
      */
     protected boolean isSelfApprovalAllowed() {
-<span class="fc" id="L1165">        return true;</span>
+<span class="fc" id="L1244">        return true;</span>
     }
 
     /**
@@ -1171,23 +1250,51 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * prepared or confirmed the PO. A failed lookup stops the approval.
      */
     protected JSONObject checkApprovingUser(String fsStatus, String fsUserId) throws GuanzonException {
-<span class="fc bfc" id="L1174" title="All 4 branches covered.">        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {</span>
-<span class="fc" id="L1175">            return successJSON();</span>
+<span class="fc bfc" id="L1253" title="All 4 branches covered.">        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {</span>
+<span class="fc" id="L1254">            return successJSON();</span>
         }
-<span class="pc bpc" id="L1177" title="2 of 4 branches missed.">        if (fsUserId == null || fsUserId.isEmpty()) {</span>
-<span class="nc" id="L1178">            return errorJSON(&quot;Unable to identify the approving user.&quot;);</span>
+<span class="pc bpc" id="L1256" title="2 of 4 branches missed.">        if (fsUserId == null || fsUserId.isEmpty()) {</span>
+<span class="nc" id="L1257">            return errorJSON(&quot;Unable to identify the approving user.&quot;);</span>
         }
         try {
-<span class="fc bfc" id="L1181" title="All 2 branches covered.">            if (Audit().getPreparerAndConfirmerIds(Master().getTable(), Master().getTransactionNo()).contains(fsUserId)) {</span>
-<span class="fc" id="L1182">                JSONObject loJSON = errorJSON(&quot;The user who prepared or confirmed this purchase order cannot approve it.&quot;</span>
+<span class="fc bfc" id="L1260" title="All 2 branches covered.">            if (Audit().getPreparerAndConfirmerIds(Master().getTable(), Master().getTransactionNo()).contains(fsUserId)) {</span>
+<span class="fc" id="L1261">                JSONObject loJSON = errorJSON(&quot;The user who prepared or confirmed this purchase order cannot approve it.&quot;</span>
                         + &quot; Another approving officer must approve it.&quot;);
-<span class="fc" id="L1184">                loJSON.put(SELF_APPROVAL, &quot;true&quot;);</span>
-<span class="fc" id="L1185">                return loJSON;</span>
+<span class="fc" id="L1263">                loJSON.put(SELF_APPROVAL, &quot;true&quot;);</span>
+<span class="fc" id="L1264">                return loJSON;</span>
             }
-<span class="fc" id="L1187">            return successJSON();</span>
-<span class="fc" id="L1188">        } catch (SQLException ex) {</span>
-<span class="fc" id="L1189">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-<span class="fc" id="L1190">            return errorJSON(ex.getMessage());</span>
+<span class="fc" id="L1266">            return successJSON();</span>
+<span class="fc" id="L1267">        } catch (SQLException ex) {</span>
+<span class="fc" id="L1268">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="fc" id="L1269">            return errorJSON(ex.getMessage());</span>
+        }
+    }
+
+    /**
+     * Self-approval check on the matrix path (PO user test MC-19): the matrix
+     * may be authorized outside this screen, so each user who authorized it
+     * goes through {@link #checkApprovingUser}. A failed lookup stops the
+     * approval.
+     */
+    protected JSONObject checkMatrixAuthorizers(String fsStatus) throws GuanzonException {
+<span class="pc bpc" id="L1280" title="1 of 4 branches missed.">        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {</span>
+<span class="fc" id="L1281">            return successJSON();</span>
+        }
+<span class="fc" id="L1283">        String lsSQL = PurchaseOrderQueries.matrixAuthorizers(SOURCE_CODE, Master().getTransactionNo());</span>
+<span class="fc" id="L1284">        try (ResultSet loRS = poGRider.executeQuery(lsSQL)) {</span>
+<span class="fc bfc" id="L1285" title="All 2 branches covered.">            if (loRS == null) {</span>
+<span class="fc" id="L1286">                return errorJSON(&quot;Unable to read who authorized this purchase order.&quot;);</span>
+            }
+<span class="fc bfc" id="L1288" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L1289">                JSONObject loJSON = checkApprovingUser(fsStatus, loRS.getString(&quot;sUserIDxx&quot;));</span>
+<span class="fc bfc" id="L1290" title="All 2 branches covered.">                if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1291">                    return loJSON;</span>
+                }
+            }
+<span class="fc" id="L1294">            return successJSON();</span>
+<span class="nc" id="L1295">        } catch (SQLException ex) {</span>
+<span class="nc" id="L1296">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L1297">            return errorJSON(ex.getMessage());</span>
         }
     }
 
@@ -1203,102 +1310,102 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      */
     protected JSONObject authorizeStatus(String fsStatus, String fsPendingRemarks, String fsEvent, MatrixAuthChecker[] foCheck)
             throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L1206">        foCheck[0] = null;</span>
+<span class="fc" id="L1313">        foCheck[0] = null;</span>
 
-<span class="fc bfc" id="L1208" title="All 2 branches covered.">        if (pbWthParent) {</span>
-<span class="fc" id="L1209">            return successJSON();</span>
+<span class="fc bfc" id="L1315" title="All 2 branches covered.">        if (pbWthParent) {</span>
+<span class="fc" id="L1316">            return successJSON();</span>
         }
 
         //validator
-<span class="fc" id="L1213">        JSONObject loJSON = isEntryOkay(fsStatus);</span>
-<span class="fc bfc" id="L1214" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L1215">            return loJSON;</span>
+<span class="fc" id="L1320">        JSONObject loJSON = isEntryOkay(fsStatus);</span>
+<span class="fc bfc" id="L1321" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1322">            return loJSON;</span>
         }
 
         //get the matrix return from isEntryOkay
-<span class="fc" id="L1219">        JSONArray loMatrix = (JSONArray) loJSON.get(&quot;matrix&quot;);</span>
+<span class="fc" id="L1326">        JSONArray loMatrix = (JSONArray) loJSON.get(&quot;matrix&quot;);</span>
 
         //there are no authorization event request
-<span class="fc bfc" id="L1222" title="All 2 branches covered.">        if (loMatrix == null) {</span>
-<span class="fc" id="L1223">            loJSON = seekApproval();</span>
-<span class="pc bpc" id="L1224" title="1 of 2 branches missed.">            if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L1225">                return loJSON;</span>
+<span class="fc bfc" id="L1329" title="All 2 branches covered.">        if (loMatrix == null) {</span>
+<span class="fc" id="L1330">            loJSON = seekApproval();</span>
+<span class="pc bpc" id="L1331" title="1 of 2 branches missed.">            if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L1332">                return loJSON;</span>
             }
-<span class="fc" id="L1227">            String lsApprover = (String) loJSON.get(&quot;sApprover&quot;);</span>
-<span class="fc" id="L1228">            JSONObject loUser = checkApprovingUser(fsStatus, lsApprover);</span>
-<span class="fc bfc" id="L1229" title="All 6 branches covered.">            if (isSuccess(loUser) || !isSelfApproval(loUser) || !Objects.equals(lsApprover, poGRider.getUserID())) {</span>
-<span class="fc" id="L1230">                return loUser;</span>
+<span class="fc" id="L1334">            String lsApprover = (String) loJSON.get(&quot;sApprover&quot;);</span>
+<span class="fc" id="L1335">            JSONObject loUser = checkApprovingUser(fsStatus, lsApprover);</span>
+<span class="fc bfc" id="L1336" title="All 6 branches covered.">            if (isSuccess(loUser) || !isSelfApproval(loUser) || !Objects.equals(lsApprover, poGRider.getUserID())) {</span>
+<span class="fc" id="L1337">                return loUser;</span>
             }
 
             //the current user may not approve this PO: another approving officer must
-<span class="fc" id="L1234">            prompt().warning((String) loUser.get(&quot;message&quot;), &quot;Authorization Required&quot;);</span>
-<span class="fc" id="L1235">            loJSON = seekOfficerApproval(new ActionAuthManager(poGRider, &quot;cas-purchasing&quot;));</span>
-<span class="fc bfc" id="L1236" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L1237">                return loJSON;</span>
+<span class="fc" id="L1341">            prompt().warning((String) loUser.get(&quot;message&quot;), &quot;Authorization Required&quot;);</span>
+<span class="fc" id="L1342">            loJSON = seekOfficerApproval(new ActionAuthManager(poGRider, &quot;cas-purchasing&quot;));</span>
+<span class="fc bfc" id="L1343" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1344">                return loJSON;</span>
             }
-<span class="fc" id="L1239">            return checkApprovingUser(fsStatus, (String) loJSON.get(&quot;sApprover&quot;));</span>
+<span class="fc" id="L1346">            return checkApprovingUser(fsStatus, (String) loJSON.get(&quot;sApprover&quot;));</span>
         }
 
-<span class="fc" id="L1242">        MatrixAuthChecker loCheck = new MatrixAuthChecker(poGRider, SOURCE_CODE, Master().getTransactionNo());</span>
-<span class="fc" id="L1243">        loJSON = loCheck.loadAuth();</span>
-<span class="fc bfc" id="L1244" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L1245">            return loJSON;</span>
+<span class="fc" id="L1349">        MatrixAuthChecker loCheck = new MatrixAuthChecker(poGRider, SOURCE_CODE, Master().getTransactionNo());</span>
+<span class="fc" id="L1350">        loJSON = loCheck.loadAuth();</span>
+<span class="fc bfc" id="L1351" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1352">            return loJSON;</span>
         }
-<span class="fc" id="L1247">        foCheck[0] = loCheck;</span>
+<span class="fc" id="L1354">        foCheck[0] = loCheck;</span>
 
         //already approved by all authorizing personnel
-<span class="fc bfc" id="L1250" title="All 2 branches covered.">        if (loCheck.isAuthOkay()) {</span>
-<span class="fc" id="L1251">            return successJSON();</span>
+<span class="fc bfc" id="L1357" title="All 2 branches covered.">        if (loCheck.isAuthOkay()) {</span>
+<span class="fc" id="L1358">            return checkMatrixAuthorizers(fsStatus);</span>
         }
 
         //authorization request allows system approval
-<span class="fc bfc" id="L1255" title="All 2 branches covered.">        if (loCheck.isAllowSys()) {</span>
-<span class="fc" id="L1256">            String lsAuthType = (String) ((JSONObject) loMatrix.get(0)).get(&quot;sAuthType&quot;);</span>
+<span class="fc bfc" id="L1362" title="All 2 branches covered.">        if (loCheck.isAllowSys()) {</span>
+<span class="fc" id="L1363">            String lsAuthType = (String) ((JSONObject) loMatrix.get(0)).get(&quot;sAuthType&quot;);</span>
 
             //check if current user is authorized to approve this transaction
             //(and, when self-approval is not allowed, did not prepare or confirm it)
-<span class="fc" id="L1260">            JSONObject loUser = checkApprovingUser(fsStatus, poGRider.getUserID());</span>
-<span class="fc bfc" id="L1261" title="All 4 branches covered.">            if (!isSuccess(loUser) &amp;&amp; !isSelfApproval(loUser)) {</span>
-<span class="fc" id="L1262">                return loUser; //the check itself failed</span>
+<span class="fc" id="L1367">            JSONObject loUser = checkApprovingUser(fsStatus, poGRider.getUserID());</span>
+<span class="fc bfc" id="L1368" title="All 4 branches covered.">            if (!isSuccess(loUser) &amp;&amp; !isSelfApproval(loUser)) {</span>
+<span class="fc" id="L1369">                return loUser; //the check itself failed</span>
             }
-<span class="fc bfc" id="L1264" title="All 2 branches covered.">            loJSON = isSuccess(loUser) ? loCheck.authTrans(lsAuthType, poGRider.getUserID()) : loUser;</span>
-<span class="fc bfc" id="L1265" title="All 2 branches covered.">            if (!&quot;success&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="fc bfc" id="L1266" title="All 2 branches covered.">                if (!isSuccess(loUser)) {</span>
-<span class="fc" id="L1267">                    prompt().warning((String) loUser.get(&quot;message&quot;), &quot;Authorization Required&quot;);</span>
+<span class="fc bfc" id="L1371" title="All 2 branches covered.">            loJSON = isSuccess(loUser) ? loCheck.authTrans(lsAuthType, poGRider.getUserID()) : loUser;</span>
+<span class="fc bfc" id="L1372" title="All 2 branches covered.">            if (!&quot;success&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="fc bfc" id="L1373" title="All 2 branches covered.">                if (!isSuccess(loUser)) {</span>
+<span class="fc" id="L1374">                    prompt().warning((String) loUser.get(&quot;message&quot;), &quot;Authorization Required&quot;);</span>
                 }
 
                 //request approval from an approving officer
-<span class="fc" id="L1271">                loJSON = prompt().getUserApproval(poGRider);</span>
-<span class="fc bfc" id="L1272" title="All 2 branches covered.">                if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L1273">                    return loJSON;</span>
+<span class="fc" id="L1378">                loJSON = prompt().getUserApproval(poGRider);</span>
+<span class="fc bfc" id="L1379" title="All 2 branches covered.">                if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1380">                    return loJSON;</span>
                 }
 
                 //authorize the APPROVING OFFICER, not the current user
-<span class="fc" id="L1277">                String lsApproverID = (String) loJSON.get(&quot;sUserIDxx&quot;);</span>
-<span class="fc" id="L1278">                loJSON = checkApprovingUser(fsStatus, lsApproverID);</span>
-<span class="fc bfc" id="L1279" title="All 2 branches covered.">                if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L1280">                    return loJSON;</span>
+<span class="fc" id="L1384">                String lsApproverID = (String) loJSON.get(&quot;sUserIDxx&quot;);</span>
+<span class="fc" id="L1385">                loJSON = checkApprovingUser(fsStatus, lsApproverID);</span>
+<span class="fc bfc" id="L1386" title="All 2 branches covered.">                if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L1387">                    return loJSON;</span>
                 }
-<span class="fc" id="L1282">                loJSON = loCheck.authTrans(lsAuthType, lsApproverID);</span>
-<span class="fc bfc" id="L1283" title="All 2 branches covered.">                if (!&quot;success&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="fc" id="L1284">                    return loJSON;</span>
+<span class="fc" id="L1389">                loJSON = loCheck.authTrans(lsAuthType, lsApproverID);</span>
+<span class="fc bfc" id="L1390" title="All 2 branches covered.">                if (!&quot;success&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="fc" id="L1391">                    return loJSON;</span>
                 }
             }
         }
 
-<span class="fc bfc" id="L1289" title="All 2 branches covered.">        if (loCheck.isAuthOkay()) {</span>
-<span class="fc" id="L1290">            return successJSON();</span>
+<span class="fc bfc" id="L1396" title="All 2 branches covered.">        if (loCheck.isAuthOkay()) {</span>
+<span class="fc" id="L1397">            return checkMatrixAuthorizers(fsStatus);</span>
         }
 
         //still pending: tag the transaction with the pending status letter
-<span class="fc" id="L1294">        final String lsPending = POStatus.of(fsStatus).getPendingCode();</span>
-<span class="fc" id="L1295">        loJSON = inTransaction(fsEvent, true, () -&gt; statusChange(poMaster.getTable(),</span>
-<span class="fc" id="L1296">                (String) poMaster.getValue(&quot;sTransNox&quot;), fsPendingRemarks, lsPending, false, true));</span>
+<span class="fc" id="L1401">        final String lsPending = POStatus.of(fsStatus).getPendingCode();</span>
+<span class="fc" id="L1402">        loJSON = inTransaction(fsEvent, true, () -&gt; statusChange(poMaster.getTable(),</span>
+<span class="fc" id="L1403">                (String) poMaster.getValue(&quot;sTransNox&quot;), fsPendingRemarks, lsPending, false, true));</span>
 
-<span class="fc bfc" id="L1298" title="All 2 branches covered.">        if (isSuccess(loJSON)) {</span>
-<span class="fc" id="L1299">            loJSON.put(&quot;result&quot;, &quot;matrix&quot;);</span>
+<span class="fc bfc" id="L1405" title="All 2 branches covered.">        if (isSuccess(loJSON)) {</span>
+<span class="fc" id="L1406">            loJSON.put(&quot;result&quot;, &quot;matrix&quot;);</span>
         }
-<span class="fc" id="L1301">        return loJSON;</span>
+<span class="fc" id="L1408">        return loJSON;</span>
     }
 
     /** Unit of work executed inside a DB transaction. */
@@ -1314,73 +1421,73 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
      * begun, committed, or rolled back here.
      */
     protected JSONObject inTransaction(String fsEvent, boolean fbOwnTrans, TxWork foWork) {
-<span class="fc" id="L1317">        boolean lbStarted = false;</span>
+<span class="fc" id="L1424">        boolean lbStarted = false;</span>
         try {
-<span class="fc bfc" id="L1319" title="All 2 branches covered.">            if (fbOwnTrans) {</span>
-<span class="fc" id="L1320">                poGRider.beginTrans(&quot;UPDATE STATUS&quot;, fsEvent, SOURCE_CODE, Master().getTransactionNo());</span>
-<span class="fc" id="L1321">                lbStarted = true;</span>
+<span class="fc bfc" id="L1426" title="All 2 branches covered.">            if (fbOwnTrans) {</span>
+<span class="fc" id="L1427">                poGRider.beginTrans(&quot;UPDATE STATUS&quot;, fsEvent, SOURCE_CODE, Master().getTransactionNo());</span>
+<span class="fc" id="L1428">                lbStarted = true;</span>
             }
 
-<span class="fc" id="L1324">            JSONObject loJSON = foWork.run();</span>
-<span class="fc bfc" id="L1325" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
-<span class="pc bpc" id="L1326" title="1 of 2 branches missed.">                if (lbStarted) {</span>
-<span class="fc" id="L1327">                    safeRollback();</span>
+<span class="fc" id="L1431">            JSONObject loJSON = foWork.run();</span>
+<span class="fc bfc" id="L1432" title="All 2 branches covered.">            if (!isSuccess(loJSON)) {</span>
+<span class="pc bpc" id="L1433" title="1 of 2 branches missed.">                if (lbStarted) {</span>
+<span class="fc" id="L1434">                    safeRollback();</span>
                 }
-<span class="fc bfc" id="L1329" title="All 2 branches covered.">                return loJSON != null ? loJSON : errorJSON(&quot;Unknown error during &quot; + fsEvent + &quot;.&quot;);</span>
+<span class="fc bfc" id="L1436" title="All 2 branches covered.">                return loJSON != null ? loJSON : errorJSON(&quot;Unknown error during &quot; + fsEvent + &quot;.&quot;);</span>
             }
 
-<span class="fc bfc" id="L1332" title="All 2 branches covered.">            if (lbStarted) {</span>
-<span class="fc" id="L1333">                poGRider.commitTrans();</span>
+<span class="fc bfc" id="L1439" title="All 2 branches covered.">            if (lbStarted) {</span>
+<span class="fc" id="L1440">                poGRider.commitTrans();</span>
             }
-<span class="fc" id="L1335">            return loJSON;</span>
-<span class="fc" id="L1336">        } catch (Exception ex) {</span>
-<span class="fc" id="L1337">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-<span class="pc bpc" id="L1338" title="1 of 2 branches missed.">            if (lbStarted) {</span>
-<span class="fc" id="L1339">                safeRollback();</span>
+<span class="fc" id="L1442">            return loJSON;</span>
+<span class="fc" id="L1443">        } catch (Exception ex) {</span>
+<span class="fc" id="L1444">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="pc bpc" id="L1445" title="1 of 2 branches missed.">            if (lbStarted) {</span>
+<span class="fc" id="L1446">                safeRollback();</span>
             }
-<span class="fc" id="L1341">            return errorJSON(MiscUtil.getException(ex));</span>
+<span class="fc" id="L1448">            return errorJSON(MiscUtil.getException(ex));</span>
         }
     }
 
     protected void safeRollback() {
         try {
-<span class="fc" id="L1347">            poGRider.rollbackTrans();</span>
-<span class="fc" id="L1348">        } catch (Exception ex) {</span>
-<span class="fc" id="L1349">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, &quot;Rollback failed&quot;, ex);</span>
+<span class="fc" id="L1454">            poGRider.rollbackTrans();</span>
+<span class="fc" id="L1455">        } catch (Exception ex) {</span>
+<span class="fc" id="L1456">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, &quot;Rollback failed&quot;, ex);</span>
         }
-<span class="fc" id="L1351">    }</span>
+<span class="fc" id="L1458">    }</span>
 
     /** Sets the inherited poJSON (for code that still reads it) and returns the same result. */
     protected JSONObject result(JSONObject foResult) {
-<span class="fc" id="L1355">        poJSON = foResult;</span>
-<span class="fc" id="L1356">        return foResult;</span>
+<span class="fc" id="L1462">        poJSON = foResult;</span>
+<span class="fc" id="L1463">        return foResult;</span>
     }
 
     protected static JSONObject successJSON() {
-<span class="fc" id="L1360">        return Results.success();</span>
+<span class="fc" id="L1467">        return Results.success();</span>
     }
 
     protected static JSONObject successJSON(String fsMessage) {
-<span class="fc" id="L1364">        return Results.success(fsMessage);</span>
+<span class="fc" id="L1471">        return Results.success(fsMessage);</span>
     }
 
     protected static JSONObject errorJSON(String fsMessage) {
-<span class="fc" id="L1368">        return Results.error(fsMessage);</span>
+<span class="fc" id="L1475">        return Results.error(fsMessage);</span>
     }
 
     /** Number as BigDecimal for money math; 0 when null. */
     protected static BigDecimal money(Number fnValue) {
-<span class="fc bfc" id="L1373" title="All 2 branches covered.">        if (fnValue == null) {</span>
-<span class="fc" id="L1374">            return BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L1480" title="All 2 branches covered.">        if (fnValue == null) {</span>
+<span class="fc" id="L1481">            return BigDecimal.ZERO;</span>
         }
-<span class="fc bfc" id="L1376" title="All 2 branches covered.">        if (fnValue instanceof BigDecimal) {</span>
-<span class="fc" id="L1377">            return (BigDecimal) fnValue;</span>
+<span class="fc bfc" id="L1483" title="All 2 branches covered.">        if (fnValue instanceof BigDecimal) {</span>
+<span class="fc" id="L1484">            return (BigDecimal) fnValue;</span>
         }
-<span class="fc" id="L1379">        return BigDecimal.valueOf(fnValue.doubleValue());</span>
+<span class="fc" id="L1486">        return BigDecimal.valueOf(fnValue.doubleValue());</span>
     }
 
     protected static boolean isSuccess(JSONObject foJSON) {
-<span class="fc" id="L1383">        return Results.isSuccess(foJSON);</span>
+<span class="fc" id="L1490">        return Results.isSuccess(foJSON);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -152,6 +152,67 @@ public class PurchaseOrderEditingTest extends ControllerTestBase {
         verify(stub.attachments).prepareForSave(TRANS_NO, "M001");
     }
 
+    /** Saved row with its saved entry number. */
+    private static Model_PO_Detail saved(String fsStockId, int fnEntryNo) {
+        Model_PO_Detail loRow = line(fsStockId, 1, 10);
+        when(loRow.getEntryNo()).thenReturn(fnEntryNo);
+        return loRow;
+    }
+
+    private static Model_PO_Detail added(String fsStockId) {
+        Model_PO_Detail loRow = line(fsStockId, 1, 10);
+        when(loRow.getEditMode()).thenReturn(EditMode.ADDNEW);
+        return loRow;
+    }
+
+    /** PO user test MC-30: delete a row, then add one, in Update gave a duplicate key. */
+    @Test
+    public void update_deleteThenAdd_rewritesTheSavedLines() throws Exception {
+        po.mode(EditMode.UPDATE);
+        when(master.getEditMode()).thenReturn(EditMode.UPDATE);
+        Model_PO_Detail loKept = saved("S2", 2);
+        Model_PO_Detail loNew = added("S4");
+        po.rows(loKept, loNew);
+        po.removed().add(saved("S1", 1));
+        when(gr.executeQuery(anyString(), anyString(), any(), any(), any())).thenReturn(2L);
+
+        po.prepareDetailsForSave();
+        assertEquals("success", result(po.rewriteDetailsIfReshaped()));
+        verify(gr).executeQuery(eq("DELETE FROM PO_Detail WHERE sTransNox = '" + TRANS_NO + "'"),
+                eq("PO_Detail"), any(), any(), eq(""));
+        verify(loKept).setEditMode(EditMode.ADDNEW);
+        verify(loNew).setEditMode(EditMode.ADDNEW);
+        verify(loKept).setEntryNo(1);
+        verify(loNew).setEntryNo(2);
+
+        po.saveComplete(); //the flag is cleared after the save
+        assertEquals("success", result(po.rewriteDetailsIfReshaped()));
+        verify(gr).executeQuery(anyString(), anyString(), any(), any(), any());
+    }
+
+    @Test
+    public void update_appendOnly_keepsTheSavedLines() throws Exception {
+        po.mode(EditMode.UPDATE);
+        when(master.getEditMode()).thenReturn(EditMode.UPDATE);
+        po.rows(saved("S1", 1), saved("S2", 2), added("S3"));
+
+        po.prepareDetailsForSave();
+        assertEquals("success", result(po.rewriteDetailsIfReshaped()));
+        verify(gr, never()).executeQuery(anyString(), anyString(), any(), any(), any());
+    }
+
+    @Test
+    public void update_droppedEmptySavedRow_rewritesTheSavedLines() throws Exception {
+        po.mode(EditMode.UPDATE);
+        when(master.getEditMode()).thenReturn(EditMode.UPDATE);
+        Model_PO_Detail loEmptied = line("S1", 0, 10); //saved row whose quantity was cleared
+        po.rows(loEmptied, saved("S2", 2));
+        when(gr.executeQuery(anyString(), anyString(), any(), any(), any())).thenReturn(0L);
+
+        po.prepareDetailsForSave();
+        assertEquals("Unable to replace the saved purchase order lines.", po.rewriteDetailsIfReshaped().get("message"));
+    }
+
     @Test
     public void encoderEditingAConfirmedPONeedsAnOfficer() throws Exception {
         po.mode(EditMode.UPDATE);

@@ -87,6 +87,79 @@ public class PurchaseOrderNoSelfApprovalTest extends ControllerTestBase {
         JSONObject loJSON = ok();
         loJSON.put("matrix", laMatrix);
         when(stub.validator.validate()).thenReturn(loJSON);
+        matrixAuthorizedBy(); //nobody yet
+    }
+
+    /** Users who authorized the matrix request (Transaction_Authorization_Recipient). */
+    @SuppressWarnings("unchecked")
+    private void matrixAuthorizedBy(String... faUserIds) throws Exception {
+        java.util.Map<String, Object>[] laRows = new java.util.Map[faUserIds.length];
+        for (int lnCtr = 0; lnCtr < faUserIds.length; lnCtr++) {
+            laRows[lnCtr] = TestKit.row("sUserIDxx", faUserIds[lnCtr]);
+        }
+        when(gr.executeQuery(contains("Transaction_Authorization_Recipient"))).thenReturn(TestKit.rows(laRows));
+    }
+
+    /** A matrix already authorized in full (e.g. from the mobile app). */
+    private static MockedConstruction<MatrixAuthChecker> matrixAuthorized() {
+        return org.mockito.Mockito.mockConstruction(MatrixAuthChecker.class, (m, c) -> {
+            when(m.loadAuth()).thenReturn(ok());
+            when(m.isAuthOkay()).thenReturn(true);
+        });
+    }
+
+    // =====================================================================
+    // Matrix authorized outside this screen (PO user test MC-19)
+    // =====================================================================
+    @Test
+    public void matrix_authorizedByThePreparer_isRefused() throws Exception {
+        withMatrix();
+        preparedOrConfirmedBy("P001", "C001");
+        matrixAuthorizedBy("A001", "P001");
+        try (MockedConstruction<MatrixAuthChecker> loMatrix = matrixAuthorized()) {
+            JSONObject loJSON = approve();
+            assertEquals("error", result(loJSON));
+            assertTrue(String.valueOf(loJSON.get("message")).contains(SELF_MESSAGE));
+        }
+    }
+
+    @Test
+    public void matrix_authorizedByOthers_isAccepted() throws Exception {
+        withMatrix();
+        preparedOrConfirmedBy("P001", "C001");
+        matrixAuthorizedBy("A001", "A002");
+        try (MockedConstruction<MatrixAuthChecker> loMatrix = matrixAuthorized()) {
+            assertEquals("success", result(approve()));
+        }
+    }
+
+    @Test
+    public void matrix_authorizerLookupFailure_stopsTheApproval() throws Exception {
+        withMatrix();
+        preparedOrConfirmedBy("P001");
+        when(gr.executeQuery(contains("Transaction_Authorization_Recipient"))).thenReturn(null);
+        try (MockedConstruction<MatrixAuthChecker> loMatrix = matrixAuthorized()) {
+            assertEquals("error", result(approve()));
+        }
+    }
+
+    @Test
+    public void matrix_authorizersAreNotChecked_whenSelfApprovalIsAllowed() throws Exception {
+        TestGeneralPO loGeneral = new TestGeneralPO();
+        loGeneral.wire(gr, master);
+        loGeneral.setUserPrompt(prompt);
+        loGeneral.mode(EditMode.READY);
+        loGeneral.parent(false);
+        JSONArray laMatrix = new JSONArray();
+        laMatrix.add(json("sAuthType", "PO1"));
+        JSONObject loValid = ok();
+        loValid.put("matrix", laMatrix);
+        when(loGeneral.stub.validator.validate()).thenReturn(loValid);
+        try (MockedConstruction<MatrixAuthChecker> loMatrix = matrixAuthorized()) {
+            assertEquals("success", result(loGeneral.authorizeStatus(PurchaseOrderStatus.APPROVED, "", "Approve",
+                    new MatrixAuthChecker[1])));
+            verify(gr, never()).executeQuery(contains("Transaction_Authorization_Recipient"));
+        }
     }
 
     // =====================================================================

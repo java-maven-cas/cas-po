@@ -126,7 +126,7 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
     private AnchorPane AnchorMaster, AnchorDetails, AnchorMain;
     @FXML
     private Button btnUpdate, btnSave, btnCancel, btnApprove, btnReturn, btnVoid, btnPrint,
-            btnRetrieve, btnTransHistory, btnClose;
+            btnRetrieve, btnTransHistory, btnClose, btnDisapprove;
     @FXML
     private Label lblTransactionStatus, lblSource;
     @FXML
@@ -234,6 +234,7 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
                 .action("UPDATE", btnUpdate)
                 .action("APPROVE", btnApprove)
                 .action("RETURN", btnReturn)
+                .action("DISAPPROVE", btnDisapprove)
                 .action("VOID", btnVoid)
                 .action("PRINT", btnPrint)
                 .apply();
@@ -343,7 +344,7 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
 
     private void initButtonsClickActions() {
         List<Button> buttons = Arrays.asList(btnUpdate, btnSave, btnCancel, btnVoid, btnReturn,
-                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnApprove);
+                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnApprove, btnDisapprove);
 
         buttons.forEach(button -> button.setOnAction(this::handleButtonAction));
 
@@ -539,6 +540,26 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
                         return;
                     }
                     break;
+                case "btnDisapprove": {
+                    //reject a PO waiting for approval, APPROVED+ included (PO user test MC-20)
+                    String lsReason = ShowMessageFX.InputText("Reason for the disapproval:", psFormName, null);
+                    if (lsReason == null || lsReason.trim().isEmpty()) {
+                        return;
+                    }
+                    poJSON = ScreenSignals.changed(poPurchasingController.PurchaseOrderGeneral().DisapproveTransaction(lsReason));
+                    if (!"success".equals((String) poJSON.get("result"))) {
+                        ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                        break;
+                    }
+                    ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
+                    clearMasterFields();
+                    clearDetailFields();
+                    detail_data.clear();
+                    pnEditMode = EditMode.UNKNOWN;
+                    tblVwPurchaseOrder.refresh();
+                    main_data.get(pnTblMainRow).setIndex05(PurchaseOrderStatus.CANCELLED);
+                    break;
+                }
                 case "btnVoid":
 
                     if (ShowMessageFX.YesNo(null, psFormName, "Are you sure you want to void transaction?")) {
@@ -1030,8 +1051,8 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
         CustomCommonUtil.setVisible(lbShow, btnSave, btnCancel);
         CustomCommonUtil.setManaged(lbShow, btnSave, btnCancel);
 
-        CustomCommonUtil.setVisible(false, btnApprove, btnReturn, btnVoid, btnUpdate, btnPrint);
-        CustomCommonUtil.setManaged(false, btnApprove, btnReturn, btnVoid, btnUpdate, btnPrint);
+        CustomCommonUtil.setVisible(false, btnApprove, btnDisapprove, btnReturn, btnVoid, btnUpdate, btnPrint);
+        CustomCommonUtil.setManaged(false, btnApprove, btnDisapprove, btnReturn, btnVoid, btnUpdate, btnPrint);
 
         btnTransHistory.setVisible(fnEditMode != EditMode.UNKNOWN);
         btnTransHistory.setManaged(fnEditMode != EditMode.UNKNOWN);
@@ -1043,16 +1064,16 @@ public class PurchaseOrder_ApprovalController implements Initializable, ScreenIn
         if (fnEditMode == EditMode.READY) {
             switch (poPurchasingController.PurchaseOrderGeneral().Master().getConvertedTransactionStatus()) {
                 case PurchaseOrderStatus.CONFIRMED:
-                    CustomCommonUtil.setVisible(true, btnApprove, btnReturn, btnVoid, btnUpdate, btnPrint);
-                    CustomCommonUtil.setManaged(true, btnApprove, btnReturn, btnVoid, btnUpdate, btnPrint);
+                    CustomCommonUtil.setVisible(true, btnApprove, btnDisapprove, btnReturn, btnVoid, btnUpdate, btnPrint);
+                    CustomCommonUtil.setManaged(true, btnApprove, btnDisapprove, btnReturn, btnVoid, btnUpdate, btnPrint);
                     break;
                 case PurchaseOrderStatus.APPROVED:
                     CustomCommonUtil.setVisible(true, btnPrint);
                     CustomCommonUtil.setManaged(true, btnPrint);
                     //Recheck the exact status
                     if(!poPurchasingController.PurchaseOrderGeneral().Master().getTransactionStatus().equals(poPurchasingController.PurchaseOrderGeneral().Master().getConvertedTransactionStatus())){
-                        CustomCommonUtil.setVisible(true, btnReturn);
-                        CustomCommonUtil.setManaged(true, btnReturn);
+                        CustomCommonUtil.setVisible(true, btnReturn, btnDisapprove);
+                        CustomCommonUtil.setManaged(true, btnReturn, btnDisapprove);
                     }
                     break;
                 case PurchaseOrderStatus.RETURNED:

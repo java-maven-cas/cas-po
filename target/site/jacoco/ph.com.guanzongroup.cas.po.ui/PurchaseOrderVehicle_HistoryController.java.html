@@ -492,58 +492,53 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L492">                        tblAttachments.getSelectionModel().select(pnAttachment);</span>
                     }
 <span class="nc" id="L494">                    break;</span>
-                case &quot;btnRemoveAttachment&quot;:
-<span class="nc bnc" id="L496" title="All 2 branches missed.">                    if (po().getTransactionAttachmentCount() &lt;= 0) {</span>
-<span class="nc" id="L497">                        return;</span>
-                    } else {
-<span class="nc bnc" id="L499" title="All 2 branches missed.">                        for (int lnCtr = 0; lnCtr &lt; po().getTransactionAttachmentCount(); lnCtr++) {</span>
-<span class="nc bnc" id="L500" title="All 2 branches missed.">                            if (RecordStatus.INACTIVE.equals(po().TransactionAttachmentList(lnCtr).getModel().getRecordStatus())) {</span>
-<span class="nc bnc" id="L501" title="All 2 branches missed.">                                if (pnAttachment == lnCtr) {</span>
-<span class="nc" id="L502">                                    return;</span>
-                                }
-                            }
-                        }
+                case &quot;btnRemoveAttachment&quot;: {
+                    //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
+                    //code removed table row -1 when nothing was selected, and kept pnAttachment on a
+                    //removed attachment, so the next Remove did nothing
+<span class="nc" id="L499">                    int lnSelected = tblAttachments.getSelectionModel().getSelectedIndex();</span>
+<span class="nc bnc" id="L500" title="All 4 branches missed.">                    if (lnSelected &lt; 0 || lnSelected &gt;= attachment_data.size()) {</span>
+<span class="nc" id="L501">                        ShowMessageFX.Warning(null, psFormName, &quot;Please select the attachment to remove.&quot;);</span>
+<span class="nc" id="L502">                        return;</span>
                     }
-<span class="nc" id="L507">                    poJSON = po().removeAttachment(pnAttachment);</span>
-<span class="nc bnc" id="L508" title="All 2 branches missed.">                    if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L509">                        ShowMessageFX.Warning(null, psFormName, (String) poJSON.get(&quot;message&quot;));</span>
-<span class="nc" id="L510">                        return;</span>
+<span class="nc" id="L504">                    poJSON = po().removeAttachment(Integer.parseInt(attachment_data.get(lnSelected).getIndex03()));</span>
+<span class="nc bnc" id="L505" title="All 2 branches missed.">                    if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L506">                        ShowMessageFX.Warning(null, psFormName, (String) poJSON.get(&quot;message&quot;));</span>
+<span class="nc" id="L507">                        return;</span>
                     }
-<span class="nc" id="L512">                    attachment_data.remove(tblAttachments.getSelectionModel().getSelectedIndex());</span>
-<span class="nc bnc" id="L513" title="All 2 branches missed.">                    if (pnAttachment != 0) {</span>
-<span class="nc" id="L514">                        pnAttachment -= 1;</span>
+<span class="nc" id="L509">                    pnAttachment = -1; //loadTableAttachment selects the first remaining attachment</span>
+<span class="nc" id="L510">                    loadRecordAttachment(false);</span>
+<span class="nc" id="L511">                    loadTableAttachment();</span>
+<span class="nc bnc" id="L512" title="All 2 branches missed.">                    if (attachment_data.isEmpty()) {</span>
+<span class="nc" id="L513">                        JFXUtil.clearTextFields(apAttachments);</span>
                     }
-<span class="nc" id="L516">                    loadRecordAttachment(false);</span>
-<span class="nc" id="L517">                    loadTableAttachment();</span>
-<span class="nc bnc" id="L518" title="All 2 branches missed.">                    if (attachment_data.size() &lt;= 0) {</span>
-<span class="nc" id="L519">                        JFXUtil.clearTextFields(apAttachments);</span>
-                    }
-<span class="nc" id="L521">                    initAttachmentsGrid();</span>
-<span class="nc" id="L522">                    break;</span>
+<span class="nc" id="L515">                    initAttachmentsGrid();</span>
+<span class="nc" id="L516">                    break;</span>
+                }
                 case &quot;btnArrowLeft&quot;:
-<span class="nc" id="L524">                    slideImage(-1);</span>
-<span class="nc" id="L525">                    break;</span>
+<span class="nc" id="L519">                    slideImage(-1);</span>
+<span class="nc" id="L520">                    break;</span>
                 case &quot;btnArrowRight&quot;:
-<span class="nc" id="L527">                    slideImage(1);</span>
-<span class="nc" id="L528">                    break;</span>
+<span class="nc" id="L522">                    slideImage(1);</span>
+<span class="nc" id="L523">                    break;</span>
                 default:
-<span class="nc" id="L530">                    ShowMessageFX.Warning(&quot;Please contact admin to assist about no button available&quot;, psFormName, null);</span>
+<span class="nc" id="L525">                    ShowMessageFX.Warning(&quot;Please contact admin to assist about no button available&quot;, psFormName, null);</span>
                     break;
             }
-<span class="nc bnc" id="L533" title="All 8 branches missed.">            if (lsButton.equals(&quot;btnReceive&quot;) || lsButton.equals(&quot;btnRetrieve&quot;) || lsButton.equals(&quot;btnAddAttachment&quot;) || lsButton.equals(&quot;btnRemoveAttachment&quot;)</span>
-<span class="nc bnc" id="L534" title="All 8 branches missed.">                    || lsButton.equals(&quot;btnArrowRight&quot;) || lsButton.equals(&quot;btnArrowLeft&quot;) || lsButton.equals(&quot;btnRetrieve&quot;) || lsButton.equals(&quot;btnHistory&quot;)) {</span>
+<span class="nc bnc" id="L528" title="All 8 branches missed.">            if (lsButton.equals(&quot;btnReceive&quot;) || lsButton.equals(&quot;btnRetrieve&quot;) || lsButton.equals(&quot;btnAddAttachment&quot;) || lsButton.equals(&quot;btnRemoveAttachment&quot;)</span>
+<span class="nc bnc" id="L529" title="All 8 branches missed.">                    || lsButton.equals(&quot;btnArrowRight&quot;) || lsButton.equals(&quot;btnArrowLeft&quot;) || lsButton.equals(&quot;btnRetrieve&quot;) || lsButton.equals(&quot;btnHistory&quot;)) {</span>
             } else {
-<span class="nc" id="L536">                loadRecordMaster();</span>
-<span class="nc" id="L537">                loadTableDetail();</span>
-<span class="nc" id="L538">                loadTableAttachment();</span>
+<span class="nc" id="L531">                loadRecordMaster();</span>
+<span class="nc" id="L532">                loadTableDetail();</span>
+<span class="nc" id="L533">                loadTableAttachment();</span>
             }
-<span class="nc" id="L540">            initButtons(pnEditMode);</span>
-<span class="nc" id="L541">        } catch (CloneNotSupportedException | SQLException | GuanzonException ex) {</span>
-<span class="nc" id="L542">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L543">        } catch (Exception ex) {</span>
-<span class="nc" id="L544">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L535">            initButtons(pnEditMode);</span>
+<span class="nc" id="L536">        } catch (CloneNotSupportedException | SQLException | GuanzonException ex) {</span>
+<span class="nc" id="L537">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L538">        } catch (Exception ex) {</span>
+<span class="nc" id="L539">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
         }
-<span class="nc" id="L546">    }</span>
+<span class="nc" id="L541">    }</span>
 
     /**
      * Opens a purchase order picked in cas-app's system monitor (the integsys
@@ -551,28 +546,28 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
      * after initialize()'s own setup, then loads the PO as Browse does.
      */
     public void retrieveBySystemMonitor(String fsTransNo) {
-<span class="nc" id="L554">        Platform.runLater(() -&gt; {</span>
+<span class="nc" id="L549">        Platform.runLater(() -&gt; {</span>
             try {
-<span class="nc" id="L556">                poJSON = po().OpenTransaction(fsTransNo);</span>
-<span class="nc bnc" id="L557" title="All 2 branches missed.">                if (!&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L558">                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
-<span class="nc" id="L559">                    return;</span>
+<span class="nc" id="L551">                poJSON = po().OpenTransaction(fsTransNo);</span>
+<span class="nc bnc" id="L552" title="All 2 branches missed.">                if (!&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L553">                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
+<span class="nc" id="L554">                    return;</span>
                 }
-<span class="nc" id="L561">                clearDetailFields();</span>
-<span class="nc" id="L562">                pnTblDetailRow = -1;</span>
-<span class="nc" id="L563">                loadRecordMaster();</span>
-<span class="nc" id="L564">                loadRecordDetail();</span>
-<span class="nc" id="L565">                loadTableDetail();</span>
-<span class="nc" id="L566">                loadTableAttachment();</span>
-<span class="nc" id="L567">                loadTableDetailFromMain();</span>
-<span class="nc" id="L568">                pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L569">                initButtons(pnEditMode);</span>
-<span class="nc" id="L570">            } catch (Exception ex) {</span>
-<span class="nc" id="L571">                Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L572">                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
+<span class="nc" id="L556">                clearDetailFields();</span>
+<span class="nc" id="L557">                pnTblDetailRow = -1;</span>
+<span class="nc" id="L558">                loadRecordMaster();</span>
+<span class="nc" id="L559">                loadRecordDetail();</span>
+<span class="nc" id="L560">                loadTableDetail();</span>
+<span class="nc" id="L561">                loadTableAttachment();</span>
+<span class="nc" id="L562">                loadTableDetailFromMain();</span>
+<span class="nc" id="L563">                pnEditMode = po().getEditMode();</span>
+<span class="nc" id="L564">                initButtons(pnEditMode);</span>
+<span class="nc" id="L565">            } catch (Exception ex) {</span>
+<span class="nc" id="L566">                Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L567">                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
             }
-<span class="nc" id="L574">        });</span>
-<span class="nc" id="L575">    }</span>
+<span class="nc" id="L569">        });</span>
+<span class="nc" id="L570">    }</span>
 
     /**
      * Receive: forwards the loaded PO to the Purchase Receiving entry screen,
@@ -582,432 +577,434 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
      * not forwarded.
      */
     private void receivePurchaseOrder() {
-<span class="nc bnc" id="L585" title="All 2 branches missed.">        if (pnEditMode != EditMode.READY) {</span>
-<span class="nc" id="L586">            ShowMessageFX.Warning(&quot;Load a purchase order first.&quot;, psFormName, null);</span>
+<span class="nc bnc" id="L580" title="All 2 branches missed.">        if (pnEditMode != EditMode.READY) {</span>
+<span class="nc" id="L581">            ShowMessageFX.Warning(&quot;Load a purchase order first.&quot;, psFormName, null);</span>
+<span class="nc" id="L582">            return;</span>
+        }
+<span class="nc" id="L584">        String lsOrderNo = po().Master().getTransactionNo();</span>
+<span class="nc bnc" id="L585" title="All 2 branches missed.">        if (!PurchaseOrderStatus.APPROVED.equals(po().Master().getConvertedTransactionStatus())) {</span>
+<span class="nc" id="L586">            ShowMessageFX.Warning(&quot;Only an approved purchase order can be received.&quot;, psFormName, null);</span>
 <span class="nc" id="L587">            return;</span>
         }
-<span class="nc" id="L589">        String lsOrderNo = po().Master().getTransactionNo();</span>
-<span class="nc bnc" id="L590" title="All 2 branches missed.">        if (!PurchaseOrderStatus.APPROVED.equals(po().Master().getConvertedTransactionStatus())) {</span>
-<span class="nc" id="L591">            ShowMessageFX.Warning(&quot;Only an approved purchase order can be received.&quot;, psFormName, null);</span>
+<span class="nc" id="L589">        JSONObject loJSON = new PurchaseOrderReceivingCheck(poApp).check(lsOrderNo);</span>
+<span class="nc bnc" id="L590" title="All 2 branches missed.">        if (!&quot;success&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L591">            ShowMessageFX.Information((String) loJSON.get(&quot;message&quot;), psFormName, null);</span>
 <span class="nc" id="L592">            return;</span>
         }
-<span class="nc" id="L594">        JSONObject loJSON = new PurchaseOrderReceivingCheck(poApp).check(lsOrderNo);</span>
-<span class="nc bnc" id="L595" title="All 2 branches missed.">        if (!&quot;success&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L596">            ShowMessageFX.Information((String) loJSON.get(&quot;message&quot;), psFormName, null);</span>
-<span class="nc" id="L597">            return;</span>
-        }
-<span class="nc" id="L599">        java.util.List&lt;?&gt; laEarlier = (java.util.List&lt;?&gt;) loJSON.get(&quot;receivings&quot;);</span>
-<span class="nc bnc" id="L600" title="All 4 branches missed.">        if (laEarlier != null &amp;&amp; !laEarlier.isEmpty()) {</span>
-<span class="nc" id="L601">            double lnLeft = ((Number) loJSON.get(&quot;remaining&quot;)).doubleValue();</span>
-<span class="nc bnc" id="L602" title="All 2 branches missed.">            String lsLeft = lnLeft == Math.rint(lnLeft) ? String.valueOf((long) lnLeft) : String.valueOf(lnLeft);</span>
-<span class="nc" id="L603">            StringBuilder loList = new StringBuilder();</span>
-<span class="nc bnc" id="L604" title="All 2 branches missed.">            for (Object loNo : laEarlier) {</span>
-<span class="nc bnc" id="L605" title="All 2 branches missed.">                loList.append(loList.length() == 0 ? &quot;&quot; : &quot;, &quot;).append(loNo);</span>
+<span class="nc" id="L594">        java.util.List&lt;?&gt; laEarlier = (java.util.List&lt;?&gt;) loJSON.get(&quot;receivings&quot;);</span>
+<span class="nc bnc" id="L595" title="All 4 branches missed.">        if (laEarlier != null &amp;&amp; !laEarlier.isEmpty()) {</span>
+<span class="nc" id="L596">            double lnLeft = ((Number) loJSON.get(&quot;remaining&quot;)).doubleValue();</span>
+<span class="nc bnc" id="L597" title="All 2 branches missed.">            String lsLeft = lnLeft == Math.rint(lnLeft) ? String.valueOf((long) lnLeft) : String.valueOf(lnLeft);</span>
+<span class="nc" id="L598">            StringBuilder loList = new StringBuilder();</span>
+<span class="nc bnc" id="L599" title="All 2 branches missed.">            for (Object loNo : laEarlier) {</span>
+<span class="nc bnc" id="L600" title="All 2 branches missed.">                loList.append(loList.length() == 0 ? &quot;&quot; : &quot;, &quot;).append(loNo);</span>
             }
-<span class="nc" id="L607">            if (!ShowMessageFX.YesNo(&quot;Purchase order &quot; + lsOrderNo + &quot; was already partly received (&quot; + loList + &quot;).\n&quot;</span>
-<span class="nc bnc" id="L608" title="All 2 branches missed.">                    + lsLeft + &quot; still to be delivered. Receive the next batch?&quot;, psFormName, null)) {</span>
-<span class="nc" id="L609">                return;</span>
+<span class="nc" id="L602">            if (!ShowMessageFX.YesNo(&quot;Purchase order &quot; + lsOrderNo + &quot; was already partly received (&quot; + loList + &quot;).\n&quot;</span>
+<span class="nc bnc" id="L603" title="All 2 branches missed.">                    + lsLeft + &quot; still to be delivered. Receive the next batch?&quot;, psFormName, null)) {</span>
+<span class="nc" id="L604">                return;</span>
             }
         }
-<span class="nc" id="L612">        boolean lbOpened = ScreenNavigator.open(PurchaseOrderReceivingCheck.SCREEN_KEY, loScreen -&gt; {</span>
+<span class="nc" id="L607">        boolean lbOpened = ScreenNavigator.open(PurchaseOrderReceivingCheck.SCREEN_KEY, loScreen -&gt; {</span>
             try {
-<span class="nc" id="L614">                loScreen.getClass().getMethod(PurchaseOrderReceivingCheck.RECEIVE_METHOD, String.class)</span>
-<span class="nc" id="L615">                        .invoke(loScreen, lsOrderNo);</span>
-<span class="nc" id="L616">            } catch (NoSuchMethodException ex) {</span>
-<span class="nc" id="L617">                ShowMessageFX.Information(&quot;The Purchase Receiving screen cannot take a purchase order yet.\n&quot;</span>
-<span class="nc" id="L618">                        + &quot;Encode purchase order &quot; + lsOrderNo + &quot; there.&quot;, psFormName, null);</span>
-<span class="nc" id="L619">            } catch (Exception ex) {</span>
-<span class="nc" id="L620">                Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L621">                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
+<span class="nc" id="L609">                loScreen.getClass().getMethod(PurchaseOrderReceivingCheck.RECEIVE_METHOD, String.class)</span>
+<span class="nc" id="L610">                        .invoke(loScreen, lsOrderNo);</span>
+<span class="nc" id="L611">            } catch (NoSuchMethodException ex) {</span>
+<span class="nc" id="L612">                ShowMessageFX.Information(&quot;The Purchase Receiving screen cannot take a purchase order yet.\n&quot;</span>
+<span class="nc" id="L613">                        + &quot;Encode purchase order &quot; + lsOrderNo + &quot; there.&quot;, psFormName, null);</span>
+<span class="nc" id="L614">            } catch (Exception ex) {</span>
+<span class="nc" id="L615">                Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L616">                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
             }
-<span class="nc" id="L623">        });</span>
-<span class="nc bnc" id="L624" title="All 2 branches missed.">        if (!lbOpened) {</span>
-<span class="nc" id="L625">            ShowMessageFX.Information(&quot;Purchase Receiving is not available yet.\n&quot;</span>
-<span class="nc" id="L626">                    + &quot;Purchase order &quot; + lsOrderNo + &quot; can be received once it is.&quot;, psFormName, null);</span>
+<span class="nc" id="L618">        });</span>
+<span class="nc bnc" id="L619" title="All 2 branches missed.">        if (!lbOpened) {</span>
+<span class="nc" id="L620">            ShowMessageFX.Information(&quot;Purchase Receiving is not available yet.\n&quot;</span>
+<span class="nc" id="L621">                    + &quot;Purchase order &quot; + lsOrderNo + &quot; can be received once it is.&quot;, psFormName, null);</span>
         }
-<span class="nc" id="L628">    }</span>
+<span class="nc" id="L623">    }</span>
 
     /** Searchable-field marks and button shortcuts (view only: nothing to save). */
     private void initScreenKeys() {
-<span class="nc" id="L632">        SearchFields.mark(tfSearchSupplier, tfSearchReferenceNo, tfSearchTransNo);</span>
-<span class="nc" id="L633">        ScreenShortcuts.tabOutOf(taRemarks);</span>
-<span class="nc" id="L634">        ScreenShortcuts.on(AnchorMain)</span>
-<span class="nc" id="L635">                .add(btnBrowse, &quot;Shortcut+O&quot;)</span>
-<span class="nc" id="L636">                .add(btnPrint, &quot;Shortcut+P&quot;);</span>
-<span class="nc" id="L637">    }</span>
+<span class="nc" id="L627">        SearchFields.mark(tfSearchSupplier, tfSearchReferenceNo, tfSearchTransNo);</span>
+<span class="nc" id="L628">        ScreenShortcuts.tabOutOf(taRemarks);</span>
+<span class="nc" id="L629">        ScreenShortcuts.on(AnchorMain)</span>
+<span class="nc" id="L630">                .add(btnBrowse, &quot;Shortcut+O&quot;)</span>
+<span class="nc" id="L631">                .add(btnPrint, &quot;Shortcut+P&quot;);</span>
+<span class="nc" id="L632">    }</span>
 
     private void initTextFieldKeyPressed() {
-<span class="nc" id="L640">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfSearchSupplier,</span>
-<span class="nc" id="L641">                tfSearchReferenceNo,tfSearchTransNo);</span>
+<span class="nc" id="L635">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfSearchSupplier,</span>
+<span class="nc" id="L636">                tfSearchReferenceNo,tfSearchTransNo);</span>
 
-<span class="nc" id="L643">        loTxtField.forEach(tf -&gt; tf.setOnKeyPressed(event -&gt; txtField_KeyPressed(event)));</span>
-<span class="nc" id="L644">    }</span>
+<span class="nc" id="L638">        loTxtField.forEach(tf -&gt; tf.setOnKeyPressed(event -&gt; txtField_KeyPressed(event)));</span>
+<span class="nc" id="L639">    }</span>
 
     /**
      * Whether the field still shows the record that is loaded (its id is set
      * and the text is what the screen displays for it), so Enter needs no search.
      */
     private boolean isLoadedValue(String fsFieldId, String fsText) throws SQLException, GuanzonException {
-<span class="nc bnc" id="L651" title="All 4 branches missed.">        if (fsText == null || fsText.trim().isEmpty()) {</span>
-<span class="nc" id="L652">            return false;</span>
+<span class="nc bnc" id="L646" title="All 4 branches missed.">        if (fsText == null || fsText.trim().isEmpty()) {</span>
+<span class="nc" id="L647">            return false;</span>
         }
         String lsLoaded;
-<span class="nc bnc" id="L655" title="All 2 branches missed.">        switch (fsFieldId) {</span>
+<span class="nc bnc" id="L650" title="All 2 branches missed.">        switch (fsFieldId) {</span>
             case &quot;tfSearchSupplier&quot;:
-<span class="nc bnc" id="L657" title="All 2 branches missed.">                lsLoaded = isEmpty(psSupplierID) ? null : psSupplierName;</span>
-<span class="nc" id="L658">                break;</span>
+<span class="nc bnc" id="L652" title="All 2 branches missed.">                lsLoaded = isEmpty(psSupplierID) ? null : psSupplierName;</span>
+<span class="nc" id="L653">                break;</span>
             default:
-<span class="nc" id="L660">                return false;</span>
+<span class="nc" id="L655">                return false;</span>
         }
-<span class="nc bnc" id="L662" title="All 6 branches missed.">        return lsLoaded != null &amp;&amp; !lsLoaded.isEmpty() &amp;&amp; fsText.trim().equals(lsLoaded.trim());</span>
+<span class="nc bnc" id="L657" title="All 6 branches missed.">        return lsLoaded != null &amp;&amp; !lsLoaded.isEmpty() &amp;&amp; fsText.trim().equals(lsLoaded.trim());</span>
     }
 
     private static boolean isEmpty(String fsValue) {
-<span class="nc bnc" id="L666" title="All 4 branches missed.">        return fsValue == null || fsValue.isEmpty();</span>
+<span class="nc bnc" id="L661" title="All 4 branches missed.">        return fsValue == null || fsValue.isEmpty();</span>
     }
 
     /** Fields whose Enter / F3 opens a search (Tab only moves on). */
     private static boolean isSearchField(String fsFieldId) {
-<span class="nc bnc" id="L671" title="All 2 branches missed.">        switch (fsFieldId) {</span>
+<span class="nc bnc" id="L666" title="All 2 branches missed.">        switch (fsFieldId) {</span>
             case &quot;tfSearchSupplier&quot;:
             case &quot;tfSearchReferenceNo&quot;:
             case &quot;tfSearchTransNo&quot;:
-<span class="nc" id="L675">                return true;</span>
+<span class="nc" id="L670">                return true;</span>
             default:
-<span class="nc" id="L677">                return false;</span>
+<span class="nc" id="L672">                return false;</span>
         }
     }
 
     private void txtField_KeyPressed(KeyEvent event) {
-<span class="nc" id="L682">        TextField lsTxtField = (TextField) event.getSource();</span>
-<span class="nc" id="L683">        String txtFieldID = ((TextField) event.getSource()).getId();</span>
-<span class="nc" id="L684">        String lsValue = &quot;&quot;;</span>
-<span class="nc bnc" id="L685" title="All 2 branches missed.">        if (lsTxtField.getText() == null) {</span>
-<span class="nc" id="L686">            lsValue = &quot;&quot;;</span>
-<span class="nc" id="L687">        } else {</span>
-<span class="nc" id="L688">            lsValue = lsTxtField.getText();</span>
+<span class="nc" id="L677">        TextField lsTxtField = (TextField) event.getSource();</span>
+<span class="nc" id="L678">        String txtFieldID = ((TextField) event.getSource()).getId();</span>
+<span class="nc" id="L679">        String lsValue = &quot;&quot;;</span>
+<span class="nc bnc" id="L680" title="All 2 branches missed.">        if (lsTxtField.getText() == null) {</span>
+<span class="nc" id="L681">            lsValue = &quot;&quot;;</span>
+<span class="nc" id="L682">        } else {</span>
+<span class="nc" id="L683">            lsValue = lsTxtField.getText();</span>
         }
-<span class="nc" id="L690">        poJSON = new JSONObject();</span>
+<span class="nc" id="L685">        poJSON = new JSONObject();</span>
         try {
-<span class="nc bnc" id="L692" title="All 2 branches missed.">            if (null != event.getCode()) {</span>
-<span class="nc bnc" id="L693" title="All 4 branches missed.">                switch (event.getCode()) {</span>
+<span class="nc bnc" id="L687" title="All 2 branches missed.">            if (null != event.getCode()) {</span>
+<span class="nc bnc" id="L688" title="All 4 branches missed.">                switch (event.getCode()) {</span>
                     case TAB:
                     case ENTER:
                     case F3:
                         //Tab only moves to the next field; Enter and F3 open the search
-<span class="nc bnc" id="L698" title="All 4 branches missed.">                        if (event.getCode() == TAB &amp;&amp; isSearchField(txtFieldID)) {</span>
-<span class="nc" id="L699">                            CommonUtils.SetNextFocus(lsTxtField);</span>
-<span class="nc" id="L700">                            event.consume();</span>
-<span class="nc" id="L701">                            break;</span>
+<span class="nc bnc" id="L693" title="All 4 branches missed.">                        if (event.getCode() == TAB &amp;&amp; isSearchField(txtFieldID)) {</span>
+<span class="nc" id="L694">                            CommonUtils.SetNextFocus(lsTxtField);</span>
+<span class="nc" id="L695">                            event.consume();</span>
+<span class="nc" id="L696">                            break;</span>
                         }
                         //Enter on a field still showing its loaded record (unique id present): no search, move on.
                         //F3 always searches.
-<span class="nc bnc" id="L705" title="All 6 branches missed.">                        if (event.getCode() == ENTER &amp;&amp; isSearchField(txtFieldID) &amp;&amp; isLoadedValue(txtFieldID, lsValue)) {</span>
-<span class="nc" id="L706">                            CommonUtils.SetNextFocus(lsTxtField);</span>
-<span class="nc" id="L707">                            event.consume();</span>
-<span class="nc" id="L708">                            break;</span>
+<span class="nc bnc" id="L700" title="All 6 branches missed.">                        if (event.getCode() == ENTER &amp;&amp; isSearchField(txtFieldID) &amp;&amp; isLoadedValue(txtFieldID, lsValue)) {</span>
+<span class="nc" id="L701">                            CommonUtils.SetNextFocus(lsTxtField);</span>
+<span class="nc" id="L702">                            event.consume();</span>
+<span class="nc" id="L703">                            break;</span>
                         }
-<span class="nc bnc" id="L710" title="All 4 branches missed.">                        switch (txtFieldID) {</span>
+<span class="nc bnc" id="L705" title="All 4 branches missed.">                        switch (txtFieldID) {</span>
                             case &quot;tfSearchSupplier&quot;:
-<span class="nc" id="L712">                                poJSON = po().SearchSupplier(lsValue, false);</span>
-<span class="nc bnc" id="L713" title="All 2 branches missed.">                                if (&quot;error&quot;.equals(poJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L714">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
-<span class="nc" id="L715">                                    tfSearchSupplier.setText(&quot;&quot;);</span>
-<span class="nc" id="L716">                                    break;</span>
+<span class="nc" id="L707">                                poJSON = po().SearchSupplier(lsValue, false);</span>
+<span class="nc bnc" id="L708" title="All 2 branches missed.">                                if (&quot;error&quot;.equals(poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L709">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
+<span class="nc" id="L710">                                    tfSearchSupplier.setText(&quot;&quot;);</span>
+<span class="nc" id="L711">                                    break;</span>
                                 }
-<span class="nc" id="L718">                                psSupplierID = po().Master().getSupplierID();</span>
-<span class="nc" id="L719">                                tfSearchSupplier.setText(po().Master().Supplier().getCompanyName());</span>
-<span class="nc" id="L720">                                psSupplierName = tfSearchSupplier.getText();</span>
-<span class="nc" id="L721">                                break;</span>
+<span class="nc" id="L713">                                psSupplierID = po().Master().getSupplierID();</span>
+<span class="nc" id="L714">                                tfSearchSupplier.setText(po().Master().Supplier().getCompanyName());</span>
+<span class="nc" id="L715">                                psSupplierName = tfSearchSupplier.getText();</span>
+<span class="nc" id="L716">                                break;</span>
                             case &quot;tfSearchReferenceNo&quot;:
-<span class="nc" id="L723">                                psReferID = lsValue;</span>
-<span class="nc" id="L724">                                poJSON = po().SearchTransaction(psReferID,</span>
-<span class="nc" id="L725">                                        psSupplierID,</span>
-<span class="nc" id="L726">                                        psReferID,psTransNo,2);</span>
-<span class="nc bnc" id="L727" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L728">                                    clearDetailFields();</span>
-<span class="nc" id="L729">                                    pnTblDetailRow = -1;</span>
-<span class="nc" id="L730">                                    loadRecordMaster();</span>
-<span class="nc" id="L731">                                    loadRecordDetail();</span>
-<span class="nc" id="L732">                                    loadTableDetail();</span>
-<span class="nc" id="L733">                                    tfSearchReferenceNo.clear();</span>
-<span class="nc" id="L734">                                    pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L735">                                } else {</span>
-<span class="nc" id="L736">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
+<span class="nc" id="L718">                                psReferID = lsValue;</span>
+<span class="nc" id="L719">                                poJSON = po().SearchTransaction(psReferID,</span>
+<span class="nc" id="L720">                                        psSupplierID,</span>
+<span class="nc" id="L721">                                        psReferID,psTransNo,2);</span>
+<span class="nc bnc" id="L722" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L723">                                    clearDetailFields();</span>
+<span class="nc" id="L724">                                    pnTblDetailRow = -1;</span>
+<span class="nc" id="L725">                                    loadRecordMaster();</span>
+<span class="nc" id="L726">                                    loadRecordDetail();</span>
+<span class="nc" id="L727">                                    loadTableDetail();</span>
+<span class="nc" id="L728">                                    loadTableAttachment(); //as Browse (PO user test MC-29)</span>
+<span class="nc" id="L729">                                    tfSearchReferenceNo.clear();</span>
+<span class="nc" id="L730">                                    pnEditMode = po().getEditMode();</span>
+<span class="nc" id="L731">                                } else {</span>
+<span class="nc" id="L732">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
                                 }
-<span class="nc" id="L738">                                break;</span>
+<span class="nc" id="L734">                                break;</span>
                             case &quot;tfSearchTransNo&quot;:
-<span class="nc" id="L740">                                psTransNo = lsValue;</span>
-<span class="nc" id="L741">                                poJSON = po().SearchTransaction(psTransNo,</span>
-<span class="nc" id="L742">                                        psSupplierID,</span>
-<span class="nc" id="L743">                                        psReferID,psTransNo,1);</span>
-<span class="nc bnc" id="L744" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L745">                                    clearDetailFields();</span>
-<span class="nc" id="L746">                                    pnTblDetailRow = -1;</span>
-<span class="nc" id="L747">                                    loadRecordMaster();</span>
-<span class="nc" id="L748">                                    loadRecordDetail();</span>
-<span class="nc" id="L749">                                    loadTableDetail();</span>
-<span class="nc" id="L750">                                    tfSearchTransNo.clear();</span>
-<span class="nc" id="L751">                                    pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L752">                                } else {</span>
-<span class="nc" id="L753">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
+<span class="nc" id="L736">                                psTransNo = lsValue;</span>
+<span class="nc" id="L737">                                poJSON = po().SearchTransaction(psTransNo,</span>
+<span class="nc" id="L738">                                        psSupplierID,</span>
+<span class="nc" id="L739">                                        psReferID,psTransNo,1);</span>
+<span class="nc bnc" id="L740" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L741">                                    clearDetailFields();</span>
+<span class="nc" id="L742">                                    pnTblDetailRow = -1;</span>
+<span class="nc" id="L743">                                    loadRecordMaster();</span>
+<span class="nc" id="L744">                                    loadRecordDetail();</span>
+<span class="nc" id="L745">                                    loadTableDetail();</span>
+<span class="nc" id="L746">                                    loadTableAttachment(); //as Browse (PO user test MC-29)</span>
+<span class="nc" id="L747">                                    tfSearchTransNo.clear();</span>
+<span class="nc" id="L748">                                    pnEditMode = po().getEditMode();</span>
+<span class="nc" id="L749">                                } else {</span>
+<span class="nc" id="L750">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
                                 }
                                 break;
                         }
-<span class="nc" id="L757">                        event.consume();</span>
-<span class="nc" id="L758">                        CommonUtils.SetNextFocus((TextField) event.getSource());</span>
-<span class="nc" id="L759">                        break;</span>
+<span class="nc" id="L754">                        event.consume();</span>
+<span class="nc" id="L755">                        CommonUtils.SetNextFocus((TextField) event.getSource());</span>
+<span class="nc" id="L756">                        break;</span>
                     case UP:
-<span class="nc" id="L761">                        event.consume();</span>
-<span class="nc" id="L762">                        CommonUtils.SetPreviousFocus((TextField) event.getSource());</span>
-<span class="nc" id="L763">                        break;</span>
+<span class="nc" id="L758">                        event.consume();</span>
+<span class="nc" id="L759">                        CommonUtils.SetPreviousFocus((TextField) event.getSource());</span>
+<span class="nc" id="L760">                        break;</span>
                     case DOWN:
-<span class="nc" id="L765">                        event.consume();</span>
-<span class="nc" id="L766">                        CommonUtils.SetNextFocus((TextField) event.getSource());</span>
-<span class="nc" id="L767">                        break;</span>
+<span class="nc" id="L762">                        event.consume();</span>
+<span class="nc" id="L763">                        CommonUtils.SetNextFocus((TextField) event.getSource());</span>
+<span class="nc" id="L764">                        break;</span>
                     default:
                         break;
                 }
             }
-<span class="nc" id="L772">        } catch (ExceptionInInitializerError | SQLException | GuanzonException | CloneNotSupportedException ex) {</span>
-<span class="nc" id="L773">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L769">        } catch (ExceptionInInitializerError | SQLException | GuanzonException | CloneNotSupportedException ex) {</span>
+<span class="nc" id="L770">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
         }
-<span class="nc" id="L775">    }</span>
+<span class="nc" id="L772">    }</span>
 
     private void clearDetailFields() {
         /* Detail Fields*/
-<span class="nc" id="L779">        CustomCommonUtil.setText(&quot;&quot;, tfBarcode, tfDescription, tfBrand, tfModel,</span>
-<span class="nc" id="L780">                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass,</span>
-<span class="nc" id="L781">                tfAMC, tfROQ, tfRO, tfBO, tfQOH,</span>
-<span class="nc" id="L782">                tfCost, tfRequestQuantity, tfOrderQuantity, tfVariant);</span>
-<span class="nc" id="L783">    }</span>
+<span class="nc" id="L776">        CustomCommonUtil.setText(&quot;&quot;, tfBarcode, tfDescription, tfBrand, tfModel,</span>
+<span class="nc" id="L777">                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass,</span>
+<span class="nc" id="L778">                tfAMC, tfROQ, tfRO, tfBO, tfQOH,</span>
+<span class="nc" id="L779">                tfCost, tfRequestQuantity, tfOrderQuantity, tfVariant);</span>
+<span class="nc" id="L780">    }</span>
 
     private void initButtons(int fnEditMode) {
-<span class="nc" id="L786">        btnPrint.setVisible(false);</span>
-<span class="nc" id="L787">        btnPrint.setManaged(false);</span>
+<span class="nc" id="L783">        btnPrint.setVisible(false);</span>
+<span class="nc" id="L784">        btnPrint.setManaged(false);</span>
         //Receive: only an approved PO can be forwarded to Purchase Receiving
-<span class="nc bnc" id="L789" title="All 2 branches missed.">        boolean lbReceive = fnEditMode == EditMode.READY</span>
-<span class="nc bnc" id="L790" title="All 2 branches missed.">                &amp;&amp; PurchaseOrderStatus.APPROVED.equals(po().Master().getConvertedTransactionStatus());</span>
-<span class="nc" id="L791">        btnReceive.setVisible(lbReceive);</span>
-<span class="nc" id="L792">        btnReceive.setManaged(lbReceive);</span>
-<span class="nc bnc" id="L793" title="All 2 branches missed.">        btnTransHistory.setVisible(fnEditMode != EditMode.UNKNOWN);</span>
-<span class="nc bnc" id="L794" title="All 2 branches missed.">        btnTransHistory.setManaged(fnEditMode != EditMode.UNKNOWN);</span>
-<span class="nc bnc" id="L795" title="All 2 branches missed.">        btnHistApproval.setVisible(fnEditMode == EditMode.READY);</span>
-<span class="nc bnc" id="L796" title="All 2 branches missed.">        btnHistApproval.setManaged(fnEditMode == EditMode.READY);</span>
-<span class="nc bnc" id="L797" title="All 2 branches missed.">        if (po().Master().getPrint().equals(&quot;1&quot;)) {</span>
-<span class="nc" id="L798">            btnPrint.setText(&quot;Reprint&quot;);</span>
-<span class="nc" id="L799">        } else {</span>
-<span class="nc" id="L800">            btnPrint.setText(&quot;Print&quot;);</span>
+<span class="nc bnc" id="L786" title="All 2 branches missed.">        boolean lbReceive = fnEditMode == EditMode.READY</span>
+<span class="nc bnc" id="L787" title="All 2 branches missed.">                &amp;&amp; PurchaseOrderStatus.APPROVED.equals(po().Master().getConvertedTransactionStatus());</span>
+<span class="nc" id="L788">        btnReceive.setVisible(lbReceive);</span>
+<span class="nc" id="L789">        btnReceive.setManaged(lbReceive);</span>
+<span class="nc bnc" id="L790" title="All 2 branches missed.">        btnTransHistory.setVisible(fnEditMode != EditMode.UNKNOWN);</span>
+<span class="nc bnc" id="L791" title="All 2 branches missed.">        btnTransHistory.setManaged(fnEditMode != EditMode.UNKNOWN);</span>
+<span class="nc bnc" id="L792" title="All 2 branches missed.">        btnHistApproval.setVisible(fnEditMode == EditMode.READY);</span>
+<span class="nc bnc" id="L793" title="All 2 branches missed.">        btnHistApproval.setManaged(fnEditMode == EditMode.READY);</span>
+<span class="nc bnc" id="L794" title="All 2 branches missed.">        if (po().Master().getPrint().equals(&quot;1&quot;)) {</span>
+<span class="nc" id="L795">            btnPrint.setText(&quot;Reprint&quot;);</span>
+<span class="nc" id="L796">        } else {</span>
+<span class="nc" id="L797">            btnPrint.setText(&quot;Print&quot;);</span>
         }
-<span class="nc bnc" id="L802" title="All 2 branches missed.">        if (fnEditMode == EditMode.READY) {</span>
-<span class="nc bnc" id="L803" title="All 2 branches missed.">            switch (po().Master().getConvertedTransactionStatus()) {</span>
+<span class="nc bnc" id="L799" title="All 2 branches missed.">        if (fnEditMode == EditMode.READY) {</span>
+<span class="nc bnc" id="L800" title="All 2 branches missed.">            switch (po().Master().getConvertedTransactionStatus()) {</span>
                 case PurchaseOrderStatus.OPEN:
                 case PurchaseOrderStatus.APPROVED:
                 case PurchaseOrderStatus.CONFIRMED:
-<span class="nc" id="L807">                    btnPrint.setVisible(true);</span>
-<span class="nc" id="L808">                    btnPrint.setManaged(true);</span>
+<span class="nc" id="L804">                    btnPrint.setVisible(true);</span>
+<span class="nc" id="L805">                    btnPrint.setManaged(true);</span>
                     break;
             }
         }
-<span class="nc" id="L812">    }</span>
+<span class="nc" id="L809">    }</span>
 
     private void loadTableDetail() {
-<span class="nc" id="L815">        ProgressIndicator progressIndicator = new ProgressIndicator();</span>
-<span class="nc" id="L816">        progressIndicator.setMaxSize(50, 50);</span>
-<span class="nc" id="L817">        progressIndicator.setStyle(&quot;-fx-accent: #FF8201;&quot;);</span>
+<span class="nc" id="L812">        ProgressIndicator progressIndicator = new ProgressIndicator();</span>
+<span class="nc" id="L813">        progressIndicator.setMaxSize(50, 50);</span>
+<span class="nc" id="L814">        progressIndicator.setStyle(&quot;-fx-accent: #FF8201;&quot;);</span>
 
-<span class="nc" id="L819">        StackPane loadingPane = new StackPane(progressIndicator);</span>
-<span class="nc" id="L820">        loadingPane.setAlignment(Pos.CENTER);</span>
-<span class="nc" id="L821">        loadingPane.setStyle(&quot;-fx-background-color: transparent;&quot;);</span>
+<span class="nc" id="L816">        StackPane loadingPane = new StackPane(progressIndicator);</span>
+<span class="nc" id="L817">        loadingPane.setAlignment(Pos.CENTER);</span>
+<span class="nc" id="L818">        loadingPane.setStyle(&quot;-fx-background-color: transparent;&quot;);</span>
 
-<span class="nc" id="L823">        detail_data.clear();</span>
-<span class="nc" id="L824">        tblVwOrderDetails.setPlaceholder(loadingPane);</span>
-<span class="nc" id="L825">        progressIndicator.setVisible(true);</span>
+<span class="nc" id="L820">        detail_data.clear();</span>
+<span class="nc" id="L821">        tblVwOrderDetails.setPlaceholder(loadingPane);</span>
+<span class="nc" id="L822">        progressIndicator.setVisible(true);</span>
 
-<span class="nc" id="L827">        Task&lt;List&lt;ModelPurchaseOrderDetail&gt;&gt; task = new Task&lt;List&lt;ModelPurchaseOrderDetail&gt;&gt;() {</span>
+<span class="nc" id="L824">        Task&lt;List&lt;ModelPurchaseOrderDetail&gt;&gt; task = new Task&lt;List&lt;ModelPurchaseOrderDetail&gt;&gt;() {</span>
             @Override
             protected List&lt;ModelPurchaseOrderDetail&gt; call() throws Exception {
                 try {
-<span class="nc" id="L831">                    int detailCount = po().getDetailCount();</span>
-<span class="nc" id="L832">                    List&lt;ModelPurchaseOrderDetail&gt; detailsList = new ArrayList&lt;&gt;();</span>
+<span class="nc" id="L828">                    int detailCount = po().getDetailCount();</span>
+<span class="nc" id="L829">                    List&lt;ModelPurchaseOrderDetail&gt; detailsList = new ArrayList&lt;&gt;();</span>
 
-<span class="nc bnc" id="L834" title="All 2 branches missed.">                    for (int lnCtr = 0; lnCtr &lt; detailCount; lnCtr++) {</span>
-<span class="nc" id="L835">                        Model_PO_Detail orderDetail = po().Detail(lnCtr);</span>
-<span class="nc" id="L836">                        double lnTotalAmount = orderDetail.getUnitPrice().doubleValue() * orderDetail.getQuantity().doubleValue();</span>
-<span class="nc" id="L837">                        double lnRequestQuantity = 0;</span>
-<span class="nc" id="L838">                        String status = &quot;0&quot;;</span>
-<span class="nc" id="L839">                        double lnTotalQty = 0.0000;</span>
-<span class="nc bnc" id="L840" title="All 3 branches missed.">                        switch (po().Detail(lnCtr).getSouceCode()) {</span>
+<span class="nc bnc" id="L831" title="All 2 branches missed.">                    for (int lnCtr = 0; lnCtr &lt; detailCount; lnCtr++) {</span>
+<span class="nc" id="L832">                        Model_PO_Detail orderDetail = po().Detail(lnCtr);</span>
+<span class="nc" id="L833">                        double lnTotalAmount = orderDetail.getUnitPrice().doubleValue() * orderDetail.getQuantity().doubleValue();</span>
+<span class="nc" id="L834">                        double lnRequestQuantity = 0;</span>
+<span class="nc" id="L835">                        String status = &quot;0&quot;;</span>
+<span class="nc" id="L836">                        double lnTotalQty = 0.0000;</span>
+<span class="nc bnc" id="L837" title="All 3 branches missed.">                        switch (po().Detail(lnCtr).getSouceCode()) {</span>
                             case PurchaseOrderStatus.SourceCode.STOCKREQUEST:
-<span class="nc" id="L842">                                lnRequestQuantity = po().Detail(lnCtr).InvStockRequestDetail().getApproved();</span>
-<span class="nc" id="L843">                                lnTotalQty = (po().Detail(lnCtr).InvStockRequestDetail().getPurchase()</span>
-<span class="nc" id="L844">                                        + po().Detail(lnCtr).InvStockRequestDetail().getIssued()</span>
-<span class="nc" id="L845">                                        + po().Detail(lnCtr).InvStockRequestDetail().getCancelled());</span>
-<span class="nc bnc" id="L846" title="All 2 branches missed.">                                if (!po().Detail(lnCtr).getSouceNo().isEmpty()) {</span>
-<span class="nc bnc" id="L847" title="All 2 branches missed.">                                    if (lnRequestQuantity != lnTotalQty) {</span>
-<span class="nc" id="L848">                                        status = &quot;1&quot;;</span>
+<span class="nc" id="L839">                                lnRequestQuantity = po().Detail(lnCtr).InvStockRequestDetail().getApproved();</span>
+<span class="nc" id="L840">                                lnTotalQty = (po().Detail(lnCtr).InvStockRequestDetail().getPurchase()</span>
+<span class="nc" id="L841">                                        + po().Detail(lnCtr).InvStockRequestDetail().getIssued()</span>
+<span class="nc" id="L842">                                        + po().Detail(lnCtr).InvStockRequestDetail().getCancelled());</span>
+<span class="nc bnc" id="L843" title="All 2 branches missed.">                                if (!po().Detail(lnCtr).getSouceNo().isEmpty()) {</span>
+<span class="nc bnc" id="L844" title="All 2 branches missed.">                                    if (lnRequestQuantity != lnTotalQty) {</span>
+<span class="nc" id="L845">                                        status = &quot;1&quot;;</span>
                                     }
                                 }
-<span class="nc" id="L851">                                break;</span>
+<span class="nc" id="L848">                                break;</span>
                             case PurchaseOrderStatus.SourceCode.POQUOTATION:
-<span class="nc" id="L853">                                lnRequestQuantity = po().Detail(lnCtr).POQuotationDetail().getQuantity();</span>
+<span class="nc" id="L850">                                lnRequestQuantity = po().Detail(lnCtr).POQuotationDetail().getQuantity();</span>
                                 break;
                         }
-<span class="nc" id="L856">                        detailsList.add(new ModelPurchaseOrderDetail(</span>
-<span class="nc" id="L857">                                String.valueOf(lnCtr + 1),</span>
-<span class="nc" id="L858">                                orderDetail.getSouceNo(),</span>
-<span class="nc" id="L859">                                orderDetail.Inventory().getBarCode(),</span>
-<span class="nc" id="L860">                                orderDetail.Inventory().getDescription(),</span>
-<span class="nc" id="L861">                                CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),</span>
-<span class="nc" id="L862">                                        &quot;0&quot;,</span>
-<span class="nc" id="L863">                                quantityText(lnRequestQuantity),</span>
-<span class="nc" id="L864">                                quantityText(orderDetail.getQuantity().doubleValue()),</span>
-<span class="nc" id="L865">                                CustomCommonUtil.setIntegerValueToDecimalFormat(lnTotalAmount, true),</span>
-<span class="nc" id="L866">                                status</span>
+<span class="nc" id="L853">                        detailsList.add(new ModelPurchaseOrderDetail(</span>
+<span class="nc" id="L854">                                String.valueOf(lnCtr + 1),</span>
+<span class="nc" id="L855">                                orderDetail.getSouceNo(),</span>
+<span class="nc" id="L856">                                orderDetail.Inventory().getBarCode(),</span>
+<span class="nc" id="L857">                                orderDetail.Inventory().getDescription(),</span>
+<span class="nc" id="L858">                                CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),</span>
+<span class="nc" id="L859">                                        &quot;0&quot;,</span>
+<span class="nc" id="L860">                                quantityText(lnRequestQuantity),</span>
+<span class="nc" id="L861">                                quantityText(orderDetail.getQuantity().doubleValue()),</span>
+<span class="nc" id="L862">                                CustomCommonUtil.setIntegerValueToDecimalFormat(lnTotalAmount, true),</span>
+<span class="nc" id="L863">                                status</span>
                         ));
                     }
-<span class="nc" id="L869">                    Platform.runLater(() -&gt; {</span>
-<span class="nc" id="L870">                        detail_data.setAll(detailsList); // Properly update list</span>
-<span class="nc" id="L871">                        tblVwOrderDetails.setItems(detail_data);</span>
-<span class="nc" id="L872">                    });</span>
+<span class="nc" id="L866">                    Platform.runLater(() -&gt; {</span>
+<span class="nc" id="L867">                        detail_data.setAll(detailsList); // Properly update list</span>
+<span class="nc" id="L868">                        tblVwOrderDetails.setItems(detail_data);</span>
+<span class="nc" id="L869">                    });</span>
 
-<span class="nc" id="L874">                    return detailsList;</span>
+<span class="nc" id="L871">                    return detailsList;</span>
 
-<span class="nc" id="L876">                } catch (GuanzonException | SQLException ex) {</span>
-<span class="nc" id="L877">                    Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L878">                    return null;</span>
+<span class="nc" id="L873">                } catch (GuanzonException | SQLException ex) {</span>
+<span class="nc" id="L874">                    Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L875">                    return null;</span>
                 }
             }
 
             @Override
             protected void succeeded() {
-<span class="nc" id="L884">                progressIndicator.setVisible(false);</span>
-<span class="nc" id="L885">            }</span>
+<span class="nc" id="L881">                progressIndicator.setVisible(false);</span>
+<span class="nc" id="L882">            }</span>
 
             @Override
             protected void failed() {
-<span class="nc" id="L889">                progressIndicator.setVisible(false);</span>
-<span class="nc" id="L890">            }</span>
+<span class="nc" id="L886">                progressIndicator.setVisible(false);</span>
+<span class="nc" id="L887">            }</span>
         };
 
         //Runs on the JavaFX thread: the PO detail models are not thread-safe
         //and the screen reads them at the same time (loadRecordDetail).
-<span class="nc" id="L895">        task.run();</span>
-<span class="nc" id="L896">    }</span>
+<span class="nc" id="L892">        task.run();</span>
+<span class="nc" id="L893">    }</span>
 
     private void initTableDetail() {
-<span class="nc" id="L899">        JFXUtil.setColumnCenter(tblRowNoDetail, tblOrderNoDetail);</span>
-<span class="nc" id="L900">        JFXUtil.setColumnLeft(tblBarcodeDetail, tblDescriptionDetail);</span>
-<span class="nc" id="L901">        JFXUtil.setColumnRight(tblCostDetail, tblRequestQuantityDetail, tblOrderQuantityDetail, tblTotalAmountDetail, tblROQDetail);</span>
-<span class="nc" id="L902">        JFXUtil.setColumnsIndexAndDisableReordering(tblVwOrderDetails);</span>
-<span class="nc" id="L903">        initTableHighlithers();</span>
+<span class="nc" id="L896">        JFXUtil.setColumnCenter(tblRowNoDetail, tblOrderNoDetail);</span>
+<span class="nc" id="L897">        JFXUtil.setColumnLeft(tblBarcodeDetail, tblDescriptionDetail);</span>
+<span class="nc" id="L898">        JFXUtil.setColumnRight(tblCostDetail, tblRequestQuantityDetail, tblOrderQuantityDetail, tblTotalAmountDetail, tblROQDetail);</span>
+<span class="nc" id="L899">        JFXUtil.setColumnsIndexAndDisableReordering(tblVwOrderDetails);</span>
+<span class="nc" id="L900">        initTableHighlithers();</span>
 
-<span class="nc" id="L905">    }</span>
+<span class="nc" id="L902">    }</span>
 
     private void initTableHighlithers() {
-<span class="nc" id="L908">        tblVwOrderDetails.setRowFactory(tv -&gt; new TableRow&lt;ModelPurchaseOrderDetail&gt;() {</span>
+<span class="nc" id="L905">        tblVwOrderDetails.setRowFactory(tv -&gt; new TableRow&lt;ModelPurchaseOrderDetail&gt;() {</span>
             @Override
             protected void updateItem(ModelPurchaseOrderDetail item, boolean empty) {
-<span class="nc" id="L911">                super.updateItem(item, empty);</span>
+<span class="nc" id="L908">                super.updateItem(item, empty);</span>
 
-<span class="nc bnc" id="L913" title="All 4 branches missed.">                if (item == null || empty) {</span>
-<span class="nc" id="L914">                    setStyle(&quot;&quot;);</span>
-<span class="nc" id="L915">                } else {</span>
-<span class="nc" id="L916">                    String status = item.getIndex10(); // Replace with actual getter</span>
-<span class="nc bnc" id="L917" title="All 2 branches missed.">                    switch (status) {</span>
+<span class="nc bnc" id="L910" title="All 4 branches missed.">                if (item == null || empty) {</span>
+<span class="nc" id="L911">                    setStyle(&quot;&quot;);</span>
+<span class="nc" id="L912">                } else {</span>
+<span class="nc" id="L913">                    String status = item.getIndex10(); // Replace with actual getter</span>
+<span class="nc bnc" id="L914" title="All 2 branches missed.">                    switch (status) {</span>
                         case &quot;1&quot;:
-<span class="nc" id="L919">                            setStyle(&quot;-fx-background-color: #FAA0A0;&quot;);</span>
-<span class="nc" id="L920">                            break;</span>
+<span class="nc" id="L916">                            setStyle(&quot;-fx-background-color: #FAA0A0;&quot;);</span>
+<span class="nc" id="L917">                            break;</span>
                         default:
-<span class="nc" id="L922">                            setStyle(&quot;&quot;);</span>
+<span class="nc" id="L919">                            setStyle(&quot;&quot;);</span>
                     }
-<span class="nc" id="L924">                    tblVwOrderDetails.refresh();</span>
+<span class="nc" id="L921">                    tblVwOrderDetails.refresh();</span>
                 }
-<span class="nc" id="L926">            }</span>
-<span class="nc" id="L927">        });</span>
-<span class="nc" id="L928">    }</span>
+<span class="nc" id="L923">            }</span>
+<span class="nc" id="L924">        });</span>
+<span class="nc" id="L925">    }</span>
 
     private void tblVwDetail_Clicked(MouseEvent event) {
-<span class="nc bnc" id="L931" title="All 2 branches missed.">        if (pnEditMode == EditMode.READY) {</span>
-<span class="nc" id="L932">            pnTblDetailRow = tblVwOrderDetails.getSelectionModel().getSelectedIndex();</span>
+<span class="nc bnc" id="L928" title="All 2 branches missed.">        if (pnEditMode == EditMode.READY) {</span>
+<span class="nc" id="L929">            pnTblDetailRow = tblVwOrderDetails.getSelectionModel().getSelectedIndex();</span>
 
-<span class="nc" id="L934">            ModelPurchaseOrderDetail selectedItem = tblVwOrderDetails.getSelectionModel().getSelectedItem();</span>
-<span class="nc bnc" id="L935" title="All 2 branches missed.">            if (event.getClickCount() == 1) {</span>
-<span class="nc" id="L936">                clearDetailFields();</span>
-<span class="nc bnc" id="L937" title="All 2 branches missed.">                if (selectedItem != null) {</span>
-<span class="nc bnc" id="L938" title="All 2 branches missed.">                    if (pnTblDetailRow &gt;= 0) {</span>
-<span class="nc" id="L939">                        loadRecordDetail();</span>
+<span class="nc" id="L931">            ModelPurchaseOrderDetail selectedItem = tblVwOrderDetails.getSelectionModel().getSelectedItem();</span>
+<span class="nc bnc" id="L932" title="All 2 branches missed.">            if (event.getClickCount() == 1) {</span>
+<span class="nc" id="L933">                clearDetailFields();</span>
+<span class="nc bnc" id="L934" title="All 2 branches missed.">                if (selectedItem != null) {</span>
+<span class="nc bnc" id="L935" title="All 2 branches missed.">                    if (pnTblDetailRow &gt;= 0) {</span>
+<span class="nc" id="L936">                        loadRecordDetail();</span>
                     }
                 }
             }
         }
-<span class="nc" id="L944">    }</span>
+<span class="nc" id="L941">    }</span>
 
     private int moveToNextRow(TableView&lt;?&gt; table, TablePosition&lt;?, ?&gt; focusedCell) {
-<span class="nc bnc" id="L947" title="All 2 branches missed.">        if (table.getItems().isEmpty()) {</span>
-<span class="nc" id="L948">            return -1; // No movement possible</span>
+<span class="nc bnc" id="L944" title="All 2 branches missed.">        if (table.getItems().isEmpty()) {</span>
+<span class="nc" id="L945">            return -1; // No movement possible</span>
         }
-<span class="nc" id="L950">        int nextRow = (focusedCell.getRow() + 1) % table.getItems().size();</span>
-<span class="nc" id="L951">        table.getSelectionModel().select(nextRow);</span>
-<span class="nc" id="L952">        return nextRow;</span>
+<span class="nc" id="L947">        int nextRow = (focusedCell.getRow() + 1) % table.getItems().size();</span>
+<span class="nc" id="L948">        table.getSelectionModel().select(nextRow);</span>
+<span class="nc" id="L949">        return nextRow;</span>
     }
 
     private int moveToPreviousRow(TableView&lt;?&gt; table, TablePosition&lt;?, ?&gt; focusedCell) {
-<span class="nc bnc" id="L956" title="All 2 branches missed.">        if (table.getItems().isEmpty()) {</span>
-<span class="nc" id="L957">            return -1; // No movement possible</span>
+<span class="nc bnc" id="L953" title="All 2 branches missed.">        if (table.getItems().isEmpty()) {</span>
+<span class="nc" id="L954">            return -1; // No movement possible</span>
         }
-<span class="nc" id="L959">        int previousRow = (focusedCell.getRow() - 1 + table.getItems().size()) % table.getItems().size();</span>
-<span class="nc" id="L960">        table.getSelectionModel().select(previousRow);</span>
-<span class="nc" id="L961">        return previousRow;</span>
+<span class="nc" id="L956">        int previousRow = (focusedCell.getRow() - 1 + table.getItems().size()) % table.getItems().size();</span>
+<span class="nc" id="L957">        table.getSelectionModel().select(previousRow);</span>
+<span class="nc" id="L958">        return previousRow;</span>
     }
 
     private void tableKeyEvents(KeyEvent event) {
-<span class="nc" id="L965">        TableView&lt;?&gt; currentTable = (TableView&lt;?&gt;) event.getSource();</span>
-<span class="nc" id="L966">        TablePosition&lt;?, ?&gt; focusedCell = currentTable.getFocusModel().getFocusedCell();</span>
-<span class="nc bnc" id="L967" title="All 2 branches missed.">        if (focusedCell != null) {</span>
-<span class="nc bnc" id="L968" title="All 2 branches missed.">            if (&quot;tblVwOrderDetails&quot;.equals(currentTable.getId())) {</span>
-<span class="nc bnc" id="L969" title="All 3 branches missed.">                switch (event.getCode()) {</span>
+<span class="nc" id="L962">        TableView&lt;?&gt; currentTable = (TableView&lt;?&gt;) event.getSource();</span>
+<span class="nc" id="L963">        TablePosition&lt;?, ?&gt; focusedCell = currentTable.getFocusModel().getFocusedCell();</span>
+<span class="nc bnc" id="L964" title="All 2 branches missed.">        if (focusedCell != null) {</span>
+<span class="nc bnc" id="L965" title="All 2 branches missed.">            if (&quot;tblVwOrderDetails&quot;.equals(currentTable.getId())) {</span>
+<span class="nc bnc" id="L966" title="All 3 branches missed.">                switch (event.getCode()) {</span>
                     case TAB:
                     case DOWN:
-<span class="nc" id="L972">                        pnTblDetailRow = moveToNextRow(currentTable, focusedCell);</span>
-<span class="nc" id="L973">                        break;</span>
+<span class="nc" id="L969">                        pnTblDetailRow = moveToNextRow(currentTable, focusedCell);</span>
+<span class="nc" id="L970">                        break;</span>
                     case UP:
-<span class="nc" id="L975">                        pnTblDetailRow = moveToPreviousRow(currentTable, focusedCell);</span>
-<span class="nc" id="L976">                        break;</span>
+<span class="nc" id="L972">                        pnTblDetailRow = moveToPreviousRow(currentTable, focusedCell);</span>
+<span class="nc" id="L973">                        break;</span>
                     default:
-<span class="nc" id="L978">                        return; // Ignore other keys</span>
+<span class="nc" id="L975">                        return; // Ignore other keys</span>
                 }
 
-<span class="nc" id="L981">                loadRecordDetail();</span>
-<span class="nc" id="L982">                event.consume();</span>
+<span class="nc" id="L978">                loadRecordDetail();</span>
+<span class="nc" id="L979">                event.consume();</span>
             }
 
         }
-<span class="nc" id="L986">    }</span>
+<span class="nc" id="L983">    }</span>
 
     private void initTextFieldsProperty() {
-<span class="nc" id="L989">        tfSearchSupplier.textProperty().addListener((observable, oldValue, newValue) -&gt; {</span>
-<span class="nc bnc" id="L990" title="All 2 branches missed.">            if (newValue != null) {</span>
-<span class="nc bnc" id="L991" title="All 2 branches missed.">                if (newValue.isEmpty()) {</span>
-<span class="nc" id="L992">                    po().Master().setSupplierID(&quot;&quot;);</span>
-<span class="nc" id="L993">                    po().Master().setAddressID(&quot;&quot;);</span>
-<span class="nc" id="L994">                    po().Master().setContactID(&quot;&quot;);</span>
-<span class="nc" id="L995">                    tfSearchSupplier.setText(&quot;&quot;);</span>
-<span class="nc" id="L996">                    psSupplierID = &quot;&quot;;</span>
+<span class="nc" id="L986">        tfSearchSupplier.textProperty().addListener((observable, oldValue, newValue) -&gt; {</span>
+<span class="nc bnc" id="L987" title="All 2 branches missed.">            if (newValue != null) {</span>
+<span class="nc bnc" id="L988" title="All 2 branches missed.">                if (newValue.isEmpty()) {</span>
+<span class="nc" id="L989">                    po().Master().setSupplierID(&quot;&quot;);</span>
+<span class="nc" id="L990">                    po().Master().setAddressID(&quot;&quot;);</span>
+<span class="nc" id="L991">                    po().Master().setContactID(&quot;&quot;);</span>
+<span class="nc" id="L992">                    tfSearchSupplier.setText(&quot;&quot;);</span>
+<span class="nc" id="L993">                    psSupplierID = &quot;&quot;;</span>
                 }
 
             }
-<span class="nc" id="L1000">        });</span>
-<span class="nc" id="L1001">        tfSearchReferenceNo.textProperty().addListener((observable, oldValue, newValue) -&gt; {</span>
-<span class="nc bnc" id="L1002" title="All 2 branches missed.">            if (newValue != null) {</span>
-<span class="nc bnc" id="L1003" title="All 2 branches missed.">                if (newValue.isEmpty()) {</span>
-<span class="nc" id="L1004">                    po().Master().setReference(&quot;&quot;);</span>
-<span class="nc" id="L1005">                    tfSearchReferenceNo.setText(&quot;&quot;);</span>
-<span class="nc" id="L1006">                    psReferID = &quot;&quot;;</span>
+<span class="nc" id="L997">        });</span>
+<span class="nc" id="L998">        tfSearchReferenceNo.textProperty().addListener((observable, oldValue, newValue) -&gt; {</span>
+<span class="nc bnc" id="L999" title="All 2 branches missed.">            if (newValue != null) {</span>
+<span class="nc bnc" id="L1000" title="All 2 branches missed.">                if (newValue.isEmpty()) {</span>
+<span class="nc" id="L1001">                    po().Master().setReference(&quot;&quot;);</span>
+<span class="nc" id="L1002">                    tfSearchReferenceNo.setText(&quot;&quot;);</span>
+<span class="nc" id="L1003">                    psReferID = &quot;&quot;;</span>
                 }
             }
-<span class="nc" id="L1009">        });</span>
-<span class="nc" id="L1010">    }</span>
+<span class="nc" id="L1006">        });</span>
+<span class="nc" id="L1007">    }</span>
     
     /**
      * Attachment list. Built on the screen thread: the background task only
@@ -1016,321 +1013,321 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
      * Errors are logged now (they were silently ignored).
      */
     private void loadTableAttachment() {
-<span class="nc" id="L1019">        scaleFactor = 1.0;</span>
-<span class="nc" id="L1020">        JFXUtil.resetImageBounds(imageView, stackPane1);</span>
-<span class="nc" id="L1021">        attachment_data.clear();</span>
+<span class="nc" id="L1016">        scaleFactor = 1.0;</span>
+<span class="nc" id="L1017">        JFXUtil.resetImageBounds(imageView, stackPane1);</span>
+<span class="nc" id="L1018">        attachment_data.clear();</span>
         try {
-<span class="nc" id="L1023">            int lnCount = 0;</span>
-<span class="nc bnc" id="L1024" title="All 2 branches missed.">            for (int lnCtr = 0; lnCtr &lt; po().getTransactionAttachmentCount(); lnCtr++) {</span>
-<span class="nc bnc" id="L1025" title="All 2 branches missed.">                if (RecordStatus.INACTIVE.equals(po().TransactionAttachmentList(lnCtr).getModel().getRecordStatus())) {</span>
-<span class="nc" id="L1026">                    continue;</span>
+<span class="nc" id="L1020">            int lnCount = 0;</span>
+<span class="nc bnc" id="L1021" title="All 2 branches missed.">            for (int lnCtr = 0; lnCtr &lt; po().getTransactionAttachmentCount(); lnCtr++) {</span>
+<span class="nc bnc" id="L1022" title="All 2 branches missed.">                if (RecordStatus.INACTIVE.equals(po().TransactionAttachmentList(lnCtr).getModel().getRecordStatus())) {</span>
+<span class="nc" id="L1023">                    continue;</span>
                 }
-<span class="nc" id="L1028">                lnCount += 1;</span>
-<span class="nc" id="L1029">                attachment_data.add(new ModelPOAttachment(String.valueOf(lnCount),</span>
-<span class="nc" id="L1030">                        String.valueOf(po().TransactionAttachmentList(lnCtr).getModel().getFileName()),</span>
-<span class="nc" id="L1031">                        String.valueOf(lnCtr)));</span>
+<span class="nc" id="L1025">                lnCount += 1;</span>
+<span class="nc" id="L1026">                attachment_data.add(new ModelPOAttachment(String.valueOf(lnCount),</span>
+<span class="nc" id="L1027">                        String.valueOf(po().TransactionAttachmentList(lnCtr).getModel().getFileName()),</span>
+<span class="nc" id="L1028">                        String.valueOf(lnCtr)));</span>
             }
-<span class="nc" id="L1033">            int lnTempRow = JFXUtil.getDetailRow(attachment_data, pnAttachment, 3); //this method is used only when Reverse is applied</span>
-<span class="nc bnc" id="L1034" title="All 4 branches missed.">            if (lnTempRow &lt; 0 || lnTempRow &gt;= attachment_data.size()) {</span>
-<span class="nc bnc" id="L1035" title="All 2 branches missed.">                if (!attachment_data.isEmpty()) {</span>
+<span class="nc" id="L1030">            int lnTempRow = JFXUtil.getDetailRow(attachment_data, pnAttachment, 3); //this method is used only when Reverse is applied</span>
+<span class="nc bnc" id="L1031" title="All 4 branches missed.">            if (lnTempRow &lt; 0 || lnTempRow &gt;= attachment_data.size()) {</span>
+<span class="nc bnc" id="L1032" title="All 2 branches missed.">                if (!attachment_data.isEmpty()) {</span>
                     /* FOCUS ON FIRST ROW */
-<span class="nc" id="L1037">                    JFXUtil.selectAndFocusRow(tblAttachments, 0);</span>
-<span class="nc" id="L1038">                    pnAttachment = Integer.parseInt(attachment_data.get(0).getIndex03());</span>
-<span class="nc" id="L1039">                    loadRecordAttachment(true);</span>
+<span class="nc" id="L1034">                    JFXUtil.selectAndFocusRow(tblAttachments, 0);</span>
+<span class="nc" id="L1035">                    pnAttachment = Integer.parseInt(attachment_data.get(0).getIndex03());</span>
+<span class="nc" id="L1036">                    loadRecordAttachment(true);</span>
                 }
-<span class="nc" id="L1041">            } else {</span>
+<span class="nc" id="L1038">            } else {</span>
                 /* FOCUS ON THE ROW THAT pnAttachment POINTS TO */
-<span class="nc" id="L1043">                JFXUtil.selectAndFocusRow(tblAttachments, lnTempRow);</span>
-<span class="nc" id="L1044">                pnAttachment = Integer.parseInt(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex03());</span>
-<span class="nc" id="L1045">                loadRecordAttachment(true);</span>
+<span class="nc" id="L1040">                JFXUtil.selectAndFocusRow(tblAttachments, lnTempRow);</span>
+<span class="nc" id="L1041">                pnAttachment = Integer.parseInt(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex03());</span>
+<span class="nc" id="L1042">                loadRecordAttachment(true);</span>
             }
-<span class="nc bnc" id="L1047" title="All 2 branches missed.">            if (attachment_data.isEmpty()) {</span>
-<span class="nc" id="L1048">                loadRecordAttachment(false);</span>
+<span class="nc bnc" id="L1044" title="All 2 branches missed.">            if (attachment_data.isEmpty()) {</span>
+<span class="nc" id="L1045">                loadRecordAttachment(false);</span>
             }
-<span class="nc" id="L1050">        } catch (Exception ex) {</span>
-<span class="nc" id="L1051">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, &quot;Unable to load the attachments&quot;, ex);</span>
+<span class="nc" id="L1047">        } catch (Exception ex) {</span>
+<span class="nc" id="L1048">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, &quot;Unable to load the attachments&quot;, ex);</span>
         }
 
-<span class="nc bnc" id="L1054" title="All 2 branches missed.">        if (attachment_data.isEmpty()) {</span>
-<span class="nc" id="L1055">            Label loPlaceholder = new Label(&quot;NO RECORD TO LOAD&quot;);</span>
-<span class="nc" id="L1056">            loPlaceholder.setStyle(&quot;-fx-font-size: 10px;&quot;);</span>
-<span class="nc" id="L1057">            tblAttachments.setPlaceholder(loPlaceholder);</span>
-<span class="nc" id="L1058">        } else {</span>
-<span class="nc" id="L1059">            tblAttachments.toFront();</span>
+<span class="nc bnc" id="L1051" title="All 2 branches missed.">        if (attachment_data.isEmpty()) {</span>
+<span class="nc" id="L1052">            Label loPlaceholder = new Label(&quot;NO RECORD TO LOAD&quot;);</span>
+<span class="nc" id="L1053">            loPlaceholder.setStyle(&quot;-fx-font-size: 10px;&quot;);</span>
+<span class="nc" id="L1054">            tblAttachments.setPlaceholder(loPlaceholder);</span>
+<span class="nc" id="L1055">        } else {</span>
+<span class="nc" id="L1056">            tblAttachments.toFront();</span>
         }
-<span class="nc" id="L1061">    }</span>
+<span class="nc" id="L1058">    }</span>
 
     public void loadRecordAttachment(boolean lbloadImage) {
         try {
-<span class="nc bnc" id="L1065" title="All 4 branches missed.">            boolean lbShow2 = pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW;</span>
-<span class="nc bnc" id="L1066" title="All 2 branches missed.">            JFXUtil.setDisabled(!lbShow2, cmbAttachmentType, btnAddAttachment, btnRemoveAttachment);</span>
-<span class="nc bnc" id="L1067" title="All 2 branches missed.">            if (attachment_data.size() &gt; 0) {</span>
-<span class="nc" id="L1068">                tfAttachmentNo.setText(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex01());</span>
-<span class="nc" id="L1069">                String lsAttachmentType = po().TransactionAttachmentList(pnAttachment).getModel().getDocumentType();</span>
-<span class="nc bnc" id="L1070" title="All 2 branches missed.">                if (lsAttachmentType.equals(&quot;&quot;)) {</span>
-<span class="nc" id="L1071">                    po().TransactionAttachmentList(pnAttachment).getModel().setDocumentType(DocumentType.OTHER);</span>
-<span class="nc" id="L1072">                    lsAttachmentType = po().TransactionAttachmentList(pnAttachment).getModel().getDocumentType();</span>
+<span class="nc bnc" id="L1062" title="All 4 branches missed.">            boolean lbShow2 = pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW;</span>
+<span class="nc bnc" id="L1063" title="All 2 branches missed.">            JFXUtil.setDisabled(!lbShow2, cmbAttachmentType, btnAddAttachment, btnRemoveAttachment);</span>
+<span class="nc bnc" id="L1064" title="All 2 branches missed.">            if (attachment_data.size() &gt; 0) {</span>
+<span class="nc" id="L1065">                tfAttachmentNo.setText(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex01());</span>
+<span class="nc" id="L1066">                String lsAttachmentType = po().TransactionAttachmentList(pnAttachment).getModel().getDocumentType();</span>
+<span class="nc bnc" id="L1067" title="All 2 branches missed.">                if (lsAttachmentType.equals(&quot;&quot;)) {</span>
+<span class="nc" id="L1068">                    po().TransactionAttachmentList(pnAttachment).getModel().setDocumentType(DocumentType.OTHER);</span>
+<span class="nc" id="L1069">                    lsAttachmentType = po().TransactionAttachmentList(pnAttachment).getModel().getDocumentType();</span>
                 }
-<span class="nc" id="L1074">                int lnAttachmentType = 0;</span>
-<span class="nc" id="L1075">                lnAttachmentType = Integer.parseInt(lsAttachmentType);</span>
-<span class="nc" id="L1076">                cmbAttachmentType.getSelectionModel().select(lnAttachmentType);</span>
-<span class="nc bnc" id="L1077" title="All 2 branches missed.">                if (lbloadImage) {</span>
+<span class="nc" id="L1071">                int lnAttachmentType = 0;</span>
+<span class="nc" id="L1072">                lnAttachmentType = Integer.parseInt(lsAttachmentType);</span>
+<span class="nc" id="L1073">                cmbAttachmentType.getSelectionModel().select(lnAttachmentType);</span>
+<span class="nc bnc" id="L1074" title="All 2 branches missed.">                if (lbloadImage) {</span>
                     try {
-<span class="nc" id="L1079">                        String filePath = (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
-<span class="nc" id="L1080">                        String filePath2 = &quot;&quot;;</span>
+<span class="nc" id="L1076">                        String filePath = (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
+<span class="nc" id="L1077">                        String filePath2 = &quot;&quot;;</span>
 
                         // in server
-<span class="nc bnc" id="L1083" title="All 4 branches missed.">                        if (po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() != null &amp;&amp; !&quot;&quot;.equals(po().TransactionAttachmentList(pnAttachment).getModel().getImagePath())) {</span>
-<span class="nc" id="L1084">                            filePath2 = po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
-<span class="nc" id="L1085">                        } else {</span>
-<span class="nc" id="L1086">                            filePath2 = System.getProperty(&quot;sys.default.path.temp.attachments&quot;) + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
+<span class="nc bnc" id="L1080" title="All 4 branches missed.">                        if (po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() != null &amp;&amp; !&quot;&quot;.equals(po().TransactionAttachmentList(pnAttachment).getModel().getImagePath())) {</span>
+<span class="nc" id="L1081">                            filePath2 = po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
+<span class="nc" id="L1082">                        } else {</span>
+<span class="nc" id="L1083">                            filePath2 = System.getProperty(&quot;sys.default.path.temp.attachments&quot;) + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
                         }
 
-<span class="nc bnc" id="L1089" title="All 4 branches missed.">                        if (filePath != null &amp;&amp; !filePath.isEmpty()) {</span>
-<span class="nc" id="L1090">                            Path imgPath = Paths.get(filePath2);</span>
-<span class="nc" id="L1091">                            String convertedPath = imgPath.toUri().toString();</span>
-<span class="nc" id="L1092">                            boolean isPdf = filePath.toLowerCase().endsWith(&quot;.pdf&quot;);</span>
+<span class="nc bnc" id="L1086" title="All 4 branches missed.">                        if (filePath != null &amp;&amp; !filePath.isEmpty()) {</span>
+<span class="nc" id="L1087">                            Path imgPath = Paths.get(filePath2);</span>
+<span class="nc" id="L1088">                            String convertedPath = imgPath.toUri().toString();</span>
+<span class="nc" id="L1089">                            boolean isPdf = filePath.toLowerCase().endsWith(&quot;.pdf&quot;);</span>
 
                             // Clear previous content
-<span class="nc" id="L1095">                            stackPane1.getChildren().clear();</span>
-<span class="nc bnc" id="L1096" title="All 2 branches missed.">                            if (!isPdf) {</span>
+<span class="nc" id="L1092">                            stackPane1.getChildren().clear();</span>
+<span class="nc bnc" id="L1093" title="All 2 branches missed.">                            if (!isPdf) {</span>
                                 // ----- IMAGE VIEW -----
-<span class="nc" id="L1098">                                Image loimage = new Image(convertedPath);</span>
-<span class="nc" id="L1099">                                imageView.setImage(loimage);</span>
-<span class="nc" id="L1100">                                JFXUtil.adjustImageSize(loimage, imageView, ldstackPaneWidth, ldstackPaneHeight);</span>
+<span class="nc" id="L1095">                                Image loimage = new Image(convertedPath);</span>
+<span class="nc" id="L1096">                                imageView.setImage(loimage);</span>
+<span class="nc" id="L1097">                                JFXUtil.adjustImageSize(loimage, imageView, ldstackPaneWidth, ldstackPaneHeight);</span>
 
-<span class="nc" id="L1102">                                PauseTransition delay = new PauseTransition(Duration.seconds(2)); // 2-second delay</span>
-<span class="nc" id="L1103">                                delay.setOnFinished(event -&gt; {</span>
-<span class="nc" id="L1104">                                    Platform.runLater(() -&gt; {</span>
-<span class="nc" id="L1105">                                        JFXUtil.stackPaneClip(stackPane1);</span>
-<span class="nc" id="L1106">                                    });</span>
-<span class="nc" id="L1107">                                });</span>
-<span class="nc" id="L1108">                                delay.play();</span>
+<span class="nc" id="L1099">                                PauseTransition delay = new PauseTransition(Duration.seconds(2)); // 2-second delay</span>
+<span class="nc" id="L1100">                                delay.setOnFinished(event -&gt; {</span>
+<span class="nc" id="L1101">                                    Platform.runLater(() -&gt; {</span>
+<span class="nc" id="L1102">                                        JFXUtil.stackPaneClip(stackPane1);</span>
+<span class="nc" id="L1103">                                    });</span>
+<span class="nc" id="L1104">                                });</span>
+<span class="nc" id="L1105">                                delay.play();</span>
 
                                 // Add ImageView directly to stackPane
-<span class="nc" id="L1111">                                stackPane1.getChildren().add(imageView);</span>
-<span class="nc" id="L1112">                                stackPane1.getChildren().addAll(btnArrowLeft, btnArrowRight);</span>
+<span class="nc" id="L1108">                                stackPane1.getChildren().add(imageView);</span>
+<span class="nc" id="L1109">                                stackPane1.getChildren().addAll(btnArrowLeft, btnArrowRight);</span>
 
                                 // Align buttons on top
-<span class="nc" id="L1115">                                StackPane.setAlignment(btnArrowLeft, Pos.CENTER_LEFT);</span>
-<span class="nc" id="L1116">                                StackPane.setAlignment(btnArrowRight, Pos.CENTER_RIGHT);</span>
+<span class="nc" id="L1112">                                StackPane.setAlignment(btnArrowLeft, Pos.CENTER_LEFT);</span>
+<span class="nc" id="L1113">                                StackPane.setAlignment(btnArrowRight, Pos.CENTER_RIGHT);</span>
 
                                 // Optional: add some margin
-<span class="nc" id="L1119">                                StackPane.setMargin(btnArrowLeft, new Insets(0, 0, 0, 10));</span>
-<span class="nc" id="L1120">                                StackPane.setMargin(btnArrowRight, new Insets(0, 10, 0, 0));</span>
+<span class="nc" id="L1116">                                StackPane.setMargin(btnArrowLeft, new Insets(0, 0, 0, 10));</span>
+<span class="nc" id="L1117">                                StackPane.setMargin(btnArrowRight, new Insets(0, 10, 0, 0));</span>
 
-<span class="nc" id="L1122">                            } else {</span>
+<span class="nc" id="L1119">                            } else {</span>
                                 // ----- PDF VIEW -----
-<span class="nc" id="L1124">                                JFXUtil.PDFViewConfig(filePath2, stackPane1, btnArrowLeft, btnArrowRight, ldstackPaneWidth, ldstackPaneHeight);</span>
+<span class="nc" id="L1121">                                JFXUtil.PDFViewConfig(filePath2, stackPane1, btnArrowLeft, btnArrowRight, ldstackPaneWidth, ldstackPaneHeight);</span>
                             }
-<span class="nc" id="L1126">                        } else {</span>
-<span class="nc" id="L1127">                            imageView.setImage(null);</span>
+<span class="nc" id="L1123">                        } else {</span>
+<span class="nc" id="L1124">                            imageView.setImage(null);</span>
                         }
 
-<span class="nc" id="L1130">                    } catch (Exception e) {</span>
-<span class="nc" id="L1131">                        imageView.setImage(null);</span>
+<span class="nc" id="L1127">                    } catch (Exception e) {</span>
+<span class="nc" id="L1128">                        imageView.setImage(null);</span>
                     }
                 }
-<span class="nc" id="L1134">            } else {</span>
-<span class="nc bnc" id="L1135" title="All 2 branches missed.">                if (!lbloadImage) {</span>
-<span class="nc" id="L1136">                    imageView.setImage(null);</span>
+<span class="nc" id="L1131">            } else {</span>
+<span class="nc bnc" id="L1132" title="All 2 branches missed.">                if (!lbloadImage) {</span>
+<span class="nc" id="L1133">                    imageView.setImage(null);</span>
                     // Clear previous content
-<span class="nc" id="L1138">                    stackPane1.getChildren().clear();</span>
+<span class="nc" id="L1135">                    stackPane1.getChildren().clear();</span>
                     // Add ImageView directly to stackPane
-<span class="nc" id="L1140">                    stackPane1.getChildren().add(imageView);</span>
-<span class="nc" id="L1141">                    stackPane1.getChildren().addAll(btnArrowLeft, btnArrowRight);</span>
-<span class="nc" id="L1142">                    Platform.runLater(() -&gt; JFXUtil.stackPaneClip(stackPane1));</span>
-<span class="nc" id="L1143">                    pnAttachment = 0;</span>
+<span class="nc" id="L1137">                    stackPane1.getChildren().add(imageView);</span>
+<span class="nc" id="L1138">                    stackPane1.getChildren().addAll(btnArrowLeft, btnArrowRight);</span>
+<span class="nc" id="L1139">                    Platform.runLater(() -&gt; JFXUtil.stackPaneClip(stackPane1));</span>
+<span class="nc" id="L1140">                    pnAttachment = 0;</span>
                 }
             }
-<span class="nc" id="L1146">        } catch (Exception ex) {</span>
+<span class="nc" id="L1143">        } catch (Exception ex) {</span>
         }
-<span class="nc" id="L1148">    }</span>
+<span class="nc" id="L1145">    }</span>
     
     private void initStackPaneListener() {
-<span class="nc" id="L1151">        stackPane1.widthProperty().addListener((observable, oldValue, newWidth) -&gt; {</span>
-<span class="nc" id="L1152">            double computedWidth = newWidth.doubleValue();</span>
-<span class="nc" id="L1153">            ldstackPaneWidth = computedWidth;</span>
+<span class="nc" id="L1148">        stackPane1.widthProperty().addListener((observable, oldValue, newWidth) -&gt; {</span>
+<span class="nc" id="L1149">            double computedWidth = newWidth.doubleValue();</span>
+<span class="nc" id="L1150">            ldstackPaneWidth = computedWidth;</span>
 
-<span class="nc" id="L1155">        });</span>
-<span class="nc" id="L1156">        stackPane1.heightProperty().addListener((observable, oldValue, newHeight) -&gt; {</span>
-<span class="nc" id="L1157">            double computedHeight = newHeight.doubleValue();</span>
-<span class="nc" id="L1158">            ldstackPaneHeight = computedHeight;</span>
-<span class="nc" id="L1159">            loadTableAttachment();</span>
-<span class="nc" id="L1160">            loadRecordAttachment(true);</span>
-<span class="nc" id="L1161">            initAttachmentsGrid();</span>
-<span class="nc" id="L1162">        });</span>
-<span class="nc" id="L1163">    }</span>
+<span class="nc" id="L1152">        });</span>
+<span class="nc" id="L1153">        stackPane1.heightProperty().addListener((observable, oldValue, newHeight) -&gt; {</span>
+<span class="nc" id="L1154">            double computedHeight = newHeight.doubleValue();</span>
+<span class="nc" id="L1155">            ldstackPaneHeight = computedHeight;</span>
+<span class="nc" id="L1156">            loadTableAttachment();</span>
+<span class="nc" id="L1157">            loadRecordAttachment(true);</span>
+<span class="nc" id="L1158">            initAttachmentsGrid();</span>
+<span class="nc" id="L1159">        });</span>
+<span class="nc" id="L1160">    }</span>
 
     private void initAttachmentPreviewPane() {
-<span class="nc" id="L1166">        stackPane1.layoutBoundsProperty().addListener((observable, oldBounds, newBounds) -&gt; {</span>
-<span class="nc" id="L1167">            stackPane1.setClip(new javafx.scene.shape.Rectangle(</span>
-<span class="nc" id="L1168">                    newBounds.getMinX(),</span>
-<span class="nc" id="L1169">                    newBounds.getMinY(),</span>
-<span class="nc" id="L1170">                    newBounds.getWidth(),</span>
-<span class="nc" id="L1171">                    newBounds.getHeight()</span>
+<span class="nc" id="L1163">        stackPane1.layoutBoundsProperty().addListener((observable, oldBounds, newBounds) -&gt; {</span>
+<span class="nc" id="L1164">            stackPane1.setClip(new javafx.scene.shape.Rectangle(</span>
+<span class="nc" id="L1165">                    newBounds.getMinX(),</span>
+<span class="nc" id="L1166">                    newBounds.getMinY(),</span>
+<span class="nc" id="L1167">                    newBounds.getWidth(),</span>
+<span class="nc" id="L1168">                    newBounds.getHeight()</span>
             ));
-<span class="nc" id="L1173">        });</span>
-<span class="nc" id="L1174">        imageView.setOnScroll((ScrollEvent event) -&gt; {</span>
-<span class="nc" id="L1175">            double delta = event.getDeltaY();</span>
-<span class="nc bnc" id="L1176" title="All 2 branches missed.">            scaleFactor = Math.max(0.5, Math.min(scaleFactor * (delta &gt; 0 ? 1.1 : 0.9), 5.0));</span>
-<span class="nc" id="L1177">            imageView.setScaleX(scaleFactor);</span>
-<span class="nc" id="L1178">            imageView.setScaleY(scaleFactor);</span>
-<span class="nc" id="L1179">        });</span>
+<span class="nc" id="L1170">        });</span>
+<span class="nc" id="L1171">        imageView.setOnScroll((ScrollEvent event) -&gt; {</span>
+<span class="nc" id="L1172">            double delta = event.getDeltaY();</span>
+<span class="nc bnc" id="L1173" title="All 2 branches missed.">            scaleFactor = Math.max(0.5, Math.min(scaleFactor * (delta &gt; 0 ? 1.1 : 0.9), 5.0));</span>
+<span class="nc" id="L1174">            imageView.setScaleX(scaleFactor);</span>
+<span class="nc" id="L1175">            imageView.setScaleY(scaleFactor);</span>
+<span class="nc" id="L1176">        });</span>
 
-<span class="nc" id="L1181">        imageView.setOnMousePressed((MouseEvent event) -&gt; {</span>
-<span class="nc" id="L1182">            mouseAnchorX = event.getSceneX() - imageView.getTranslateX();</span>
-<span class="nc" id="L1183">            mouseAnchorY = event.getSceneY() - imageView.getTranslateY();</span>
-<span class="nc" id="L1184">        });</span>
+<span class="nc" id="L1178">        imageView.setOnMousePressed((MouseEvent event) -&gt; {</span>
+<span class="nc" id="L1179">            mouseAnchorX = event.getSceneX() - imageView.getTranslateX();</span>
+<span class="nc" id="L1180">            mouseAnchorY = event.getSceneY() - imageView.getTranslateY();</span>
+<span class="nc" id="L1181">        });</span>
 
-<span class="nc" id="L1186">        imageView.setOnMouseDragged((MouseEvent event) -&gt; {</span>
-<span class="nc" id="L1187">            double translateX = event.getSceneX() - mouseAnchorX;</span>
-<span class="nc" id="L1188">            double translateY = event.getSceneY() - mouseAnchorY;</span>
-<span class="nc" id="L1189">            imageView.setTranslateX(translateX);</span>
-<span class="nc" id="L1190">            imageView.setTranslateY(translateY);</span>
-<span class="nc" id="L1191">        });</span>
+<span class="nc" id="L1183">        imageView.setOnMouseDragged((MouseEvent event) -&gt; {</span>
+<span class="nc" id="L1184">            double translateX = event.getSceneX() - mouseAnchorX;</span>
+<span class="nc" id="L1185">            double translateY = event.getSceneY() - mouseAnchorY;</span>
+<span class="nc" id="L1186">            imageView.setTranslateX(translateX);</span>
+<span class="nc" id="L1187">            imageView.setTranslateY(translateY);</span>
+<span class="nc" id="L1188">        });</span>
 
-<span class="nc" id="L1193">        stackPane1.widthProperty().addListener((observable, oldValue, newWidth) -&gt; {</span>
-<span class="nc" id="L1194">            double computedWidth = newWidth.doubleValue();</span>
-<span class="nc" id="L1195">            ldstackPaneWidth = computedWidth;</span>
+<span class="nc" id="L1190">        stackPane1.widthProperty().addListener((observable, oldValue, newWidth) -&gt; {</span>
+<span class="nc" id="L1191">            double computedWidth = newWidth.doubleValue();</span>
+<span class="nc" id="L1192">            ldstackPaneWidth = computedWidth;</span>
 
-<span class="nc" id="L1197">        });</span>
-<span class="nc" id="L1198">        stackPane1.heightProperty().addListener((observable, oldValue, newHeight) -&gt; {</span>
-<span class="nc" id="L1199">            double computedHeight = newHeight.doubleValue();</span>
-<span class="nc" id="L1200">            ldstackPaneHeight = computedHeight;</span>
+<span class="nc" id="L1194">        });</span>
+<span class="nc" id="L1195">        stackPane1.heightProperty().addListener((observable, oldValue, newHeight) -&gt; {</span>
+<span class="nc" id="L1196">            double computedHeight = newHeight.doubleValue();</span>
+<span class="nc" id="L1197">            ldstackPaneHeight = computedHeight;</span>
 
             //Placed to get height and width of stack pane in computed size before loading the image
-<span class="nc" id="L1203">            initStackPaneListener();</span>
-<span class="nc" id="L1204">            initAttachmentsGrid();</span>
-<span class="nc" id="L1205">        });</span>
+<span class="nc" id="L1200">            initStackPaneListener();</span>
+<span class="nc" id="L1201">            initAttachmentsGrid();</span>
+<span class="nc" id="L1202">        });</span>
 
-<span class="nc" id="L1207">    }</span>
+<span class="nc" id="L1204">    }</span>
 
     private void initAttachmentsGrid() {
         /*FOCUS ON FIRST ROW*/
-<span class="nc" id="L1211">        JFXUtil.setColumnCenter(tblRowNoAttachment);</span>
-<span class="nc" id="L1212">        JFXUtil.setColumnLeft(tblFileNameAttachment);</span>
-<span class="nc" id="L1213">        JFXUtil.setColumnsIndexAndDisableReordering(tblAttachments);</span>
-<span class="nc" id="L1214">        tblAttachments.setItems(attachment_data);</span>
+<span class="nc" id="L1208">        JFXUtil.setColumnCenter(tblRowNoAttachment);</span>
+<span class="nc" id="L1209">        JFXUtil.setColumnLeft(tblFileNameAttachment);</span>
+<span class="nc" id="L1210">        JFXUtil.setColumnsIndexAndDisableReordering(tblAttachments);</span>
+<span class="nc" id="L1211">        tblAttachments.setItems(attachment_data);</span>
 
-<span class="nc bnc" id="L1216" title="All 4 branches missed.">        if (pnAttachment &lt; 0 || pnAttachment &gt;= attachment_data.size()) {</span>
-<span class="nc bnc" id="L1217" title="All 2 branches missed.">            if (!attachment_data.isEmpty()) {</span>
+<span class="nc bnc" id="L1213" title="All 4 branches missed.">        if (pnAttachment &lt; 0 || pnAttachment &gt;= attachment_data.size()) {</span>
+<span class="nc bnc" id="L1214" title="All 2 branches missed.">            if (!attachment_data.isEmpty()) {</span>
                 /* FOCUS ON FIRST ROW */
-<span class="nc" id="L1219">                tblAttachments.getSelectionModel().select(0);</span>
-<span class="nc" id="L1220">                tblAttachments.getFocusModel().focus(0);</span>
-<span class="nc" id="L1221">                pnAttachment = tblAttachments.getSelectionModel().getSelectedIndex();</span>
+<span class="nc" id="L1216">                tblAttachments.getSelectionModel().select(0);</span>
+<span class="nc" id="L1217">                tblAttachments.getFocusModel().focus(0);</span>
+<span class="nc" id="L1218">                pnAttachment = tblAttachments.getSelectionModel().getSelectedIndex();</span>
             }
-<span class="nc" id="L1223">        } else {</span>
+<span class="nc" id="L1220">        } else {</span>
             /* FOCUS ON THE ROW THAT pnRowDetail POINTS TO */
-<span class="nc" id="L1225">            tblAttachments.getSelectionModel().select(pnAttachment);</span>
-<span class="nc" id="L1226">            tblAttachments.getFocusModel().focus(pnAttachment);</span>
+<span class="nc" id="L1222">            tblAttachments.getSelectionModel().select(pnAttachment);</span>
+<span class="nc" id="L1223">            tblAttachments.getFocusModel().focus(pnAttachment);</span>
         }
 
-<span class="nc" id="L1229">    }</span>
+<span class="nc" id="L1226">    }</span>
 
     private void slideImage(int direction) {
-<span class="nc bnc" id="L1232" title="All 2 branches missed.">        if (attachment_data.size() &lt;= 0) {</span>
-<span class="nc" id="L1233">            return;</span>
+<span class="nc bnc" id="L1229" title="All 2 branches missed.">        if (attachment_data.size() &lt;= 0) {</span>
+<span class="nc" id="L1230">            return;</span>
         }
 
-<span class="nc" id="L1236">        currentIndex = pnAttachment;</span>
-<span class="nc" id="L1237">        int newIndex = currentIndex + direction;</span>
+<span class="nc" id="L1233">        currentIndex = pnAttachment;</span>
+<span class="nc" id="L1234">        int newIndex = currentIndex + direction;</span>
 
-<span class="nc bnc" id="L1239" title="All 4 branches missed.">        if (newIndex != -1 &amp;&amp; (newIndex &lt;= attachment_data.size() - 1)) {</span>
-<span class="nc" id="L1240">            ModelPOAttachment image = attachment_data.get(newIndex);</span>
-<span class="nc" id="L1241">            String filePath2 = &quot;D:\\GGC_Maven_Systems\\temp\\attachments\\&quot; + image.getIndex02();</span>
-<span class="nc" id="L1242">            TranslateTransition slideOut = new TranslateTransition(Duration.millis(300), imageView);</span>
-<span class="nc" id="L1243">            slideOut.setByX(direction * -400); // Move left or right</span>
+<span class="nc bnc" id="L1236" title="All 4 branches missed.">        if (newIndex != -1 &amp;&amp; (newIndex &lt;= attachment_data.size() - 1)) {</span>
+<span class="nc" id="L1237">            ModelPOAttachment image = attachment_data.get(newIndex);</span>
+<span class="nc" id="L1238">            String filePath2 = &quot;D:\\GGC_Maven_Systems\\temp\\attachments\\&quot; + image.getIndex02();</span>
+<span class="nc" id="L1239">            TranslateTransition slideOut = new TranslateTransition(Duration.millis(300), imageView);</span>
+<span class="nc" id="L1240">            slideOut.setByX(direction * -400); // Move left or right</span>
 
-<span class="nc" id="L1245">            tblAttachments.getFocusModel().focus(newIndex);</span>
-<span class="nc" id="L1246">            tblAttachments.getSelectionModel().select(newIndex);</span>
-<span class="nc" id="L1247">            pnAttachment = newIndex;</span>
-<span class="nc" id="L1248">            loadRecordAttachment(false);</span>
+<span class="nc" id="L1242">            tblAttachments.getFocusModel().focus(newIndex);</span>
+<span class="nc" id="L1243">            tblAttachments.getSelectionModel().select(newIndex);</span>
+<span class="nc" id="L1244">            pnAttachment = newIndex;</span>
+<span class="nc" id="L1245">            loadRecordAttachment(false);</span>
 
             // Create a transition animation
-<span class="nc" id="L1251">            slideOut.setOnFinished(event -&gt; {</span>
-<span class="nc" id="L1252">                imageView.setTranslateX(direction * 400);</span>
-<span class="nc" id="L1253">                TranslateTransition slideIn = new TranslateTransition(Duration.millis(300), imageView);</span>
-<span class="nc" id="L1254">                slideIn.setToX(0);</span>
-<span class="nc" id="L1255">                slideIn.play();</span>
+<span class="nc" id="L1248">            slideOut.setOnFinished(event -&gt; {</span>
+<span class="nc" id="L1249">                imageView.setTranslateX(direction * 400);</span>
+<span class="nc" id="L1250">                TranslateTransition slideIn = new TranslateTransition(Duration.millis(300), imageView);</span>
+<span class="nc" id="L1251">                slideIn.setToX(0);</span>
+<span class="nc" id="L1252">                slideIn.play();</span>
 
-<span class="nc" id="L1257">                loadRecordAttachment(true);</span>
-<span class="nc" id="L1258">            });</span>
+<span class="nc" id="L1254">                loadRecordAttachment(true);</span>
+<span class="nc" id="L1255">            });</span>
 
-<span class="nc" id="L1260">            slideOut.play();</span>
+<span class="nc" id="L1257">            slideOut.play();</span>
         }
-<span class="nc bnc" id="L1262" title="All 2 branches missed.">        if (isImageViewOutOfBounds(imageView, stackPane1)) {</span>
-<span class="nc" id="L1263">            resetImageBounds();</span>
+<span class="nc bnc" id="L1259" title="All 2 branches missed.">        if (isImageViewOutOfBounds(imageView, stackPane1)) {</span>
+<span class="nc" id="L1260">            resetImageBounds();</span>
         }
-<span class="nc" id="L1265">    }</span>
+<span class="nc" id="L1262">    }</span>
 
     private boolean isImageViewOutOfBounds(ImageView imageView, StackPane stackPane) {
-<span class="nc" id="L1268">        Bounds clipBounds = stackPane.getClip().getBoundsInParent();</span>
-<span class="nc" id="L1269">        Bounds imageBounds = imageView.getBoundsInParent();</span>
+<span class="nc" id="L1265">        Bounds clipBounds = stackPane.getClip().getBoundsInParent();</span>
+<span class="nc" id="L1266">        Bounds imageBounds = imageView.getBoundsInParent();</span>
 
-<span class="nc bnc" id="L1271" title="All 4 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
-<span class="nc bnc" id="L1272" title="All 2 branches missed.">                || imageBounds.getMinX() &gt; clipBounds.getMaxX()</span>
-<span class="nc bnc" id="L1273" title="All 2 branches missed.">                || imageBounds.getMaxY() &lt; clipBounds.getMinY()</span>
-<span class="nc" id="L1274">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
+<span class="nc bnc" id="L1268" title="All 4 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
+<span class="nc bnc" id="L1269" title="All 2 branches missed.">                || imageBounds.getMinX() &gt; clipBounds.getMaxX()</span>
+<span class="nc bnc" id="L1270" title="All 2 branches missed.">                || imageBounds.getMaxY() &lt; clipBounds.getMinY()</span>
+<span class="nc" id="L1271">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
     }
 
     private void resetImageBounds() {
-<span class="nc" id="L1278">        imageView.setScaleX(1.0);</span>
-<span class="nc" id="L1279">        imageView.setScaleY(1.0);</span>
-<span class="nc" id="L1280">        imageView.setTranslateX(0);</span>
-<span class="nc" id="L1281">        imageView.setTranslateY(0);</span>
-<span class="nc" id="L1282">        stackPane1.setAlignment(imageView, javafx.geometry.Pos.CENTER);</span>
-<span class="nc" id="L1283">    }</span>
+<span class="nc" id="L1275">        imageView.setScaleX(1.0);</span>
+<span class="nc" id="L1276">        imageView.setScaleY(1.0);</span>
+<span class="nc" id="L1277">        imageView.setTranslateX(0);</span>
+<span class="nc" id="L1278">        imageView.setTranslateY(0);</span>
+<span class="nc" id="L1279">        stackPane1.setAlignment(imageView, javafx.geometry.Pos.CENTER);</span>
+<span class="nc" id="L1280">    }</span>
 
     private void stackPaneClip() {
-<span class="nc" id="L1286">        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(</span>
-<span class="nc" id="L1287">                stackPane1.getWidth() - 8, // Subtract 10 for padding (5 on each side)</span>
-<span class="nc" id="L1288">                stackPane1.getHeight() - 8 // Subtract 10 for padding (5 on each side)</span>
+<span class="nc" id="L1283">        javafx.scene.shape.Rectangle clip = new javafx.scene.shape.Rectangle(</span>
+<span class="nc" id="L1284">                stackPane1.getWidth() - 8, // Subtract 10 for padding (5 on each side)</span>
+<span class="nc" id="L1285">                stackPane1.getHeight() - 8 // Subtract 10 for padding (5 on each side)</span>
         );
-<span class="nc" id="L1290">        clip.setArcWidth(8); // Optional: Rounded corners for aesthetics</span>
-<span class="nc" id="L1291">        clip.setArcHeight(8);</span>
-<span class="nc" id="L1292">        clip.setLayoutX(4); // Set padding offset for X</span>
-<span class="nc" id="L1293">        clip.setLayoutY(4); // Set padding offset for Y</span>
-<span class="nc" id="L1294">        stackPane1.setClip(clip);</span>
+<span class="nc" id="L1287">        clip.setArcWidth(8); // Optional: Rounded corners for aesthetics</span>
+<span class="nc" id="L1288">        clip.setArcHeight(8);</span>
+<span class="nc" id="L1289">        clip.setLayoutX(4); // Set padding offset for X</span>
+<span class="nc" id="L1290">        clip.setLayoutY(4); // Set padding offset for Y</span>
+<span class="nc" id="L1291">        stackPane1.setClip(clip);</span>
 
-<span class="nc" id="L1296">    }</span>
+<span class="nc" id="L1293">    }</span>
     private void initComboBoxes() {
-<span class="nc" id="L1298">        JFXUtil.initComboBoxCellDesignColor(&quot;#FF8201&quot;, cmbAttachmentType);</span>
-<span class="nc" id="L1299">        cmbAttachmentType.setItems(documentType);</span>
-<span class="nc" id="L1300">        cmbAttachmentType.setOnAction(event -&gt; {</span>
-<span class="nc bnc" id="L1301" title="All 2 branches missed.">            if (attachment_data.size() &gt; 0) {</span>
-<span class="nc" id="L1302">                int selectedIndex = cmbAttachmentType.getSelectionModel().getSelectedIndex();</span>
-<span class="nc" id="L1303">                po().TransactionAttachmentList(pnAttachment).getModel().setDocumentType(&quot;000&quot; + String.valueOf(selectedIndex));</span>
-<span class="nc" id="L1304">                cmbAttachmentType.getSelectionModel().select(selectedIndex);</span>
+<span class="nc" id="L1295">        JFXUtil.initComboBoxCellDesignColor(&quot;#FF8201&quot;, cmbAttachmentType);</span>
+<span class="nc" id="L1296">        cmbAttachmentType.setItems(documentType);</span>
+<span class="nc" id="L1297">        cmbAttachmentType.setOnAction(event -&gt; {</span>
+<span class="nc bnc" id="L1298" title="All 2 branches missed.">            if (attachment_data.size() &gt; 0) {</span>
+<span class="nc" id="L1299">                int selectedIndex = cmbAttachmentType.getSelectionModel().getSelectedIndex();</span>
+<span class="nc" id="L1300">                po().TransactionAttachmentList(pnAttachment).getModel().setDocumentType(&quot;000&quot; + String.valueOf(selectedIndex));</span>
+<span class="nc" id="L1301">                cmbAttachmentType.getSelectionModel().select(selectedIndex);</span>
             }
-<span class="nc" id="L1306">        });</span>
-<span class="nc" id="L1307">    }</span>
+<span class="nc" id="L1303">        });</span>
+<span class="nc" id="L1304">    }</span>
     public void loadTableDetailFromMain() {
         try {
-<span class="nc" id="L1310">            poJSON = new JSONObject();</span>
-<span class="nc bnc" id="L1311" title="All 4 branches missed.">            if (po().getEditMode() == EditMode.READY || po().getEditMode() == EditMode.UPDATE</span>
-<span class="nc bnc" id="L1312" title="All 2 branches missed.">                    || po().getEditMode() == EditMode.UPDATE) {</span>
-<span class="nc" id="L1313">                po().loadAttachments();</span>
+<span class="nc" id="L1307">            poJSON = new JSONObject();</span>
+<span class="nc bnc" id="L1308" title="All 4 branches missed.">            if (po().getEditMode() == EditMode.READY || po().getEditMode() == EditMode.UPDATE</span>
+<span class="nc bnc" id="L1309" title="All 2 branches missed.">                    || po().getEditMode() == EditMode.UPDATE) {</span>
+<span class="nc" id="L1310">                po().loadAttachments();</span>
 
-<span class="nc" id="L1315">                tfAttachmentNo.clear();</span>
-<span class="nc" id="L1316">                cmbAttachmentType.setItems(documentType);</span>
-<span class="nc" id="L1317">                imageView.setImage(null);</span>
-<span class="nc" id="L1318">                stackPaneClip();</span>
-<span class="nc" id="L1319">                Platform.runLater(() -&gt; {</span>
-<span class="nc" id="L1320">                    loadTableAttachment();</span>
-<span class="nc" id="L1321">                });</span>
+<span class="nc" id="L1312">                tfAttachmentNo.clear();</span>
+<span class="nc" id="L1313">                cmbAttachmentType.setItems(documentType);</span>
+<span class="nc" id="L1314">                imageView.setImage(null);</span>
+<span class="nc" id="L1315">                stackPaneClip();</span>
+<span class="nc" id="L1316">                Platform.runLater(() -&gt; {</span>
+<span class="nc" id="L1317">                    loadTableAttachment();</span>
+<span class="nc" id="L1318">                });</span>
             }
 
-<span class="nc" id="L1324">        } catch (SQLException | GuanzonException ex) {</span>
-<span class="nc" id="L1325">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L1321">        } catch (SQLException | GuanzonException ex) {</span>
+<span class="nc" id="L1322">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
         }
-<span class="nc" id="L1327">    }</span>
+<span class="nc" id="L1324">    }</span>
 
     /** Quantity in the item table: with decimals for LP / Monarch Food, whole elsewhere. */
     private String quantityText(double fnValue) {
-<span class="nc bnc" id="L1331" title="All 2 branches missed.">        return poProfile.isDecimalQuantity()</span>
-<span class="nc" id="L1332">                ? CustomCommonUtil.setIntegerValueToDecimalFormat(fnValue)</span>
-<span class="nc" id="L1333">                : CustomCommonUtil.setDecimalValueToIntegerFormat(fnValue);</span>
+<span class="nc bnc" id="L1328" title="All 2 branches missed.">        return poProfile.isDecimalQuantity()</span>
+<span class="nc" id="L1329">                ? CustomCommonUtil.setIntegerValueToDecimalFormat(fnValue)</span>
+<span class="nc" id="L1330">                : CustomCommonUtil.setDecimalValueToIntegerFormat(fnValue);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>
