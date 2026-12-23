@@ -235,6 +235,19 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
 
         //the engineering project is tagged when a new PO is saved
         String lsStatus = Master().getTransactionStatus();
+
+        //WI-0023 (SQ-BR-027): an edited confirmed PO may change how much of a quotation is ordered
+        if (PurchaseOrderStatus.CONFIRMED.equals(lsStatus)) {
+            try {
+                loJSON = SourceDocuments().updateQuotationStatus(lsStatus);
+            } catch (ParseException ex) {
+                loJSON = errorJSON(ex.getMessage());
+            }
+            if (!isSuccess(loJSON)) {
+                poGRider.rollbackTrans();
+                return loJSON;
+            }
+        }
         if (Master().getEditMode() == EditMode.ADDNEW
                 && generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
             loJSON = saveProjectTitle();

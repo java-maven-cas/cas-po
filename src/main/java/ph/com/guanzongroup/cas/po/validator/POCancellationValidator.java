@@ -12,7 +12,6 @@ import ph.com.guanzongroup.appdriver.iface.GValidator;
 import ph.com.guanzongroup.cas.invx.InvTransCons;
 import org.json.simple.JSONObject;
 import ph.com.guanzongroup.cas.po.status.POCancellationStatus;
-import ph.com.guanzongroup.cas.poqt.status.POQuotationRequestStatus;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
 
@@ -120,7 +119,8 @@ public class POCancellationValidator implements GValidator {
 //        }
         if (poMaster.getSourceNo() == null || poMaster.getSourceNo().isEmpty()) {
             poJSON.put("result", "error");
-            poJSON.put("message", "Bank Account is not set.");
+            //WI-0024 (F6): the message used to say "Bank Account is not set."
+            poJSON.put("message", "Purchase order is not set.");
             return poJSON;
         }
 
@@ -263,6 +263,24 @@ public class POCancellationValidator implements GValidator {
      * cas-purchasing StatusChangeValidator.validatePOCancellationStatChange, unchanged
      * (it compares against the PO Quotation Request status codes, as before).
      */
+    /**
+     * NOTE: kept as found - this rule used the PO Quotation Request codes of
+     * cas-purchasing (posted "5", returned "9"). WI-0022 changed the request's
+     * codes, so the old values are kept here and PO Cancellation behaves as
+     * before.
+     */
+    private static final class LegacyStatus {
+
+        static final String OPEN = "0";
+        static final String CONFIRMED = "1";
+        static final String CANCELLED = "3";
+        static final String VOID = "4";
+        static final String POSTED = "5";
+        static final String RETURNED = "9";
+
+        private LegacyStatus() {
+        }
+    }
     static JSONObject validateStatusChange(Model_PO_Cancellation_Master foMaster, String fsTranStat) {
         return validateStatusChange(foMaster.getTransactionStatus(), fsTranStat);
     }
@@ -275,34 +293,34 @@ public class POCancellationValidator implements GValidator {
             lsCurrStat = String.valueOf(lsCurrStat.getBytes()[0] - 64);
         }
         switch (fsTranStat) {
-            case POQuotationRequestStatus.CONFIRMED:
+            case LegacyStatus.CONFIRMED:
                 if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {
                     return statusError(loJson, "Transaction was already confirmed.");
-                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.OPEN)
-                        && !lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.RETURNED)) {
+                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.OPEN)
+                        && !lsCurrStat.equalsIgnoreCase(LegacyStatus.RETURNED)) {
                     return statusError(loJson, "Transaction confirmation failed! Please check transaction status.");
                 }
                 break;
-            case POQuotationRequestStatus.POSTED:
+            case LegacyStatus.POSTED:
                 if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {
                     return statusError(loJson, "Transaction was already posted.");
-                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.CONFIRMED)) {
+                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.CONFIRMED)) {
                     return statusError(loJson, "Transaction posting failed! Please check transaction status.");
                 }
                 break;
-            case POQuotationRequestStatus.CANCELLED:
+            case LegacyStatus.CANCELLED:
                 if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {
                     return statusError(loJson, "Transaction was already CANCELLED.");
-                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.CONFIRMED)
-                        && !lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.RETURNED)) {
+                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.CONFIRMED)
+                        && !lsCurrStat.equalsIgnoreCase(LegacyStatus.RETURNED)) {
                     return statusError(loJson, "Transaction CANCELLATION failed! Please check transaction status.");
                 }
                 break;
-            case POQuotationRequestStatus.VOID:
+            case LegacyStatus.VOID:
                 if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {
                     return statusError(loJson, "Transaction was already tagged VOID.");
-                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.OPEN)
-                        && !lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.RETURNED)) {
+                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.OPEN)
+                        && !lsCurrStat.equalsIgnoreCase(LegacyStatus.RETURNED)) {
                     return statusError(loJson, "Transaction tagging to VOID failed! Please check transaction status.");
                 }
                 break;

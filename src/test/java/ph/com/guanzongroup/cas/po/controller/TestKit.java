@@ -71,7 +71,7 @@ final class TestKit {
         return loRow;
     }
 
-    /** In-memory ResultSet: next, getString / getDouble / getDate / getObject by label, close. */
+    /** In-memory ResultSet: next, getString / getInt / getDouble / getDate / getObject by label, close. */
     @SafeVarargs
     static ResultSet rows(Map<String, Object>... faRows) {
         final List<Map<String, Object>> laRows = new ArrayList<>(Arrays.asList(faRows));
@@ -95,7 +95,12 @@ final class TestKit {
                             Object loValue = laRows.get(lnRow[0]).get((String) args[0]);
                             return loValue == null ? 0.0 : ((Number) loValue).doubleValue();
                         }
+                        case "getInt": {
+                            Object loValue = laRows.get(lnRow[0]).get((String) args[0]);
+                            return loValue == null ? 0 : ((Number) loValue).intValue();
+                        }
                         case "getDate":
+                        case "getTimestamp":
                         case "getObject":
                             return laRows.get(lnRow[0]).get((String) args[0]);
                         case "hashCode":

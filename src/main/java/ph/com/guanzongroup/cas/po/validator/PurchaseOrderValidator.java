@@ -25,6 +25,8 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
 import ph.com.guanzongroup.cas.po.utility.Results;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
+import ph.com.guanzongroup.cas.poqt.controller.QuotationOrders;
+import ph.com.guanzongroup.cas.poqt.status.POQuotationStatus;
 
 /**
  * Base validator for Purchase Order. Holds every Purchase Order business rule.
@@ -433,18 +435,17 @@ public abstract class PurchaseOrderValidator implements GValidator {
                 continue;
             }
 
-            JSONObject loJSON;
-            if (PurchaseOrderStatus.SourceCode.STOCKREQUEST.equals(loDetail.getSouceCode())) {
-                loJSON = validateStockRequestLine(loDetail);
-            } else if (PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode())) {
-                loJSON = validateQuotationNotOrdered(loDetail.getSouceNo());
-            } else {
-                loJSON = success();
-            }
-
+            //quotation lines are checked per quotation below (WI-0023 slice 4)
+            JSONObject loJSON = PurchaseOrderStatus.SourceCode.STOCKREQUEST.equals(loDetail.getSouceCode())
+                    ? validateStockRequestLine(loDetail) : success();
             if (!isSuccess(loJSON)) {
                 return loJSON;
             }
+        }
+
+        JSONObject loQuotations = validateQuotationLines();
+        if (!isSuccess(loQuotations)) {
+            return loQuotations;
         }
 
         //industry may add more source-line checks
@@ -505,8 +506,103 @@ public abstract class PurchaseOrderValidator implements GValidator {
     }
 
     /**
+     * WI-0023 slice 4 (SQ-BR-025, SQ-BR-026): this PO's lines of each
+     * quotation, for every status but CANCELLED and VOID (they only release
+     * what was ordered):
+     * <ul>
+     * <li>the quotation is Selected (2), or Posted (5, fully ordered);</li>
+     * <li>CONFIRMED: it has not expired;</li>
+     * <li>each item is an awarded item of it, and the PO's quantity is no more
+     * than the awarded quantity less what other POs (not cancelled or void)
+     * ordered.</li>
+     * </ul>
+     */
+    protected JSONObject validateQuotationLines() throws SQLException {
+        if (PurchaseOrderStatus.CANCELLED.equals(psTranStat) || PurchaseOrderStatus.VOID.equals(psTranStat)) {
+            return success();
+        }
+        java.util.Map<String, java.util.Map<String, Double>> laOrdered = new java.util.LinkedHashMap<>();
+        for (Model_PO_Detail loDetail : paDetail) {
+            if (!PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode()) || isEmpty(loDetail.getSouceNo())) {
+                continue;
+            }
+            laOrdered.computeIfAbsent(loDetail.getSouceNo(), k -> new java.util.LinkedHashMap<>())
+                    .merge(loDetail.getStockID() == null ? "" : loDetail.getStockID().trim(), num(loDetail.getQuantity()), Double::sum);
+        }
+
+        for (java.util.Map.Entry<String, java.util.Map<String, Double>> loQuotation : laOrdered.entrySet()) {
+            String lsQuotationNo = loQuotation.getKey();
+            ResultSet loRS = poGrider.executeQuery("SELECT cTranStat, dValidity FROM PO_Quotation_Master"
+                    + " WHERE sTransNox = " + SQLUtil.toSQL(lsQuotationNo));
+            if (loRS == null) {
+                throw new SQLException("Unable to check quotation " + lsQuotationNo + ".");
+            }
+            String lsStatus;
+            Date ldValidity;
+            try {
+                if (!loRS.next()) {
+                    return error("Quotation " + lsQuotationNo + " was not found.");
+                }
+                lsStatus = loRS.getString("cTranStat");
+                ldValidity = loRS.getDate("dValidity");
+            } finally {
+                loRS.close();
+            }
+            if (!POQuotationStatus.APPROVED.equals(lsStatus) && !POQuotationStatus.POSTED.equals(lsStatus)) {
+                return error("Quotation " + lsQuotationNo + " is no longer selected, so it cannot be ordered.");
+            }
+            if (PurchaseOrderStatus.CONFIRMED.equals(psTranStat) && isQuotationExpired(ldValidity)) {
+                return error("Quotation " + lsQuotationNo + " has expired and can no longer be ordered.");
+            }
+
+            QuotationOrders loOrders = loadQuotationOrders(lsQuotationNo);
+            for (java.util.Map.Entry<String, Double> loItem : loQuotation.getValue().entrySet()) {
+                String lsItem = itemLabel(loOrders, loItem.getKey());
+                if (!loOrders.isAwarded(loItem.getKey())) {
+                    return error(lsItem + " is not an awarded item of quotation " + lsQuotationNo + ".");
+                }
+                double lnRemaining = loOrders.getRemaining(loItem.getKey());
+                if (loItem.getValue() > lnRemaining + 0.00001) {
+                    return error("The quantity of " + lsItem + " (" + plain(loItem.getValue())
+                            + ") is more than what is left to order on quotation " + lsQuotationNo
+                            + " (" + plain(lnRemaining) + ").");
+                }
+            }
+        }
+        return success();
+    }
+
+    /** What other POs (not cancelled or void, this PO left out) ordered from the quotation. */
+    protected QuotationOrders loadQuotationOrders(String fsQuotationNo) throws SQLException {
+        return QuotationOrders.load(poGrider, fsQuotationNo, poMaster.getTransactionNo());
+    }
+
+    /** SQ-BR-025: the validity date is before the server date. */
+    private boolean isQuotationExpired(Date fdValidity) throws SQLException {
+        java.text.SimpleDateFormat loFormat = new java.text.SimpleDateFormat("yyyy-MM-dd");
+        return fdValidity == null || loFormat.format(fdValidity).compareTo(loFormat.format(poGrider.getServerDate())) < 0;
+    }
+
+    private static String itemLabel(QuotationOrders foOrders, String fsStockId) {
+        for (QuotationOrders.Line loLine : foOrders.getLines()) {
+            if (loLine.getStockId().equals(fsStockId) && !loLine.getDescription().isEmpty()) {
+                return loLine.getDescription();
+            }
+        }
+        return fsStockId;
+    }
+
+    private static String plain(double fnValue) {
+        return BigDecimal.valueOf(fnValue).stripTrailingZeros().toPlainString();
+    }
+
+    /**
      * A PO Quotation may feed only one confirmed/approved Purchase Order.
      * Returns success when no other PO uses the quotation.
+     *
+     * <p>
+     * NOTE: no longer used by cas-po since WI-0023 slice 4 (a quotation may
+     * feed several POs, up to what was awarded); kept because it is public.</p>
      */
     public JSONObject validateQuotationNotOrdered(String fsQuotationNo) throws SQLException {
         String lsSQL = "SELECT b.sSourceNo"

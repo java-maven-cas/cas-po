@@ -130,16 +130,16 @@ import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
     private static List&lt;ScreenEntry&gt; generalScreens() {
 <span class="fc" id="L131">        return Arrays.asList(</span>
 <span class="fc" id="L132">                ScreenEntry.of(PurchaseOrderGeneral_EntryController.class,</span>
-<span class="fc" id="L133">                        VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;,</span>
-<span class="fc" id="L134">                        INTEGSYS + &quot;PurchaseOrder_EntryController&quot;)</span>
+                        VIEWS + &quot;PurchaseOrderGeneral_Entry.fxml&quot;,
+                        INTEGSYS + &quot;PurchaseOrder_EntryController&quot;)
 <span class="fc" id="L135">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
 <span class="fc" id="L136">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
 <span class="fc" id="L137">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
 <span class="fc" id="L138">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
 <span class="fc" id="L139">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)),</span>
 <span class="fc" id="L140">                ScreenEntry.of(PurchaseOrderGeneral_ConfirmationController.class,</span>
-<span class="fc" id="L141">                        VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;,</span>
-<span class="fc" id="L142">                        INTEGSYS + &quot;PurchaseOrder_ConfirmationController&quot;)</span>
+                        VIEWS + &quot;PurchaseOrderGeneral_Confirmation.fxml&quot;,
+                        INTEGSYS + &quot;PurchaseOrder_ConfirmationController&quot;)
 <span class="fc" id="L143">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
 <span class="fc" id="L144">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
 <span class="fc" id="L145">                                ScreenAction.of(&quot;RETURN&quot;, &quot;Return&quot;),</span>
@@ -147,8 +147,8 @@ import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
 <span class="fc" id="L147">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
 <span class="fc" id="L148">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;)),</span>
 <span class="fc" id="L149">                ScreenEntry.of(PurchaseOrderGeneral_HistoryController.class,</span>
-<span class="fc" id="L150">                        VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;,</span>
-<span class="fc" id="L151">                        INTEGSYS + &quot;PurchaseOrder_HistoryController&quot;)</span>
+                        VIEWS + &quot;PurchaseOrderGeneral_History.fxml&quot;,
+                        INTEGSYS + &quot;PurchaseOrder_HistoryController&quot;)
 <span class="fc" id="L152">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;),</span>
 <span class="fc" id="L153">                                ScreenAction.of(&quot;RECEIVE&quot;, &quot;Receive (forward to Purchase Receiving)&quot;),</span>
 <span class="fc" id="L154">                                ScreenAction.of(&quot;ATTACH&quot;, &quot;Add / remove attachments&quot;))</span>
@@ -156,8 +156,8 @@ import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
 <span class="fc" id="L156">                        .withMonitors(&quot;Undelivered Purchase Order&quot;),</span>
                 //PO approval (approves confirmed POs) and the PO reports
 <span class="fc" id="L158">                ScreenEntry.of(PurchaseOrder_ApprovalController.class,</span>
-<span class="fc" id="L159">                        VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;,</span>
-<span class="fc" id="L160">                        INTEGSYS + &quot;PurchaseOrder_ApprovalController&quot;)</span>
+                        VIEWS + &quot;PurchaseOrder_Approval.fxml&quot;,
+                        INTEGSYS + &quot;PurchaseOrder_ApprovalController&quot;)
 <span class="fc" id="L161">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
 <span class="fc" id="L162">                                ScreenAction.of(&quot;APPROVE&quot;, &quot;Approve&quot;),</span>
 <span class="fc" id="L163">                                ScreenAction.of(&quot;DISAPPROVE&quot;, &quot;Disapprove&quot;),</span>
@@ -165,43 +165,52 @@ import ph.com.guanzongroup.appdriver.agent.screen.ScreenProvider;
 <span class="fc" id="L165">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
 <span class="fc" id="L166">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
 <span class="fc" id="L167">                ScreenEntry.of(PurchaseOrderReportsController.class,</span>
-<span class="fc" id="L168">                        VIEWS + &quot;PurchaseOrderReports.fxml&quot;,</span>
-<span class="fc" id="L169">                        INTEGSYS + &quot;PurchaseOrderReportsController&quot;)</span>
+                        VIEWS + &quot;PurchaseOrderReports.fxml&quot;,
+                        INTEGSYS + &quot;PurchaseOrderReportsController&quot;)
 <span class="fc" id="L170">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
                 //PO cancellation (cancels the undelivered quantity of approved POs)
 <span class="fc" id="L172">                ScreenEntry.of(POCancellation_EntryController.class,</span>
-<span class="fc" id="L173">                        VIEWS + &quot;POCancellation_Entry.fxml&quot;,</span>
-<span class="fc" id="L174">                        INTEGSYS + &quot;POCancellation_EntryController&quot;,</span>
-<span class="fc" id="L175">                        INTEGSYS + &quot;POCancellation_EntryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMonarch_Food&quot;)</span>
+                        VIEWS + &quot;POCancellation_Entry.fxml&quot;,
+                        INTEGSYS + &quot;POCancellation_EntryController&quot;,
+                        INTEGSYS + &quot;POCancellation_EntryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMonarch_Food&quot;)
 <span class="fc" id="L176">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
 <span class="fc" id="L177">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
 <span class="fc" id="L178">                ScreenEntry.of(POCancellation_ConfirmationController.class,</span>
-<span class="fc" id="L179">                        VIEWS + &quot;POCancellation_Confirmation.fxml&quot;,</span>
-<span class="fc" id="L180">                        INTEGSYS + &quot;POCancellation_ConfirmationController&quot;,</span>
-<span class="fc" id="L181">                        INTEGSYS + &quot;POCancellation_ConfirmationControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMonarch_Food&quot;)</span>
+                        VIEWS + &quot;POCancellation_Confirmation.fxml&quot;,
+                        INTEGSYS + &quot;POCancellation_ConfirmationController&quot;,
+                        INTEGSYS + &quot;POCancellation_ConfirmationControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMonarch_Food&quot;)
 <span class="fc" id="L182">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
 <span class="fc" id="L183">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
-<span class="fc" id="L184">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;)),</span>
+<span class="fc" id="L184">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L185">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
                 //the units' PO cancellation (integsys POCancellation_EntryControllerAppliance / Car / MC / MP, one screen);
                 //SP Car, SP MC, LP and Monarch Food's copies matched the General screens above
-<span class="fc" id="L187">                ScreenEntry.of(POCancellation_EntryControllerAppliance.class,</span>
-<span class="fc" id="L188">                        VIEWS + &quot;POCancellation_EntryAppliance.fxml&quot;,</span>
-<span class="fc" id="L189">                        INTEGSYS + &quot;POCancellation_EntryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_EntryControllerCar&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMP&quot;)</span>
-<span class="fc" id="L190">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
-<span class="fc" id="L191">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
-<span class="fc" id="L192">                ScreenEntry.of(POCancellation_ConfirmationControllerCar.class,</span>
-<span class="fc" id="L193">                        VIEWS + &quot;POCancellation_ConfirmationCar.fxml&quot;,</span>
-<span class="fc" id="L194">                        INTEGSYS + &quot;POCancellation_ConfirmationControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerCar&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMP&quot;)</span>
-<span class="fc" id="L195">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
-<span class="fc" id="L196">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
-<span class="fc" id="L197">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;)),</span>
-<span class="fc" id="L198">                ScreenEntry.of(POCancellation_HistoryControllerAppliance.class,</span>
-<span class="fc" id="L199">                        VIEWS + &quot;POCancellation_HistoryAppliance.fxml&quot;,</span>
-<span class="fc" id="L200">                        INTEGSYS + &quot;POCancellation_HistoryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerCar&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMP&quot;),</span>
-<span class="fc" id="L201">                ScreenEntry.of(POCancellation_HistoryController.class,</span>
-<span class="fc" id="L202">                        VIEWS + &quot;POCancellation_History.fxml&quot;,</span>
-<span class="fc" id="L203">                        INTEGSYS + &quot;POCancellation_HistoryController&quot;,</span>
-<span class="fc" id="L204">                        INTEGSYS + &quot;POCancellation_HistoryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMonarch_Food&quot;));</span>
+<span class="fc" id="L188">                ScreenEntry.of(POCancellation_EntryControllerAppliance.class,</span>
+                        VIEWS + &quot;POCancellation_EntryAppliance.fxml&quot;,
+                        INTEGSYS + &quot;POCancellation_EntryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_EntryControllerCar&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMC&quot;, INTEGSYS + &quot;POCancellation_EntryControllerMP&quot;)
+<span class="fc" id="L191">                        .withActions(ScreenAction.of(&quot;NEW&quot;, &quot;New&quot;),</span>
+<span class="fc" id="L192">                                ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;)),</span>
+<span class="fc" id="L193">                ScreenEntry.of(POCancellation_ConfirmationControllerCar.class,</span>
+                        VIEWS + &quot;POCancellation_ConfirmationCar.fxml&quot;,
+                        INTEGSYS + &quot;POCancellation_ConfirmationControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerCar&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMC&quot;, INTEGSYS + &quot;POCancellation_ConfirmationControllerMP&quot;)
+<span class="fc" id="L196">                        .withActions(ScreenAction.of(&quot;UPDATE&quot;, &quot;Update&quot;),</span>
+<span class="fc" id="L197">                                ScreenAction.of(&quot;CONFIRM&quot;, &quot;Confirm&quot;),</span>
+<span class="fc" id="L198">                                ScreenAction.of(&quot;VOID&quot;, &quot;Void&quot;),</span>
+<span class="fc" id="L199">                                ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
+<span class="fc" id="L200">                ScreenEntry.of(POCancellation_HistoryControllerAppliance.class,</span>
+                        VIEWS + &quot;POCancellation_HistoryAppliance.fxml&quot;,
+                        INTEGSYS + &quot;POCancellation_HistoryControllerAppliance&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerCar&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMP&quot;)
+<span class="fc" id="L203">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
+<span class="fc" id="L204">                ScreenEntry.of(POCancellation_HistoryController.class,</span>
+                        VIEWS + &quot;POCancellation_History.fxml&quot;,
+                        INTEGSYS + &quot;POCancellation_HistoryController&quot;,
+                        INTEGSYS + &quot;POCancellation_HistoryControllerCar_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerLP_Food&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMC_SP&quot;, INTEGSYS + &quot;POCancellation_HistoryControllerMonarch_Food&quot;)
+<span class="fc" id="L208">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)),</span>
+                //WI-0024 slice 4: the PO cancellation reports (Others &gt; Reports; menu WI-0024-01-report-menu.sql)
+<span class="fc" id="L210">                ScreenEntry.of(POCancellationReportController.class,</span>
+                        VIEWS + &quot;POCancellationReport.fxml&quot;,
+                        INTEGSYS + &quot;POCancellationReportController&quot;)
+<span class="fc" id="L213">                        .withActions(ScreenAction.of(&quot;PRINT&quot;, &quot;Print&quot;)));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

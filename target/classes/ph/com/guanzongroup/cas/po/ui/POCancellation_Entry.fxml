@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <?import javafx.scene.layout.Region?>
-<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?><?import javafx.geometry.Insets?><?import javafx.scene.control.Button?><?import javafx.scene.control.DatePicker?><?import javafx.scene.control.Label?><?import javafx.scene.control.Pagination?><?import javafx.scene.control.TableColumn?><?import javafx.scene.control.TableView?><?import javafx.scene.control.TextArea?><?import javafx.scene.control.TextField?><?import javafx.scene.effect.Blend?><?import javafx.scene.layout.AnchorPane?><?import javafx.scene.layout.BorderPane?><?import javafx.scene.layout.ColumnConstraints?><?import javafx.scene.layout.GridPane?><?import javafx.scene.layout.HBox?><?import javafx.scene.layout.RowConstraints?><?import javafx.scene.layout.StackPane?><?import javafx.scene.layout.VBox?><?import javafx.scene.text.Font?><AnchorPane xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:id="apMainAnchor" prefHeight="789.0" stylesheets="@../css/Tables.css">
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?><?import javafx.geometry.Insets?><?import javafx.scene.control.Button?><?import javafx.scene.control.DatePicker?><?import javafx.scene.control.Label?><?import javafx.scene.control.Pagination?><?import javafx.scene.control.TableColumn?><?import javafx.scene.control.TableView?><?import javafx.scene.control.TextArea?><?import javafx.scene.control.TextField?><?import javafx.scene.effect.Blend?><?import javafx.scene.layout.AnchorPane?><?import javafx.scene.layout.BorderPane?><?import javafx.scene.layout.ColumnConstraints?><?import javafx.scene.layout.GridPane?><?import javafx.scene.layout.HBox?><?import javafx.scene.layout.RowConstraints?><?import javafx.scene.layout.StackPane?><?import javafx.scene.layout.VBox?><?import javafx.scene.text.Font?><?import javafx.scene.image.ImageView?><?import javafx.scene.control.Tab?><?import javafx.scene.control.TabPane?><?import javafx.scene.control.ComboBox?><AnchorPane xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:id="apMainAnchor" prefHeight="789.0" stylesheets="@../css/Tables.css">
     <children>
         <StackPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
@@ -177,6 +177,10 @@
                         </AnchorPane>
                     </bottom>
                     <center>
+<TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE" BorderPane.alignment="CENTER">
+<tabs>
+<Tab fx:id="tabInformation" closable="false" text="Information">
+<content>
                         <AnchorPane fx:id="apCenter" BorderPane.alignment="CENTER" styleClass="screen-body">
                             <children>
                                 <HBox spacing="6.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
@@ -367,6 +371,9 @@
                                                                         <TableColumn fx:id="tblColDetailBarcode" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" sortable="false" text="Barcode"/>
                                                                         <TableColumn fx:id="tblColDetailDescription" maxWidth="1.7976931348623157E308" minWidth="-1.0" prefWidth="120.0" sortable="false" text="Description"/>
                                                                         <TableColumn fx:id="tblColDetailOrderQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Order Qty"/>
+                                                                        <TableColumn fx:id="tblColDetailReceivedQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Received"/>
+                                                                        <TableColumn fx:id="tblColDetailPOCancelQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Cancelled"/>
+                                                                        <TableColumn fx:id="tblColDetailOutstandingQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Outstanding"/>
                                                                         <TableColumn fx:id="tblColDetailCancelQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Cancel Qty"/>
                                                                         <TableColumn fx:id="tblColDetailCost" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="Cost"/>
                                                                         <TableColumn fx:id="tblColDetailTotal" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="Total "/>
@@ -436,7 +443,100 @@
                                 </HBox>
                             </children>
                         </AnchorPane>
-                    </center>
+                    </content>
+</Tab>
+<Tab fx:id="tabAttachments" closable="false" text="Attachments">
+<content>
+<AnchorPane minHeight="0.0" minWidth="0.0">
+<children>
+<GridPane hgap="8.0" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
+<columnConstraints>
+<ColumnConstraints hgrow="ALWAYS" percentWidth="30.0"/>
+<ColumnConstraints hgrow="ALWAYS" percentWidth="70.0"/>
+</columnConstraints>
+<rowConstraints>
+<RowConstraints vgrow="ALWAYS"/>
+</rowConstraints>
+<children>
+<VBox maxHeight="Infinity" minWidth="0.0" spacing="6.0" style="-fx-padding: 6 8 6 8;" styleClass="screen-card" GridPane.columnIndex="0">
+<children>
+<Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Attachments"/>
+<AnchorPane fx:id="apAttachments">
+<children>
+<GridPane hgap="8.0" vgap="4.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+<columnConstraints>
+<ColumnConstraints halignment="RIGHT" hgrow="NEVER" minWidth="110.0" prefWidth="110.0"/>
+<ColumnConstraints hgrow="ALWAYS" minWidth="80.0"/>
+</columnConstraints>
+<children>
+<Label minWidth="-Infinity" text="Attachment No" GridPane.rowIndex="0"/>
+<TextField fx:id="tfAttachmentNo" disable="true" maxWidth="Infinity" styleClass="DisabledTextField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+<Label minWidth="-Infinity" text="Attachment Type" GridPane.rowIndex="1"/>
+<ComboBox fx:id="cmbAttachmentType" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+</children>
+</GridPane>
+</children>
+</AnchorPane>
+<TableView fx:id="tblAttachments" maxHeight="Infinity" minHeight="120.0" VBox.vgrow="ALWAYS">
+<columns>
+<TableColumn fx:id="tblRowNoAttachment" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" sortable="false" style="-fx-font-size: 12;" text="No"/>
+<TableColumn fx:id="tblFileNameAttachment" editable="false" maxWidth="302.0" minWidth="-1.0" prefWidth="302.0" sortable="false" style="-fx-font-size: 12;" text="File Name"/>
+</columns>
+</TableView>
+<AnchorPane fx:id="apAttachmentButtons">
+<children>
+<HBox alignment="CENTER_RIGHT" spacing="8.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+<children>
+<Button fx:id="btnAddAttachment" mnemonicParsing="false" styleClass="button_process" text="Add">
+<graphic>
+<FontAwesomeIconView glyphName="PLUS"/>
+</graphic>
+</Button>
+<Button fx:id="btnRemoveAttachment" mnemonicParsing="false" styleClass="button_process" text="Remove">
+<graphic>
+<FontAwesomeIconView glyphName="TRASH"/>
+</graphic>
+</Button>
+<Button fx:id="btnDownloadAttachment" mnemonicParsing="false" styleClass="button_process" text="Download">
+<graphic>
+<FontAwesomeIconView glyphName="DOWNLOAD"/>
+</graphic>
+</Button>
+</children>
+</HBox>
+</children>
+</AnchorPane>
+</children>
+</VBox>
+<VBox maxHeight="Infinity" minWidth="0.0" spacing="6.0" style="-fx-padding: 6 8 6 8;" styleClass="screen-card" GridPane.columnIndex="1">
+<children>
+<Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Preview"/>
+<StackPane fx:id="stackPane1" maxHeight="Infinity" maxWidth="Infinity" minHeight="0.0" minWidth="0.0" style="-fx-background-color: #F7F8F9; -fx-border-color: #D5D8DD; -fx-border-radius: 6; -fx-background-radius: 6;" VBox.vgrow="ALWAYS">
+<children>
+<ImageView fx:id="imageView" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true"/>
+<Button fx:id="btnArrowLeft" mnemonicParsing="false" prefHeight="28.0" prefWidth="38.0" styleClass="button_process" StackPane.alignment="CENTER_LEFT">
+<graphic>
+<FontAwesomeIconView fill="WHITE" glyphName="ANGLE_LEFT" size="27.0"/>
+</graphic>
+</Button>
+<Button fx:id="btnArrowRight" mnemonicParsing="false" prefHeight="28.0" prefWidth="38.0" styleClass="button_process" StackPane.alignment="CENTER_RIGHT">
+<graphic>
+<FontAwesomeIconView fill="WHITE" glyphName="ANGLE_RIGHT" size="27.0"/>
+</graphic>
+</Button>
+</children>
+</StackPane>
+</children>
+</VBox>
+</children>
+</GridPane>
+</children>
+</AnchorPane>
+</content>
+</Tab>
+</tabs>
+</TabPane>
+</center>
                 </BorderPane>
             </children>
         </StackPane>

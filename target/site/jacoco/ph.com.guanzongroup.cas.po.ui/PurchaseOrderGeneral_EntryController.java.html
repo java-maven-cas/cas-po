@@ -289,7 +289,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L289">            initAll();</span>
 <span class="nc" id="L290">        } catch (ExceptionInInitializerError ex) {</span>
 <span class="nc" id="L291">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L292">        }</span>
 <span class="nc" id="L293">    }</span>
 
     private void loadRecordSearch() {
@@ -299,8 +299,8 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
     private void initAll() {
 <span class="nc" id="L301">        PurchaseOrderProfileView.apply(poProfile, lblBarcode, tfBarcode, lblDescription, tfDescription,</span>
-<span class="nc" id="L302">                lblBrand, tfBrand, lblModel, tfModel, lblCategory, tfCategory, lblMeasure, tfMeasure,</span>
-<span class="nc" id="L303">                lblVariant, tfVariant, chkbPreOwned);</span>
+                lblBrand, tfBrand, lblModel, tfModel, lblCategory, tfCategory, lblMeasure, tfMeasure,
+                lblVariant, tfVariant, chkbPreOwned);
 <span class="nc" id="L304">        initButtonsClickActions();</span>
 <span class="nc" id="L305">        initTextFieldFocus();</span>
 <span class="nc" id="L306">        initTextAreaFocus();</span>
@@ -370,13 +370,13 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L370" title="All 4 branches missed.">                    if (pnEditMode != EditMode.ADDNEW || pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L371">                        pnTblDetailRow = moveToNextRow(currentTable, focusedCell);</span>
                     }
-<span class="nc" id="L373">                    break;</span>
+                    break;
                 case UP:
 <span class="nc" id="L375">                    pnTblDetailRow = pnTblDetailRow;</span>
 <span class="nc bnc" id="L376" title="All 4 branches missed.">                    if (pnEditMode != EditMode.ADDNEW || pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L377">                        pnTblDetailRow = moveToPreviousRow(currentTable, focusedCell);</span>
                     }
-<span class="nc" id="L379">                    break;</span>
+                    break;
                 case DELETE:
 <span class="nc" id="L381">                    removeSelectedDetail();</span>
 <span class="nc" id="L382">                    event.consume();</span>
@@ -405,7 +405,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L405">            dpExpectedDlvrDate.setValue(CustomCommonUtil.parseDateStringToLocalDate(SQLUtil.dateFormat(po().Master().getExpectedDate(), SQLUtil.FORMAT_SHORT_DATE)));</span>
 <span class="nc" id="L406">            tfDiscountRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDiscount().doubleValue()));</span>
 <span class="nc" id="L407">            tfDiscountAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getAdditionalDiscount(), true));</span>
-<span class="nc" id="L408">            chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);</span>
+<span class="nc bnc" id="L408" title="All 2 branches missed.">            chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);</span>
 <span class="nc" id="L409">            chkbPreOwned.setSelected(po().Master().getPreOwned());</span>
 <span class="nc" id="L410">            tfAdvancePRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesPercentage().doubleValue()));</span>
 <span class="nc" id="L411">            tfAdvancePAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesAmount(), true));</span>
@@ -413,7 +413,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L413">            tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
 <span class="nc" id="L414">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L415">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L416">        }</span>
 
 <span class="nc" id="L418">    }</span>
 
@@ -435,7 +435,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L435">                    return;</span>
                 }
 <span class="nc" id="L437">                CustomCommonUtil.setDisable(PurchaseOrderStatus.SourceCode.POQUOTATION.equals(po().Detail(pnTblDetailRow).getSouceCode()),</span>
-<span class="nc" id="L438">                        tfRequestQuantity);</span>
+                        tfRequestQuantity);
 
 <span class="nc bnc" id="L440" title="All 2 branches missed.">                tfBarcode.setText(po().Detail(pnTblDetailRow).Inventory().getBarCode() != null ? po().Detail(pnTblDetailRow).Inventory().getBarCode() : &quot;&quot;);</span>
 <span class="nc bnc" id="L441" title="All 2 branches missed.">                tfDescription.setText(po().Detail(pnTblDetailRow).Inventory().getDescription() != null ? po().Detail(pnTblDetailRow).Inventory().getDescription() : &quot;&quot;);</span>
@@ -477,12 +477,12 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L478">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L479">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L480">        }</span>
 <span class="nc" id="L481">    }</span>
 
     private void initButtonsClickActions() {
 <span class="nc" id="L484">        List&lt;Button&gt; buttons = Arrays.asList(btnBrowse, btnNew, btnUpdate, btnSearch, btnSave, btnCancel,</span>
-<span class="nc" id="L485">                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnVoid, btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);</span>
+                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnVoid, btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);
 
 <span class="nc" id="L487">        buttons.forEach(button -&gt; button.setOnAction(this::handleButtonAction));</span>
 <span class="nc" id="L488">    }</span>
@@ -494,7 +494,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                 case &quot;btnBrowse&quot;:
 <span class="nc" id="L495">                    poJSON = po().SearchTransaction(&quot;&quot;,</span>
 <span class="nc" id="L496">                            po().Master().getSupplierID(),</span>
-<span class="nc" id="L497">                            &quot;&quot;,&quot;&quot;,1);</span>
+                            &quot;&quot;,&quot;&quot;,1);
 <span class="nc bnc" id="L498" title="All 2 branches missed.">                    if (!&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L499">                        tblVwStockRequest.getSelectionModel().clearSelection(pnTblDetailRow);</span>
 <span class="nc" id="L500">                        pnTblDetailRow = -1;</span>
@@ -507,7 +507,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L507" title="All 4 branches missed.">                        if (!tfCost.getText().isEmpty() &amp;&amp; !tfSupplier.getText().isEmpty()) {</span>
 <span class="nc" id="L508">                            loadTableMain();</span>
                         }
-<span class="nc" id="L510">                    } else {</span>
+                    } else {
 <span class="nc" id="L511">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
                     }
 <span class="nc" id="L513">                    break;</span>
@@ -532,7 +532,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L532">                        loadTableDetail();</span>
 <span class="nc" id="L533">                        loadTableDetailAndSelectedRow();</span>
 <span class="nc" id="L534">                        Platform.runLater(() -&gt; tfSupplier.requestFocus());</span>
-<span class="nc" id="L535">                    } else {</span>
+                    } else {
 <span class="nc" id="L536">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Warning&quot;, null);</span>
                     }
 <span class="nc" id="L538">                    break;</span>
@@ -551,13 +551,13 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L551" title="All 2 branches missed.">                    if (!tfSupplier.getText().isEmpty()) {</span>
 <span class="nc" id="L552">                        loadTableMain();</span>
                     }
-<span class="nc" id="L554">                    break;</span>
+                    break;
                 case &quot;btnSearch&quot;:
                     //the same search as Enter / F3 in the field
 <span class="nc bnc" id="L557" title="All 2 branches missed.">                    if (activeField != null) {</span>
 <span class="nc" id="L558">                        searchField(activeField.getId(), activeField.getText().trim());</span>
                     }
-<span class="nc" id="L560">                    break;</span>
+                    break;
                 case &quot;btnSave&quot;:
 <span class="nc bnc" id="L562" title="All 2 branches missed.">                    if (!ShowMessageFX.YesNo(null, psFormName, &quot;Are you sure you want to save?&quot;)) {</span>
 <span class="nc" id="L563">                        return;</span>
@@ -650,7 +650,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L650">                                po().setWithUI(true);</span>
 <span class="nc bnc" id="L651" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((poJSON = ScreenSignals.changed(po().ConfirmTransaction(&quot;&quot;))).get(&quot;result&quot;))) {</span>
 <span class="nc" id="L652">                                    ShowMessageFX.Information((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
-<span class="nc" id="L653">                                } else {</span>
+                                } else {
 <span class="nc" id="L654">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
 <span class="nc" id="L655">                                    return;</span>
                                 }
@@ -691,7 +691,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L691" title="All 2 branches missed.">                            if (!tfSupplier.getText().isEmpty()) {</span>
 <span class="nc" id="L692">                                loadTableMain();</span>
                             }
-<span class="nc" id="L694">                        } else {</span>
+                        } else {
 <span class="nc" id="L695">                            clearMasterFields();</span>
 <span class="nc" id="L696">                            clearDetailFields();</span>
 <span class="nc" id="L697">                            attachment_data.clear();</span>
@@ -713,13 +713,13 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L713">                        tblVwStockRequest.refresh();</span>
 <span class="nc" id="L714">                        main_data.get(pnTblMainRow).setIndex07(PurchaseOrderStatus.OPEN);</span>
                     }
-<span class="nc" id="L716">                    break;</span>
+                    break;
                 case &quot;btnPrint&quot;:
 <span class="nc" id="L718">                    poJSON = po().printTransaction(poProfile.getPrintType());</span>
 <span class="nc bnc" id="L719" title="All 2 branches missed.">                    if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L720">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
                     }
-<span class="nc" id="L722">                    break;</span>
+                    break;
                 case &quot;btnVoid&quot;:
                     //void a saved OPEN / RETURNED PO here too, not only on Confirmation (PO user test MC-21)
 <span class="nc bnc" id="L725" title="All 2 branches missed.">                    if (!ShowMessageFX.YesNo(null, psFormName, &quot;Are you sure you want to void transaction?&quot;)) {</span>
@@ -739,7 +739,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L739">                        loadTableDetail();</span>
 <span class="nc" id="L740">                        loadTableAttachment();</span>
                     }
-<span class="nc" id="L742">                    break;</span>
+                    break;
                 case &quot;btnRetrieve&quot;:
 <span class="nc bnc" id="L744" title="All 2 branches missed.">                    if (tfSupplier.getText().isEmpty()) {</span>
 <span class="nc" id="L745">                        ShowMessageFX.Warning(&quot;Invalid to retrieve stock request, supplier is empty.&quot;, psFormName, null);</span>
@@ -748,7 +748,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L748" title="All 4 branches missed.">                    if (!tfSupplier.getText().isEmpty() &amp;&amp; !tfSupplier.getText().isEmpty()) {</span>
 <span class="nc" id="L749">                        loadTableMain();</span>
                     }
-<span class="nc" id="L751">                    break;</span>
+                    break;
                 case &quot;btnTransHistory&quot;:
 <span class="nc bnc" id="L753" title="All 4 branches missed.">                    if (pnEditMode != EditMode.READY &amp;&amp; pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L754">                        ShowMessageFX.Warning(&quot;No transaction status history to load!&quot;, psFormName, null);</span>
@@ -763,23 +763,23 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L763">                    } catch (Exception ex) {</span>
 <span class="nc" id="L764">                        Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
 <span class="nc" id="L765">                        ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
-                    }
+<span class="nc" id="L766">                    }</span>
 <span class="nc" id="L767">                    break;</span>
                 case &quot;btnClose&quot;:
 <span class="nc bnc" id="L769" title="All 2 branches missed.">                    if (ShowMessageFX.YesNo(&quot;Are you sure you want to close this form?&quot;, psFormName, null)) {</span>
 <span class="nc bnc" id="L770" title="All 2 branches missed.">                        if (poOnClose != null) {</span>
 <span class="nc" id="L771">                            poOnClose.run();</span>
-<span class="nc" id="L772">                        } else {</span>
+                        } else {
 <span class="nc" id="L773">                            ((Stage) AnchorMain.getScene().getWindow()).close();</span>
                         }
                     }
-<span class="nc" id="L776">                    break;</span>
+                    break;
                     
                 case &quot;btnAddAttachment&quot;:
 <span class="nc" id="L779">                    fileChooser = new FileChooser();</span>
 <span class="nc" id="L780">                    fileChooser.setTitle(&quot;Choose Image&quot;);</span>
 <span class="nc" id="L781">                    fileChooser.getExtensionFilters().addAll(</span>
-<span class="nc" id="L782">                            new FileChooser.ExtensionFilter(&quot;Image Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;)</span>
+                            new FileChooser.ExtensionFilter(&quot;Image Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;)
                     );
 <span class="nc" id="L784">                    java.io.File selectedFile = fileChooser.showOpenDialog((Stage) btnAddAttachment.getScene().getWindow());</span>
 
@@ -810,7 +810,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L810">                                    ShowMessageFX.Warning(null, psFormName, &quot;PDF exceeds maximum allowed pages.&quot;);</span>
 <span class="nc" id="L811">                                    return;</span>
                                 }
-                            }
+<span class="nc bnc" id="L813" title="All 2 branches missed.">                            }</span>
                         }
 
 //                            int lnTempRow = JFXUtil.getDetailTempRow(attachment_data,  po().addAttachment(imgPath2), 3);
@@ -821,8 +821,8 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L821">                        loadTableAttachment();</span>
 <span class="nc" id="L822">                        tblAttachments.getFocusModel().focus(pnAttachment);</span>
 <span class="nc" id="L823">                        tblAttachments.getSelectionModel().select(pnAttachment);</span>
-                    }
-<span class="nc" id="L825">                    break;</span>
+<span class="nc" id="L824">                    }</span>
+                    break;
                 case &quot;btnRemoveAttachment&quot;: {
                     //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
                     //code removed table row -1 when nothing was selected, and kept pnAttachment on a
@@ -869,7 +869,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L869">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L870">        } catch (IOException ex) {</span>
 <span class="nc" id="L871">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L872">        }</span>
 <span class="nc" id="L873">    }</span>
     
     /**
@@ -901,7 +901,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L901">                    pnAttachment = Integer.parseInt(attachment_data.get(0).getIndex03());</span>
 <span class="nc" id="L902">                    loadRecordAttachment(true);</span>
                 }
-<span class="nc" id="L904">            } else {</span>
+            } else {
                 /* FOCUS ON THE ROW THAT pnAttachment POINTS TO */
 <span class="nc" id="L906">                JFXUtil.selectAndFocusRow(tblAttachments, lnTempRow);</span>
 <span class="nc" id="L907">                pnAttachment = Integer.parseInt(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex03());</span>
@@ -912,7 +912,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L913">        } catch (Exception ex) {</span>
 <span class="nc" id="L914">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, &quot;Unable to load the attachments&quot;, ex);</span>
-        }
+<span class="nc" id="L915">        }</span>
 
 <span class="nc bnc" id="L917" title="All 2 branches missed.">        if (attachment_data.isEmpty()) {</span>
 <span class="nc" id="L918">            Label loPlaceholder = new Label(&quot;NO RECORD TO LOAD&quot;);</span>
@@ -945,7 +945,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                         // in server
 <span class="nc bnc" id="L946" title="All 4 branches missed.">                        if (po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() != null &amp;&amp; !&quot;&quot;.equals(po().TransactionAttachmentList(pnAttachment).getModel().getImagePath())) {</span>
 <span class="nc" id="L947">                            filePath2 = po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
-<span class="nc" id="L948">                        } else {</span>
+                        } else {
 <span class="nc" id="L949">                            filePath2 = System.getProperty(&quot;sys.default.path.temp.attachments&quot;) + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
                         }
 
@@ -992,7 +992,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
 <span class="nc" id="L993">                    } catch (Exception e) {</span>
 <span class="nc" id="L994">                        imageView.setImage(null);</span>
-                    }
+<span class="nc" id="L995">                    }</span>
                 }
 <span class="nc" id="L997">            } else {</span>
 <span class="nc bnc" id="L998" title="All 2 branches missed.">                if (!lbloadImage) {</span>
@@ -1007,7 +1007,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                 }
             }
 <span class="nc" id="L1009">        } catch (Exception ex) {</span>
-        }
+<span class="nc" id="L1010">        }</span>
 <span class="nc" id="L1011">    }</span>
 
     /** Searchable-field marks, button shortcuts and the unsaved-changes guard. */
@@ -1084,7 +1084,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
     private void initTextFieldFocus() {
 <span class="nc" id="L1086">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfReferenceNo, tfDiscountRate, tfDiscountAmount,</span>
-<span class="nc" id="L1087">                tfAdvancePRate, tfAdvancePAmount, tfCost, tfOrderQuantity, tfDestination, tfSupplier, tfTerm);</span>
+                tfAdvancePRate, tfAdvancePAmount, tfCost, tfOrderQuantity, tfDestination, tfSupplier, tfTerm);
 <span class="nc" id="L1088">        loTxtField.forEach(tf -&gt; tf.focusedProperty().addListener(txtField_Focus));</span>
 
 <span class="nc" id="L1090">        tfBarcode.setOnMouseClicked(e -&gt; activeField = tfBarcode);</span>
@@ -1117,7 +1117,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L1117" title="All 2 branches missed.">            tfDestination.setText(lsName == null ? &quot;&quot; : lsName);</span>
 <span class="nc" id="L1118">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L1119">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L1120">        }</span>
 <span class="nc" id="L1121">    }</span>
 
     /** True while the screen shows the PO's supplier (the text listener must not clear it). */
@@ -1141,7 +1141,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1141">                pbShowingSupplier = true;</span>
                 try {
 <span class="nc bnc" id="L1143" title="All 2 branches missed.">                    tfSupplier.setText(lsName == null ? &quot;&quot; : lsName);</span>
-<span class="nc" id="L1144">                } finally {</span>
+                } finally {
 <span class="nc" id="L1145">                    pbShowingSupplier = false;</span>
                 }
 <span class="nc bnc" id="L1147" title="All 2 branches missed.">            } else if (&quot;tfTerm&quot;.equals(fsFieldId)) {</span>
@@ -1150,7 +1150,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L1151">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L1152">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L1153">        }</span>
 <span class="nc" id="L1154">    }</span>
 
     private void initTextAreaFocus() {
@@ -1208,7 +1208,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1208">                    tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
 <span class="nc" id="L1209">                    break;</span>
                 case &quot;tfOrderQuantity&quot;:
-                    break;
+<span class="nc" id="L1211">                    break;</span>
                 case &quot;tfCost&quot;:
 <span class="nc" id="L1213">                    lsValue = JFXUtil.removeComma(lsValue);</span>
 <span class="nc" id="L1214">                    poJSON = po().Detail(pnTblDetailRow).setUnitPrice(Double.valueOf(lsValue));</span>
@@ -1224,8 +1224,8 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                 case &quot;tfTerm&quot;:
 <span class="nc" id="L1225">                    leaveLookup(lsTextFieldID, lsValue);</span>
                     break;
-            }
-<span class="nc" id="L1228">        } else {</span>
+<span class="nc" id="L1227">            }</span>
+        } else {
 <span class="nc" id="L1229">            loTextField.selectAll();</span>
         }
 <span class="nc" id="L1231">    };</span>
@@ -1242,19 +1242,19 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                 case &quot;taRemarks&quot;:
 <span class="nc" id="L1243">                    po().Master().setRemarks(lsValue);</span>
                     break;
-            }
-<span class="nc" id="L1246">        } else {</span>
+<span class="nc" id="L1245">            }</span>
+        } else {
 <span class="nc" id="L1247">            loTextArea.selectAll();</span>
         }
 <span class="nc" id="L1249">    };</span>
 
     private void initTextFieldKeyPressed() {
 <span class="nc" id="L1252">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfAdvancePAmount, tfSupplier,</span>
-<span class="nc" id="L1253">                tfReferenceNo, tfTerm, tfDiscountRate, tfDiscountAmount, tfTotalAmount,</span>
-<span class="nc" id="L1254">                tfDestination, tfAdvancePRate,</span>
-<span class="nc" id="L1255">                tfBarcode, tfDescription, tfBrand, tfModel,</span>
-<span class="nc" id="L1256">                tfBO, tfRO,</span>
-<span class="nc" id="L1257">                tfCost, tfOrderQuantity);</span>
+                tfReferenceNo, tfTerm, tfDiscountRate, tfDiscountAmount, tfTotalAmount,
+                tfDestination, tfAdvancePRate,
+                tfBarcode, tfDescription, tfBrand, tfModel,
+                tfBO, tfRO,
+                tfCost, tfOrderQuantity);
 
 <span class="nc" id="L1259">        loTxtField.forEach(tf -&gt; tf.setOnKeyPressed(event -&gt; txtField_KeyPressed(event)));</span>
 <span class="nc" id="L1260">    }</span>
@@ -1347,10 +1347,10 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
         try {
 <span class="nc bnc" id="L1348" title="All 2 branches missed.">            if (fbNext) {</span>
 <span class="nc" id="L1349">                CommonUtils.SetNextFocus(foField);</span>
-<span class="nc" id="L1350">            } else {</span>
+            } else {
 <span class="nc" id="L1351">                CommonUtils.SetPreviousFocus(foField);</span>
             }
-<span class="nc" id="L1353">        } finally {</span>
+        } finally {
 <span class="nc" id="L1354">            pbMovingFocus = false;</span>
         }
 <span class="nc" id="L1356">    }</span>
@@ -1364,7 +1364,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1364">        String lsValue = &quot;&quot;;</span>
 <span class="nc bnc" id="L1365" title="All 2 branches missed.">        if (lsTxtField.getText() == null) {</span>
 <span class="nc" id="L1366">            lsValue = &quot;&quot;;</span>
-<span class="nc" id="L1367">        } else {</span>
+        } else {
 <span class="nc" id="L1368">            lsValue = lsTxtField.getText();</span>
         }
         try {
@@ -1480,7 +1480,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1480">        } catch (ExceptionInInitializerError | SQLException | CloneNotSupportedException | GuanzonException | NullPointerException ex) {</span>
 <span class="nc" id="L1481">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class</span>
 <span class="nc" id="L1482">                    .getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L1483">        }</span>
 <span class="nc" id="L1484">    }</span>
 
     private void setOrderQuantityToDetail(String fsValue) {
@@ -1519,7 +1519,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
         try {
 <span class="nc bnc" id="L1520" title="All 2 branches missed.">            if (PurchaseOrderStatus.SourceCode.POQUOTATION.equals(po().Detail(pnTblDetailRow).getSouceCode())) {</span>
 <span class="nc" id="L1521">                lnRequestQuantity = po().Detail(pnTblDetailRow).POQuotationDetail().getQuantity();</span>
-<span class="nc" id="L1522">            } else {</span>
+            } else {
 <span class="nc" id="L1523">                lnRequestQuantity = po().Detail(pnTblDetailRow).InvStockRequestDetail().getApproved();</span>
             }
 <span class="nc bnc" id="L1525" title="All 2 branches missed.">            if (!po().Detail(pnTblDetailRow).getSouceNo().isEmpty()) {</span>
@@ -1530,7 +1530,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L1531">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L1532">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L1533">        }</span>
 <span class="nc" id="L1534">        po().Detail(pnTblDetailRow).setQuantity(lnQuantity);</span>
 <span class="nc" id="L1535">        tfOrderQuantity.setText(poProfile.formatQuantity(po().Detail(pnTblDetailRow).getQuantity().doubleValue()));</span>
 <span class="nc" id="L1536">    }</span>
@@ -1568,7 +1568,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1568">        JFXUtil.setCommaFormatter(tfCost, tfDiscountAmount, tfAdvancePAmount);</span>
 <span class="nc bnc" id="L1569" title="All 2 branches missed.">        if (poProfile.isDecimalQuantity()) {</span>
 <span class="nc" id="L1570">            JFXUtil.setCommaFormatter(tfOrderQuantity); //LP, Monarch Food</span>
-<span class="nc" id="L1571">        } else {</span>
+        } else {
 <span class="nc" id="L1572">            CustomCommonUtil.inputIntegersOnly(tfOrderQuantity);</span>
         }
 <span class="nc" id="L1574">    }</span>
@@ -1599,10 +1599,10 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                     }
 <span class="nc bnc" id="L1600" title="All 4 branches missed.">                    if (selectedLocalDate.isBefore(transactionDate) &amp;&amp; !lsReferNo.isEmpty()) {</span>
 <span class="nc" id="L1601">                        boolean proceed = ShowMessageFX.YesNo(</span>
-<span class="nc" id="L1602">                                &quot;You are changing the transaction date\n&quot;</span>
+                                &quot;You are changing the transaction date\n&quot;
                                 + &quot;If YES, seek approval to proceed with the changed date.\n&quot;
                                 + &quot;If NO, the transaction date will be remain.&quot;,
-<span class="nc" id="L1605">                                psFormName, null</span>
+                                psFormName, null
                         );
 <span class="nc bnc" id="L1607" title="All 2 branches missed.">                        if (proceed) {</span>
 <span class="nc bnc" id="L1608" title="All 2 branches missed.">                            if (poApp.getUserLevel() &lt;= UserRight.ENCODER) {</span>
@@ -1619,7 +1619,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1619">                                    po().setApproving((String) poJSON.get(&quot;sUserIDxx&quot;));</span>
                                 }
                             }
-<span class="nc" id="L1622">                        } else {</span>
+                        } else {
 <span class="nc" id="L1623">                            approved = false;</span>
                         }
                     }
@@ -1636,10 +1636,10 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
 <span class="nc bnc" id="L1637" title="All 4 branches missed.">                    if (selectedLocalDate.isBefore(dateNow) &amp;&amp; !lsReferNo.isEmpty()) {</span>
 <span class="nc" id="L1638">                        boolean proceed = ShowMessageFX.YesNo(</span>
-<span class="nc" id="L1639">                                &quot;You selected a backdate with a reference number.\n\n&quot;</span>
+                                &quot;You selected a backdate with a reference number.\n\n&quot;
                                 + &quot;If YES, seek approval to proceed with the backdate.\n&quot;
                                 + &quot;If NO, the transaction date will be reset to today.&quot;,
-<span class="nc" id="L1642">                                &quot;Backdate Confirmation&quot;, null</span>
+                                &quot;Backdate Confirmation&quot;, null
                         );
 <span class="nc bnc" id="L1644" title="All 2 branches missed.">                        if (proceed) {</span>
 <span class="nc bnc" id="L1645" title="All 2 branches missed.">                            if (poApp.getUserLevel() &lt;= UserRight.ENCODER) {</span>
@@ -1663,7 +1663,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L1663" title="All 2 branches missed.">                if (approved) {</span>
 <span class="nc" id="L1664">                    po().Master().setTransactionDate(</span>
 <span class="nc" id="L1665">                            SQLUtil.toDate(selectedLocalDate.toString(), SQLUtil.FORMAT_SHORT_DATE));</span>
-<span class="nc" id="L1666">                } else {</span>
+                } else {
 <span class="nc bnc" id="L1667" title="All 2 branches missed.">                    if (pnEditMode == EditMode.ADDNEW) {</span>
 <span class="nc" id="L1668">                        dpTransactionDate.setValue(dateNow);</span>
 <span class="nc" id="L1669">                        po().Master().setTransactionDate(</span>
@@ -1708,7 +1708,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1708">        chkbPreOwned.setOnAction(event -&gt; {</span>
 <span class="nc bnc" id="L1709" title="All 2 branches missed.">            if (isEditing()) {</span>
 <span class="nc" id="L1710">                po().Master().setPreOwned(chkbPreOwned.isSelected());</span>
-<span class="nc" id="L1711">            } else {</span>
+            } else {
 <span class="nc" id="L1712">                chkbPreOwned.setSelected(po().Master().getPreOwned());</span>
             }
 <span class="nc" id="L1714">        });</span>
@@ -1721,7 +1721,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L1721" title="All 2 branches missed.">                    if (chkbAdvancePayment.isSelected()) {</span>
 <span class="nc" id="L1722">                        chkbAdvancePayment.setSelected(true);</span>
 <span class="nc" id="L1723">                        po().Master().setWithAdvPaym(true);</span>
-<span class="nc" id="L1724">                    } else {</span>
+                    } else {
 <span class="nc bnc" id="L1725" title="All 2 branches missed.">                        if (Double.parseDouble(tfAdvancePAmount.getText().replace(&quot;,&quot;, &quot;&quot;)) &gt; 0.0000</span>
 <span class="nc bnc" id="L1726" title="All 2 branches missed.">                                || Double.parseDouble(tfAdvancePRate.getText().replace(&quot;,&quot;, &quot;&quot;)) &gt; 0.00) {</span>
 <span class="nc bnc" id="L1727" title="All 2 branches missed.">                            if (ShowMessageFX.YesNo(&quot;An advance payment amount has already been entered. Are you sure you want to unselect it?&quot;, psFormName, null)) {</span>
@@ -1733,7 +1733,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1733">                                tfAdvancePAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesAmount(), true));</span>
 <span class="nc" id="L1734">                                po().computeNetTotal();</span>
 <span class="nc" id="L1735">                                tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
-<span class="nc" id="L1736">                            } else {</span>
+                            } else {
 <span class="nc" id="L1737">                                chkbAdvancePayment.setSelected(true);</span>
 <span class="nc" id="L1738">                                po().Master().setWithAdvPaym(true);</span>
 <span class="nc" id="L1739">                                return;</span>
@@ -1743,7 +1743,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1743">                            chkbAdvancePayment.setSelected(false);</span>
                         }
                     }
-<span class="nc" id="L1746">                } else {</span>
+                } else {
 <span class="nc" id="L1747">                    ShowMessageFX.Warning(&quot;Advance payment cannot be entered until the total amount is greater than 0.0000.&quot;, psFormName, null);</span>
 <span class="nc" id="L1748">                    po().Master().setWithAdvPaym(false);</span>
 <span class="nc" id="L1749">                    chkbAdvancePayment.setSelected(false);</span>
@@ -1770,7 +1770,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
 <span class="nc" id="L1771">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L1772">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-        }
+<span class="nc" id="L1773">        }</span>
 <span class="nc" id="L1774">    }</span>
     
 
@@ -1784,16 +1784,16 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1784">        psOldDate = &quot;&quot;;</span>
 <span class="nc" id="L1785">        CustomCommonUtil.setSelected(false, chkbAdvancePayment);</span>
 <span class="nc" id="L1786">        CustomCommonUtil.setText(&quot;&quot;, tfTransactionNo,</span>
-<span class="nc" id="L1787">                tfDestination, tfReferenceNo, tfTerm);</span>
+                tfDestination, tfReferenceNo, tfTerm);
 <span class="nc" id="L1788">        CustomCommonUtil.setText(&quot;0.0000&quot;, tfTotalAmount, tfAdvancePAmount, tfAdvancePRate,</span>
-<span class="nc" id="L1789">                tfDiscountAmount, tfDiscountRate, tfNetAmount);</span>
+                tfDiscountAmount, tfDiscountRate, tfNetAmount);
 <span class="nc" id="L1790">        imageView.setImage(null);</span>
 <span class="nc" id="L1791">        tfAttachmentNo.clear();</span>
 <span class="nc" id="L1792">    }</span>
 
     private void clearDetailFields() {
 <span class="nc" id="L1795">        CustomCommonUtil.setText(&quot;&quot;, tfBarcode, tfDescription, tfBrand, tfModel,</span>
-<span class="nc" id="L1796">                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass, tfAMC, tfVariant</span>
+                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass, tfAMC, tfVariant
         );
 <span class="nc" id="L1798">        CustomCommonUtil.setText(&quot;0&quot;, tfOrderQuantity, tfQOH, tfRequestQuantity, tfBO, tfRO, tfROQ);</span>
 <span class="nc" id="L1799">        tfCost.setText(&quot;0.0000&quot;);</span>
@@ -1818,7 +1818,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L1818" title="All 4 branches missed.">        btnTransHistory.setManaged(fnEditMode != EditMode.ADDNEW &amp;&amp; fnEditMode != EditMode.UNKNOWN);</span>
 <span class="nc bnc" id="L1819" title="All 2 branches missed.">        if (po().Master().getPrint().equals(&quot;1&quot;)) {</span>
 <span class="nc" id="L1820">            btnPrint.setText(&quot;Reprint&quot;);</span>
-<span class="nc" id="L1821">        } else {</span>
+        } else {
 <span class="nc" id="L1822">            btnPrint.setText(&quot;Print&quot;);</span>
         }
 <span class="nc bnc" id="L1824" title="All 2 branches missed.">        if (fnEditMode == EditMode.READY) {</span>
@@ -1846,12 +1846,12 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L1846" title="All 4 branches missed.">        boolean lbShow = (fnEditMode == EditMode.ADDNEW || fnEditMode == EditMode.UPDATE);</span>
         /*Master Fields */
 <span class="nc bnc" id="L1848" title="All 2 branches missed.">        CustomCommonUtil.setDisable(!lbShow,</span>
-<span class="nc" id="L1849">                dpTransactionDate, tfDestination, taRemarks,</span>
-<span class="nc" id="L1850">                dpExpectedDlvrDate, tfReferenceNo, tfTerm,</span>
-<span class="nc" id="L1851">                chkbAdvancePayment, chkbPreOwned);</span>
+                dpTransactionDate, tfDestination, taRemarks,
+                dpExpectedDlvrDate, tfReferenceNo, tfTerm,
+                chkbAdvancePayment, chkbPreOwned);
 
 <span class="nc" id="L1853">        CustomCommonUtil.setDisable(true, tfDiscountRate, tfDiscountAmount,</span>
-<span class="nc" id="L1854">                tfAdvancePRate, tfAdvancePAmount, tfOrderQuantity);</span>
+                tfAdvancePRate, tfAdvancePAmount, tfOrderQuantity);
 <span class="nc" id="L1855">        CustomCommonUtil.setDisable(true, itemFields());</span>
 
 <span class="nc bnc" id="L1857" title="All 2 branches missed.">        if (!tfReferenceNo.getText().isEmpty()) {</span>
@@ -1873,7 +1873,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                 }
 <span class="nc" id="L1874">            } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L1875">                Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-            }
+<span class="nc" id="L1876">            }</span>
         }
 <span class="nc bnc" id="L1878" title="All 2 branches missed.">        if (chkbAdvancePayment.isSelected()) {</span>
 <span class="nc bnc" id="L1879" title="All 2 branches missed.">            CustomCommonUtil.setDisable(!lbShow, tfAdvancePRate, tfAdvancePAmount);</span>
@@ -1915,11 +1915,11 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L1915">                                text(loRequest.get(&quot;sTransNox&quot;)),</span>
 <span class="nc" id="L1916">                                text(loRequest.get(&quot;total_details&quot;)),</span>
 <span class="nc" id="L1917">                                text(loRequest.get(&quot;sTransNox&quot;)),</span>
-<span class="nc" id="L1918">                                &quot;0&quot;,</span>
+                                &quot;0&quot;,
 <span class="nc" id="L1919">                                text(loRequest.get(&quot;request_type&quot;)),</span>
-<span class="nc" id="L1920">                                &quot;&quot;,</span>
-<span class="nc" id="L1921">                                &quot;&quot;));</span>
-                    }
+                                &quot;&quot;,
+                                &quot;&quot;));
+<span class="nc" id="L1922">                    }</span>
                 }
             }
 <span class="nc" id="L1925">        } catch (SQLException | GuanzonException ex) {</span>
@@ -1986,7 +1986,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
     private void initTableStockRequest() {
 <span class="nc bnc" id="L1987" title="All 4 branches missed.">        if (pnEditMode == EditMode.ADDNEW || pnEditMode == EditMode.UPDATE) {</span>
 <span class="nc" id="L1988">            tblVwStockRequest.setEditable(true);</span>
-<span class="nc" id="L1989">        } else {</span>
+        } else {
 <span class="nc" id="L1990">            tblVwStockRequest.setEditable(false);</span>
         }
 <span class="nc" id="L1992">        JFXUtil.setColumnCenter(tblRowNo, tblDate, tblReferenceNo, tblNoOfItems);</span>
@@ -2004,7 +2004,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
 <span class="nc bnc" id="L2005" title="All 4 branches missed.">                if (item == null || empty) {</span>
 <span class="nc" id="L2006">                    setStyle(&quot;&quot;);</span>
-<span class="nc" id="L2007">                } else {</span>
+                } else {
                     // Assuming empIndex05 corresponds to an employee status
 <span class="nc" id="L2009">                    String status = item.getIndex07(); // Replace with actual getter</span>
 <span class="nc bnc" id="L2010" title="All 2 branches missed.">                    switch (status) {</span>
@@ -2017,7 +2017,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2017">                    tblVwStockRequest.refresh();</span>
                 }
 <span class="nc" id="L2019">            }</span>
-<span class="nc" id="L2020">        });</span>
+        });
 <span class="nc" id="L2021">        tblVwOrderDetails.setRowFactory(tv -&gt; new TableRow&lt;ModelPurchaseOrderDetail&gt;() {</span>
             @Override
             protected void updateItem(ModelPurchaseOrderDetail item, boolean empty) {
@@ -2025,7 +2025,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 
 <span class="nc bnc" id="L2026" title="All 4 branches missed.">                if (item == null || empty) {</span>
 <span class="nc" id="L2027">                    setStyle(&quot;&quot;);</span>
-<span class="nc" id="L2028">                } else {</span>
+                } else {
 <span class="nc" id="L2029">                    String status = item.getIndex10(); // Replace with actual getter</span>
 <span class="nc bnc" id="L2030" title="All 2 branches missed.">                    switch (status) {</span>
                         case &quot;1&quot;:
@@ -2037,7 +2037,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2037">                    tblVwStockRequest.refresh();</span>
                 }
 <span class="nc" id="L2039">            }</span>
-<span class="nc" id="L2040">        });</span>
+        });
 <span class="nc" id="L2041">    }</span>
 
     private void loadTableDetail() {
@@ -2086,7 +2086,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2086">                                        status = &quot;1&quot;;</span>
                                     }
                                 }
-<span class="nc" id="L2089">                                break;</span>
+                                break;
                             case PurchaseOrderStatus.SourceCode.POQUOTATION:
 <span class="nc" id="L2091">                                lnRequestQuantity = po().Detail(lnCtr).POQuotationDetail().getQuantity();</span>
                                 break;
@@ -2097,11 +2097,11 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2097">                                orderDetail.Inventory().getBarCode(),</span>
 <span class="nc" id="L2098">                                orderDetail.Inventory().getDescription(),</span>
 <span class="nc" id="L2099">                                CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),</span>
-<span class="nc" id="L2100">                                &quot;0&quot;,</span>
+                                &quot;0&quot;,
 <span class="nc" id="L2101">                                quantityText(lnRequestQuantity),</span>
 <span class="nc" id="L2102">                                quantityText(orderDetail.getQuantity().doubleValue()),</span>
 <span class="nc" id="L2103">                                CustomCommonUtil.setIntegerValueToDecimalFormat(lnTotalAmount, true),</span>
-<span class="nc" id="L2104">                                status</span>
+                                status
                         ));
                     }
 <span class="nc" id="L2107">                    final double totalAmountFinal = grandTotalAmount;</span>
@@ -2199,7 +2199,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2199">                    } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L2200">                        Logger.getLogger(PurchaseOrderGeneral_EntryController.class</span>
 <span class="nc" id="L2201">                                .getName()).log(Level.SEVERE, null, ex);</span>
-                    }
+<span class="nc" id="L2202">                    }</span>
                 }
             }
 <span class="nc" id="L2205">        }</span>
@@ -2339,7 +2339,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L2340">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2341">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L2342">        }</span>
 <span class="nc" id="L2343">    }</span>
 
     private void pickDestination(Suggestion foPicked) {
@@ -2349,7 +2349,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L2350">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2351">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L2352">        }</span>
 <span class="nc" id="L2353">    }</span>
 
     private void pickTerm(Suggestion foPicked) {
@@ -2359,7 +2359,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L2360">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2361">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L2362">        }</span>
 <span class="nc" id="L2363">    }</span>
 
     private void pickProject(Suggestion foPicked) {
@@ -2369,7 +2369,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             }
 <span class="nc" id="L2370">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2371">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L2372">        }</span>
 <span class="nc" id="L2373">    }</span>
 
     /** Item picked in the barcode or description field of the current row. */
@@ -2383,7 +2383,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2383">                    : po().SelectBarcodeDescription(foPicked.getId(), pnTblDetailRow), foField);</span>
 <span class="nc" id="L2384">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2385">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L2386">        }</span>
 <span class="nc" id="L2387">    }</span>
 
     // ---- screen updates after a search or a pick (true: record loaded) ----
@@ -2491,8 +2491,8 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2491">                        loadTableDetail();</span>
 <span class="nc" id="L2492">                    } catch (GuanzonException | SQLException | CloneNotSupportedException ex) {</span>
 <span class="nc" id="L2493">                        Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-                    }
-<span class="nc" id="L2495">                } else {</span>
+<span class="nc" id="L2494">                    }</span>
+                } else {
 <span class="nc bnc" id="L2496" title="All 2 branches missed.">                    if (po().Master().getSupplierID().isEmpty()) {</span>
 <span class="nc" id="L2497">                        return false;</span>
                     } else {
@@ -2554,7 +2554,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2554">            } catch (ExceptionInInitializerError | SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2555">                Logger.getLogger(PurchaseOrderGeneral_EntryController.class</span>
 <span class="nc" id="L2556">                        .getName()).log(Level.SEVERE, null, ex);</span>
-            }
+<span class="nc" id="L2557">            }</span>
         }
 
 <span class="nc" id="L2560">        return true;</span>
@@ -2585,7 +2585,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2585">                                    main_data.get(pnTblMainRow).setIndex07(PurchaseOrderStatus.CONFIRMED);</span>
 <span class="nc" id="L2586">                                    selectTheExistedDetailFromMainTable();</span>
                                 }
-<span class="nc" id="L2588">                            } else {</span>
+                            } else {
 <span class="nc" id="L2589">                                ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
 
                             }
@@ -2593,7 +2593,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2593">                            Logger.getLogger(PurchaseOrderGeneral_EntryController.class</span>
 <span class="nc" id="L2594">                                    .getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L2595">                            ShowMessageFX.Warning(&quot;Error loading data: &quot; + ex.getMessage(), psFormName, null);</span>
-                        }
+<span class="nc" id="L2596">                        }</span>
                     }
 <span class="nc" id="L2598">                } else {</span>
 <span class="nc" id="L2599">                    ShowMessageFX.Warning(&quot;Can't allow to add this transaction if the company or supplier is empty.&quot;, psFormName, null);</span>
@@ -2628,7 +2628,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc bnc" id="L2628" title="All 2 branches missed.">            if (pnEditMode != EditMode.ADDNEW) {</span>
 <span class="nc bnc" id="L2629" title="All 2 branches missed.">                for (ModelPurchaseOrder master : main_data) {</span>
 <span class="nc bnc" id="L2630" title="All 2 branches missed.">                    master.setIndex07(existingDetailIds.contains(master.getIndex06()) ? PurchaseOrderStatus.CONFIRMED : PurchaseOrderStatus.OPEN);</span>
-                }
+<span class="nc" id="L2631">                }</span>
             }
 
 <span class="nc" id="L2634">            tblVwStockRequest.refresh();</span>
@@ -2696,7 +2696,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2696">        } catch (CloneNotSupportedException ex) {</span>
 <span class="nc" id="L2697">            Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L2698">            return;</span>
-        }
+<span class="nc" id="L2699">        }</span>
 <span class="nc bnc" id="L2700" title="All 2 branches missed.">        if (!&quot;success&quot;.equals(poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L2701">            ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
 <span class="nc" id="L2702">            return;</span>
@@ -2715,7 +2715,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
     private void focusDetail(TextField foField) {
 <span class="nc bnc" id="L2716" title="All 2 branches missed.">        if (pbFocusHeader) {</span>
 <span class="nc" id="L2717">            tfSupplier.requestFocus();</span>
-<span class="nc" id="L2718">        } else {</span>
+        } else {
 <span class="nc" id="L2719">            foField.requestFocus();</span>
         }
 <span class="nc" id="L2721">    }</span>
@@ -2736,16 +2736,16 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                     }
 <span class="nc bnc" id="L2737" title="All 4 branches missed.">                    if (isSourceNotEmpty &amp;&amp; !loShown.getText().isEmpty()) {</span>
 <span class="nc" id="L2738">                        focusDetail(tfOrderQuantity);</span>
-<span class="nc" id="L2739">                    } else {</span>
+                    } else {
 <span class="nc bnc" id="L2740" title="All 6 branches missed.">                        if (!loShown.getText().isEmpty() &amp;&amp; (pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW)) {</span>
 <span class="nc" id="L2741">                            focusDetail(tfOrderQuantity);</span>
-<span class="nc" id="L2742">                        } else {</span>
+                        } else {
 <span class="nc" id="L2743">                            focusDetail(loFirst);</span>
                         }
                     }
 <span class="nc" id="L2746">                } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L2747">                    Logger.getLogger(PurchaseOrderGeneral_EntryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-                }
+<span class="nc" id="L2748">                }</span>
             }
 
         }
@@ -2826,7 +2826,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2826">                tblAttachments.getFocusModel().focus(0);</span>
 <span class="nc" id="L2827">                pnAttachment = tblAttachments.getSelectionModel().getSelectedIndex();</span>
             }
-<span class="nc" id="L2829">        } else {</span>
+        } else {
             /* FOCUS ON THE ROW THAT pnRowDetail POINTS TO */
 <span class="nc" id="L2831">            tblAttachments.getSelectionModel().select(pnAttachment);</span>
 <span class="nc" id="L2832">            tblAttachments.getFocusModel().focus(pnAttachment);</span>
@@ -2874,10 +2874,10 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
 <span class="nc" id="L2874">        Bounds clipBounds = stackPane.getClip().getBoundsInParent();</span>
 <span class="nc" id="L2875">        Bounds imageBounds = imageView.getBoundsInParent();</span>
 
-<span class="nc bnc" id="L2877" title="All 4 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
+<span class="nc bnc" id="L2877" title="All 2 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
 <span class="nc bnc" id="L2878" title="All 2 branches missed.">                || imageBounds.getMinX() &gt; clipBounds.getMaxX()</span>
 <span class="nc bnc" id="L2879" title="All 2 branches missed.">                || imageBounds.getMaxY() &lt; clipBounds.getMinY()</span>
-<span class="nc" id="L2880">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
+<span class="nc bnc" id="L2880" title="All 2 branches missed.">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
     }
 
     private void resetImageBounds() {

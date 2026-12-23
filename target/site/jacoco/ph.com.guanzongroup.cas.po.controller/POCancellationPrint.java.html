@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationPrint.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">POCancellationPrint.java</span></div><h1>POCancellationPrint.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import static ph.com.guanzongroup.cas.po.controller.POCancellationReportLayout.label;
+import static ph.com.guanzongroup.cas.po.controller.POCancellationReportLayout.parameter;
+import static ph.com.guanzongroup.cas.po.controller.POCancellationReportLayout.text;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.design.JRDesignBand;
+import net.sf.jasperreports.engine.design.JRDesignField;
+import net.sf.jasperreports.engine.design.JRDesignSection;
+import net.sf.jasperreports.engine.design.JasperDesign;
+import net.sf.jasperreports.engine.type.HorizontalTextAlignEnum;
+import net.sf.jasperreports.engine.type.WhenNoDataTypeEnum;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.cas.po.status.POCancellationStatus;
+
+/**
+ * WI-0024 slice 4 (rules section 8; PC-BR-030, PC-FR-018): the PO
+ * cancellation printout.
+ *
+ * &lt;p&gt;
+ * Shows the header (cancellation and PO numbers, supplier, branch, industry,
+ * category, status, reason), the lines with their quantity, the PO line's
+ * price and the amount, and the total as saved (nothing is recomputed).
+ * Below them the encoder with the date and time it was entered, and the
+ * confirmer with the date and time from the status history (the latest
+ * active change to Confirmed). A step not yet done prints blank.&lt;/p&gt;
+ */
+public final class POCancellationPrint {
+
+    static final String TABLE = &quot;PO_Cancellation_Master&quot;;
+
+    /** One printed line. */
+<span class="fc" id="L46">    public static final class Line {</span>
+
+        int entryNo;
+<span class="fc" id="L49">        String orderNo = &quot;&quot;;</span>
+<span class="fc" id="L50">        String barcode = &quot;&quot;;</span>
+<span class="fc" id="L51">        String item = &quot;&quot;;</span>
+        double quantity;
+        double unitPrice;
+
+        public Integer getEntryNo() {
+<span class="fc" id="L56">            return entryNo;</span>
+        }
+
+        public String getOrderNo() {
+<span class="fc" id="L60">            return orderNo;</span>
+        }
+
+        public String getBarcode() {
+<span class="fc" id="L64">            return barcode;</span>
+        }
+
+        public String getItem() {
+<span class="fc" id="L68">            return item;</span>
+        }
+
+        public Double getQuantity() {
+<span class="fc" id="L72">            return quantity;</span>
+        }
+
+        public Double getUnitPrice() {
+<span class="fc" id="L76">            return unitPrice;</span>
+        }
+
+        public Double getAmount() {
+<span class="fc" id="L80">            return quantity * unitPrice;</span>
+        }
+    }
+
+    /** A signatory: name and when; both empty when the step is not done. */
+    public static final class Signatory {
+
+        final String name;
+        final String when;
+
+<span class="fc" id="L90">        Signatory(String fsName, String fsWhen) {</span>
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">            name = fsName == null ? &quot;&quot; : fsName;</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">            when = fsWhen == null ? &quot;&quot; : fsWhen;</span>
+<span class="fc" id="L93">        }</span>
+
+        public String getName() {
+<span class="fc" id="L96">            return name;</span>
+        }
+
+        public String getWhen() {
+<span class="fc" id="L100">            return when;</span>
+        }
+    }
+
+<span class="fc" id="L104">    private final Map&lt;String, Object&gt; paHeader = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L105">    private final List&lt;Line&gt; paLines = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L106">    private Signatory poEncoder = new Signatory(&quot;&quot;, &quot;&quot;);</span>
+<span class="fc" id="L107">    private Signatory poConfirmer = new Signatory(&quot;&quot;, &quot;&quot;);</span>
+
+<span class="fc" id="L109">    private POCancellationPrint() {</span>
+<span class="fc" id="L110">    }</span>
+
+    static String masterSQL(String fsTransNo) {
+<span class="fc" id="L113">        return &quot;SELECT a.sTransNox, a.dTransact, a.sSourceNo, a.sRemarksx, a.cTranStat, a.nTranTotl, a.sEntryByx, a.dEntryDte,&quot;</span>
+                + &quot; IFNULL(c.sCompnyNm, '') xSupplier, IFNULL(g.sBranchNm, '') xBranchNm, IFNULL(d.sDescript, '') xIndustry,&quot;
+                + &quot; IFNULL(j.sDescript, '') xCategory, IFNULL(o.sCompnyNm, '') xCompany&quot;
+                + &quot; FROM PO_Cancellation_Master a&quot;
+                + &quot; LEFT JOIN Client_Master c ON c.sClientID = a.sSupplier&quot;
+                + &quot; LEFT JOIN Branch g ON g.sBranchCd = a.sBranchCd&quot;
+                + &quot; LEFT JOIN Industry d ON d.sIndstCdx = a.sIndstCdx&quot;
+                + &quot; LEFT JOIN Category j ON j.sCategrCd = a.sCategrCd&quot;
+                + &quot; LEFT JOIN Company o ON o.sCompnyID = a.sCompnyID&quot;
+<span class="fc" id="L122">                + &quot; WHERE a.sTransNox = &quot; + SQLUtil.toSQL(fsTransNo);</span>
+    }
+
+    static String linesSQL(String fsTransNo) {
+<span class="fc" id="L126">        return &quot;SELECT b.nEntryNox, b.sOrderNox, b.sStockIDx, b.nQuantity, b.nUnitPrce,&quot;</span>
+                + &quot; IFNULL(i.sBarCodex, '') xBarCodex, IFNULL(i.sDescript, '') xDescript&quot;
+                + &quot; FROM PO_Cancellation_Detail b&quot;
+                + &quot; LEFT JOIN Inventory i ON i.sStockIDx = b.sStockIDx&quot;
+<span class="fc" id="L130">                + &quot; WHERE b.sTransNox = &quot; + SQLUtil.toSQL(fsTransNo)</span>
+                + &quot; ORDER BY b.nEntryNox&quot;;
+    }
+
+    /** The latest active change of the cancellation to the status (the user who made it, and when). */
+    static String historySQL(String fsTransNo, String fsStatus) {
+<span class="fc" id="L136">        return &quot;SELECT sModified, dModified FROM Transaction_Status_History&quot;</span>
+<span class="fc" id="L137">                + &quot; WHERE sTableNme = &quot; + SQLUtil.toSQL(TABLE)</span>
+<span class="fc" id="L138">                + &quot; AND sSourceNo = &quot; + SQLUtil.toSQL(fsTransNo)</span>
+<span class="fc" id="L139">                + &quot; AND cRefrStat = &quot; + SQLUtil.toSQL(fsStatus)</span>
+                + &quot; AND cTranStat = '1'&quot;
+                + &quot; ORDER BY dModified DESC LIMIT 1&quot;;
+    }
+
+    /** Confirmed, and Cancelled (a cancellation is reversed only from Confirmed). */
+    static boolean isConfirmed(String fsStatus) {
+<span class="fc bfc" id="L146" title="All 4 branches covered.">        return POCancellationStatus.CONFIRMED.equals(fsStatus) || POCancellationStatus.CANCELLED.equals(fsStatus);</span>
+    }
+
+    /** The status name in normal case (&quot;Confirmed&quot;); the code itself when unknown. */
+    public static String statusName(String fsStatus) {
+        try {
+<span class="fc" id="L152">            String lsName = POCancellationStatus.STATUS.get(Integer.parseInt(text(fsStatus)));</span>
+<span class="fc" id="L153">            return lsName.charAt(0) + lsName.substring(1).toLowerCase();</span>
+<span class="fc" id="L154">        } catch (RuntimeException ex) {</span>
+<span class="fc" id="L155">            return text(fsStatus);</span>
+        }
+    }
+
+    /** Loads a cancellation for printing. */
+    public static POCancellationPrint load(GRiderCAS foGRider, String fsTransNo) throws SQLException {
+<span class="fc" id="L161">        POCancellationPrint loPrint = new POCancellationPrint();</span>
+        String lsStatus;
+<span class="fc" id="L163">        ResultSet loRS = POCancellationReportLayout.query(foGRider, masterSQL(fsTransNo));</span>
+        try {
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (!loRS.next()) {</span>
+<span class="fc" id="L166">                throw new SQLException(&quot;PO cancellation &quot; + fsTransNo + &quot; was not found.&quot;);</span>
+            }
+<span class="fc" id="L168">            Map&lt;String, Object&gt; laHeader = loPrint.paHeader;</span>
+<span class="fc" id="L169">            laHeader.put(&quot;sCompanyName&quot;, text(loRS.getString(&quot;xCompany&quot;)));</span>
+<span class="fc" id="L170">            laHeader.put(&quot;sTransNox&quot;, text(loRS.getString(&quot;sTransNox&quot;)));</span>
+<span class="fc" id="L171">            laHeader.put(&quot;sTransact&quot;, POCancellationReportLayout.date(loRS.getDate(&quot;dTransact&quot;)));</span>
+<span class="fc" id="L172">            laHeader.put(&quot;sOrderNo&quot;, text(loRS.getString(&quot;sSourceNo&quot;)));</span>
+<span class="fc" id="L173">            laHeader.put(&quot;sSupplier&quot;, text(loRS.getString(&quot;xSupplier&quot;)));</span>
+<span class="fc" id="L174">            laHeader.put(&quot;sBranch&quot;, text(loRS.getString(&quot;xBranchNm&quot;)));</span>
+<span class="fc" id="L175">            laHeader.put(&quot;sIndustry&quot;, text(loRS.getString(&quot;xIndustry&quot;)));</span>
+<span class="fc" id="L176">            laHeader.put(&quot;sCategory&quot;, text(loRS.getString(&quot;xCategory&quot;)));</span>
+<span class="fc" id="L177">            lsStatus = text(loRS.getString(&quot;cTranStat&quot;));</span>
+<span class="fc" id="L178">            laHeader.put(&quot;sStatus&quot;, statusName(lsStatus));</span>
+<span class="fc" id="L179">            laHeader.put(&quot;sRemarks&quot;, text(loRS.getString(&quot;sRemarksx&quot;)));</span>
+<span class="fc" id="L180">            laHeader.put(&quot;nTranTotl&quot;, loRS.getDouble(&quot;nTranTotl&quot;));</span>
+<span class="fc" id="L181">            loPrint.poEncoder = new Signatory(POCancellationReportLayout.userName(foGRider, loRS.getString(&quot;sEntryByx&quot;)),</span>
+<span class="fc" id="L182">                    POCancellationReportLayout.dateTime(loRS.getTimestamp(&quot;dEntryDte&quot;)));</span>
+        } finally {
+<span class="fc" id="L184">            MiscUtil.close(loRS);</span>
+        }
+
+<span class="fc" id="L187">        loRS = POCancellationReportLayout.query(foGRider, linesSQL(fsTransNo));</span>
+        try {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L190">                Line loLine = new Line();</span>
+<span class="fc" id="L191">                loLine.entryNo = loRS.getInt(&quot;nEntryNox&quot;);</span>
+<span class="fc" id="L192">                loLine.orderNo = text(loRS.getString(&quot;sOrderNox&quot;));</span>
+<span class="fc" id="L193">                loLine.barcode = text(loRS.getString(&quot;xBarCodex&quot;));</span>
+<span class="fc" id="L194">                loLine.item = text(loRS.getString(&quot;xDescript&quot;));</span>
+<span class="fc" id="L195">                loLine.quantity = loRS.getDouble(&quot;nQuantity&quot;);</span>
+<span class="fc" id="L196">                loLine.unitPrice = loRS.getDouble(&quot;nUnitPrce&quot;);</span>
+<span class="fc" id="L197">                loPrint.paLines.add(loLine);</span>
+<span class="fc" id="L198">            }</span>
+        } finally {
+<span class="fc" id="L200">            MiscUtil.close(loRS);</span>
+        }
+
+<span class="fc bfc" id="L203" title="All 2 branches covered.">        if (isConfirmed(lsStatus)) {</span>
+<span class="fc" id="L204">            loRS = POCancellationReportLayout.query(foGRider, historySQL(fsTransNo, POCancellationStatus.CONFIRMED));</span>
+            try {
+<span class="pc bpc" id="L206" title="1 of 2 branches missed.">                if (loRS.next()) {</span>
+<span class="fc" id="L207">                    String lsName = POCancellationReportLayout.userName(foGRider, loRS.getString(&quot;sModified&quot;));</span>
+<span class="fc" id="L208">                    loPrint.poConfirmer = new Signatory(lsName,</span>
+<span class="pc bpc" id="L209" title="1 of 2 branches missed.">                            lsName.isEmpty() ? &quot;&quot; : POCancellationReportLayout.dateTime(loRS.getTimestamp(&quot;dModified&quot;)));</span>
+                }
+            } finally {
+<span class="fc" id="L212">                MiscUtil.close(loRS);</span>
+            }
+        }
+<span class="fc" id="L215">        return loPrint;</span>
+    }
+
+    public List&lt;Line&gt; getLines() {
+<span class="fc" id="L219">        return new ArrayList&lt;&gt;(paLines);</span>
+    }
+
+    public Object getHeader(String fsKey) {
+<span class="fc" id="L223">        return paHeader.get(fsKey);</span>
+    }
+
+    public Signatory getEncoder() {
+<span class="fc" id="L227">        return poEncoder;</span>
+    }
+
+    public Signatory getConfirmer() {
+<span class="fc" id="L231">        return poConfirmer;</span>
+    }
+
+    // =====================================================================
+    // Layout (portrait A4)
+    // =====================================================================
+<span class="fc" id="L237">    static final String[] TEXT_PARAMS = {&quot;sCompanyName&quot;, &quot;sTransNox&quot;, &quot;sTransact&quot;, &quot;sOrderNo&quot;, &quot;sSupplier&quot;, &quot;sBranch&quot;,</span>
+        &quot;sIndustry&quot;, &quot;sCategory&quot;, &quot;sStatus&quot;, &quot;sRemarks&quot;, &quot;sEncoder&quot;, &quot;sEncoded&quot;, &quot;sConfirmer&quot;, &quot;sConfirmed&quot;};
+
+    public JasperPrint fill() throws JRException {
+<span class="fc" id="L241">        Map&lt;String, Object&gt; loParams = new HashMap&lt;&gt;(paHeader);</span>
+<span class="fc" id="L242">        loParams.put(&quot;sEncoder&quot;, poEncoder.name);</span>
+<span class="fc" id="L243">        loParams.put(&quot;sEncoded&quot;, poEncoder.when);</span>
+<span class="fc" id="L244">        loParams.put(&quot;sConfirmer&quot;, poConfirmer.name);</span>
+<span class="fc" id="L245">        loParams.put(&quot;sConfirmed&quot;, poConfirmer.when);</span>
+<span class="fc" id="L246">        return JasperFillManager.fillReport(JasperCompileManager.compileReport(design()), loParams,</span>
+                new JRBeanCollectionDataSource(paLines));
+    }
+
+    static JasperDesign design() throws JRException {
+<span class="fc" id="L251">        JasperDesign loDesign = new JasperDesign();</span>
+<span class="fc" id="L252">        loDesign.setName(&quot;POCancellation&quot;);</span>
+<span class="fc" id="L253">        loDesign.setPageWidth(595);</span>
+<span class="fc" id="L254">        loDesign.setPageHeight(842);</span>
+<span class="fc" id="L255">        loDesign.setLeftMargin(30);</span>
+<span class="fc" id="L256">        loDesign.setRightMargin(30);</span>
+<span class="fc" id="L257">        loDesign.setTopMargin(30);</span>
+<span class="fc" id="L258">        loDesign.setBottomMargin(30);</span>
+<span class="fc" id="L259">        loDesign.setColumnWidth(535);</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">        for (String lsName : TEXT_PARAMS) {</span>
+<span class="fc" id="L261">            loDesign.addParameter(parameter(lsName, String.class));</span>
+        }
+<span class="fc" id="L263">        loDesign.addParameter(parameter(&quot;nTranTotl&quot;, Double.class));</span>
+<span class="fc" id="L264">        String[][] laFields = {{&quot;entryNo&quot;, &quot;java.lang.Integer&quot;}, {&quot;orderNo&quot;, &quot;java.lang.String&quot;},</span>
+            {&quot;barcode&quot;, &quot;java.lang.String&quot;}, {&quot;item&quot;, &quot;java.lang.String&quot;}, {&quot;quantity&quot;, &quot;java.lang.Double&quot;},
+            {&quot;unitPrice&quot;, &quot;java.lang.Double&quot;}, {&quot;amount&quot;, &quot;java.lang.Double&quot;}};
+<span class="fc bfc" id="L267" title="All 2 branches covered.">        for (String[] laField : laFields) {</span>
+<span class="fc" id="L268">            JRDesignField loField = new JRDesignField();</span>
+<span class="fc" id="L269">            loField.setName(laField[0]);</span>
+<span class="fc" id="L270">            loField.setValueClassName(laField[1]);</span>
+<span class="fc" id="L271">            loDesign.addField(loField);</span>
+        }
+
+<span class="fc" id="L274">        JRDesignBand loTitle = new JRDesignBand();</span>
+<span class="fc" id="L275">        loTitle.setHeight(136);</span>
+<span class="fc" id="L276">        loTitle.addElement(text(&quot;$P{sCompanyName}&quot;, 0, 0, 535, 16, 12, true, HorizontalTextAlignEnum.CENTER, null));</span>
+<span class="fc" id="L277">        loTitle.addElement(label(&quot;PURCHASE ORDER CANCELLATION&quot;, 0, 18, 535, 16, 11, true, HorizontalTextAlignEnum.CENTER));</span>
+<span class="fc" id="L278">        String[][] laLeft = {{&quot;Cancellation No&quot;, &quot;$P{sTransNox}&quot;}, {&quot;Date&quot;, &quot;$P{sTransact}&quot;}, {&quot;PO No&quot;, &quot;$P{sOrderNo}&quot;},</span>
+            {&quot;Supplier&quot;, &quot;$P{sSupplier}&quot;}, {&quot;Branch&quot;, &quot;$P{sBranch}&quot;}};
+<span class="fc" id="L280">        String[][] laRight = {{&quot;Industry&quot;, &quot;$P{sIndustry}&quot;}, {&quot;Category&quot;, &quot;$P{sCategory}&quot;}, {&quot;Status&quot;, &quot;$P{sStatus}&quot;}};</span>
+<span class="fc bfc" id="L281" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt; laLeft.length; lnRow++) {</span>
+<span class="fc" id="L282">            int lnY = 42 + lnRow * 14;</span>
+<span class="fc" id="L283">            loTitle.addElement(label(laLeft[lnRow][0], 0, lnY, 85, 14, 9, true, HorizontalTextAlignEnum.LEFT));</span>
+<span class="fc" id="L284">            loTitle.addElement(text(laLeft[lnRow][1], 85, lnY, 200, 14, 9, false, HorizontalTextAlignEnum.LEFT, null));</span>
+        }
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt; laRight.length; lnRow++) {</span>
+<span class="fc" id="L287">            int lnY = 42 + lnRow * 14;</span>
+<span class="fc" id="L288">            loTitle.addElement(label(laRight[lnRow][0], 300, lnY, 70, 14, 9, true, HorizontalTextAlignEnum.LEFT));</span>
+<span class="fc" id="L289">            loTitle.addElement(text(laRight[lnRow][1], 370, lnY, 165, 14, 9, false, HorizontalTextAlignEnum.LEFT, null));</span>
+        }
+<span class="fc" id="L291">        loTitle.addElement(label(&quot;Reason&quot;, 0, 114, 85, 14, 9, true, HorizontalTextAlignEnum.LEFT));</span>
+<span class="fc" id="L292">        loTitle.addElement(text(&quot;$P{sRemarks}&quot;, 85, 114, 450, 14, 9, false, HorizontalTextAlignEnum.LEFT, null));</span>
+<span class="fc" id="L293">        loDesign.setTitle(loTitle);</span>
+
+<span class="fc" id="L295">        Object[][] laColumns = {{&quot;entryNo&quot;, &quot;No&quot;, 24, null}, {&quot;orderNo&quot;, &quot;PO No&quot;, 72, null},</span>
+<span class="fc" id="L296">            {&quot;barcode&quot;, &quot;Barcode&quot;, 80, null}, {&quot;item&quot;, &quot;Item&quot;, 174, null},</span>
+<span class="fc" id="L297">            {&quot;quantity&quot;, &quot;Qty&quot;, 45, &quot;#,##0.##&quot;}, {&quot;unitPrice&quot;, &quot;Unit Price&quot;, 65, &quot;#,##0.00&quot;},</span>
+<span class="fc" id="L298">            {&quot;amount&quot;, &quot;Amount&quot;, 75, &quot;#,##0.00&quot;}};</span>
+<span class="fc" id="L299">        JRDesignBand loHeader = new JRDesignBand();</span>
+<span class="fc" id="L300">        loHeader.setHeight(16);</span>
+<span class="fc" id="L301">        JRDesignBand loDetail = new JRDesignBand();</span>
+<span class="fc" id="L302">        loDetail.setHeight(14);</span>
+<span class="fc" id="L303">        int lnX = 0;</span>
+<span class="fc bfc" id="L304" title="All 2 branches covered.">        for (Object[] laColumn : laColumns) {</span>
+<span class="fc" id="L305">            int lnWidth = (Integer) laColumn[2];</span>
+<span class="fc bfc" id="L306" title="All 4 branches covered.">            HorizontalTextAlignEnum loAlign = laColumn[3] == null &amp;&amp; !&quot;entryNo&quot;.equals(laColumn[0])</span>
+<span class="fc" id="L307">                    ? HorizontalTextAlignEnum.LEFT : HorizontalTextAlignEnum.RIGHT;</span>
+<span class="fc" id="L308">            loHeader.addElement(label((String) laColumn[1], lnX, 0, lnWidth, 16, 8, true, loAlign));</span>
+<span class="fc" id="L309">            loDetail.addElement(text(&quot;$F{&quot; + laColumn[0] + &quot;}&quot;, lnX, 0, lnWidth, 14, 8, false, loAlign,</span>
+                    (String) laColumn[3]));
+<span class="fc" id="L311">            lnX += lnWidth;</span>
+        }
+<span class="fc" id="L313">        loDesign.setColumnHeader(loHeader);</span>
+<span class="fc" id="L314">        ((JRDesignSection) loDesign.getDetailSection()).addBand(loDetail);</span>
+
+<span class="fc" id="L316">        JRDesignBand loSummary = new JRDesignBand();</span>
+<span class="fc" id="L317">        loSummary.setHeight(110);</span>
+<span class="fc" id="L318">        loSummary.addElement(label(&quot;Total&quot;, 335, 6, 120, 13, 9, true, HorizontalTextAlignEnum.LEFT));</span>
+<span class="fc" id="L319">        loSummary.addElement(text(&quot;$P{nTranTotl}&quot;, 455, 6, 80, 13, 9, true, HorizontalTextAlignEnum.RIGHT, &quot;#,##0.00&quot;));</span>
+<span class="fc" id="L320">        String[][] laSigners = {{&quot;Encoded by&quot;, &quot;$P{sEncoder}&quot;, &quot;$P{sEncoded}&quot;},</span>
+            {&quot;Confirmed by&quot;, &quot;$P{sConfirmer}&quot;, &quot;$P{sConfirmed}&quot;}};
+<span class="fc bfc" id="L322" title="All 2 branches covered.">        for (int lnCol = 0; lnCol &lt; laSigners.length; lnCol++) {</span>
+<span class="fc" id="L323">            int lnSx = lnCol * 270;</span>
+<span class="fc" id="L324">            loSummary.addElement(label(laSigners[lnCol][0], lnSx, 36, 240, 14, 8, false, HorizontalTextAlignEnum.LEFT));</span>
+<span class="fc" id="L325">            loSummary.addElement(text(laSigners[lnCol][1], lnSx, 62, 240, 14, 9, true, HorizontalTextAlignEnum.CENTER, null));</span>
+<span class="fc" id="L326">            loSummary.addElement(label(&quot;______________________________________&quot;, lnSx, 72, 240, 12, 8, false,</span>
+                    HorizontalTextAlignEnum.CENTER));
+<span class="fc" id="L328">            loSummary.addElement(text(laSigners[lnCol][2], lnSx, 86, 240, 12, 7, false, HorizontalTextAlignEnum.CENTER, null));</span>
+        }
+<span class="fc" id="L330">        loDesign.setSummary(loSummary);</span>
+
+<span class="fc" id="L332">        JRDesignBand loFooter = new JRDesignBand();</span>
+<span class="fc" id="L333">        loFooter.setHeight(14);</span>
+<span class="fc" id="L334">        loFooter.addElement(text(&quot;\&quot;Page \&quot; + $V{PAGE_NUMBER}&quot;, 0, 0, 535, 14, 7, false, HorizontalTextAlignEnum.RIGHT, null));</span>
+<span class="fc" id="L335">        loDesign.setPageFooter(loFooter);</span>
+<span class="fc" id="L336">        loDesign.setWhenNoDataType(WhenNoDataTypeEnum.ALL_SECTIONS_NO_DETAIL);</span>
+<span class="fc" id="L337">        return loDesign;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

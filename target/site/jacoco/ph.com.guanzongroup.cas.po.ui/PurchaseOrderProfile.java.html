@@ -11,17 +11,17 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
  */
 <span class="fc" id="L12">public enum PurchaseOrderProfile {</span>
 
-<span class="fc" id="L14">    /** integsys PurchaseOrder_Entry / Confirmation / Approval / History. */</span>
+    /** integsys PurchaseOrder_Entry / Confirmation / Approval / History. */
 <span class="fc" id="L15">    GENERAL(ItemEntry.BARCODE_GENERAL, true, false, false, PurchaseOrderStaticData.Printing_CARSp_MCSp_General),</span>
-<span class="fc" id="L16">    /** SP Car, SP MC and Monarch Hospitality: as General without the project lookup. */</span>
+    /** SP Car, SP MC and Monarch Hospitality: as General without the project lookup. */
 <span class="fc" id="L17">    SPARE_PARTS(ItemEntry.BARCODE_GENERAL, false, false, false, PurchaseOrderStaticData.Printing_CARSp_MCSp_General),</span>
-<span class="fc" id="L18">    /** MC: items by Brand then Model (no barcode / description, category, measure); variant shown. */</span>
+    /** MC: items by Brand then Model (no barcode / description, category, measure); variant shown. */
 <span class="fc" id="L19">    UNITS(ItemEntry.BRAND_MODEL, false, false, false, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
-<span class="fc" id="L20">    /** Car: as MC, with the PO's Pre-Owned flag. */</span>
+    /** Car: as MC, with the PO's Pre-Owned flag. */
 <span class="fc" id="L21">    UNITS_PRE_OWNED(ItemEntry.BRAND_MODEL, false, false, true, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
-<span class="fc" id="L22">    /** MP and Appliances: barcode / description (industry items) and Brand / Model; variant shown. */</span>
+    /** MP and Appliances: barcode / description (industry items) and Brand / Model; variant shown. */
 <span class="fc" id="L23">    UNITS_BARCODE(ItemEntry.BARCODE, false, false, false, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
-<span class="fc" id="L24">    /**</span>
+    /**
      * LP and Monarch Food: the Pedritos print-out. Whole quantities, like the
      * other industries (owner 2026-12-12: inventory split / merge handles the
      * unit of measure later; integsys allowed decimals here).
@@ -30,11 +30,11 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
 
     /** How the user picks the item of a detail line. */
 <span class="fc" id="L32">    public enum ItemEntry {</span>
-<span class="fc" id="L33">        /** SearchBarcodeGeneral / SearchBarcodeDescriptionGeneral (General Inventory items). */</span>
+        /** SearchBarcodeGeneral / SearchBarcodeDescriptionGeneral (General Inventory items). */
 <span class="fc" id="L34">        BARCODE_GENERAL,</span>
-<span class="fc" id="L35">        /** SearchBarcode / SearchBarcodeDescription, plus Brand and Model searches. */</span>
+        /** SearchBarcode / SearchBarcodeDescription, plus Brand and Model searches. */
 <span class="fc" id="L36">        BARCODE,</span>
-<span class="fc" id="L37">        /** SearchBrand, then SearchModel (the model picks the item). */</span>
+        /** SearchBrand, then SearchModel (the model picks the item). */
 <span class="fc" id="L38">        BRAND_MODEL</span>
     }
 
@@ -44,8 +44,8 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
     private final boolean pbPreOwned;
     private final String psPrintType;
 
-<span class="fc" id="L47">    PurchaseOrderProfile(ItemEntry feItemEntry, boolean fbProjectLookup, boolean fbDecimalQuantity,</span>
-            boolean fbPreOwned, String fsPrintType) {
+    PurchaseOrderProfile(ItemEntry feItemEntry, boolean fbProjectLookup, boolean fbDecimalQuantity,
+<span class="fc" id="L48">            boolean fbPreOwned, String fsPrintType) {</span>
 <span class="fc" id="L49">        peItemEntry = feItemEntry;</span>
 <span class="fc" id="L50">        pbProjectLookup = fbProjectLookup;</span>
 <span class="fc" id="L51">        pbDecimalQuantity = fbDecimalQuantity;</span>

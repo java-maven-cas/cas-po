@@ -75,7 +75,7 @@ public final class ScreenShortcuts {
 <span class="nc" id="L75">                loKey.getValue().fire();</span>
 <span class="nc" id="L76">                return;</span>
             }
-        }
+<span class="nc" id="L78">        }</span>
 <span class="nc" id="L79">    }</span>
 
     /** Shown (with all its parents) and enabled. */
@@ -114,7 +114,7 @@ public final class ScreenShortcuts {
 <span class="nc bnc" id="L114" title="All 4 branches missed.">                        if (loArea.isEditable() &amp;&amp; !loArea.isDisabled()) {</span>
 <span class="nc" id="L115">                            loArea.replaceSelection(&quot;\n&quot;); //line break</span>
                         }
-<span class="nc" id="L117">                    } else {</span>
+                    } else {
 <span class="nc" id="L118">                        moveFocus(loArea, false);</span>
                     }
 <span class="nc bnc" id="L120" title="All 4 branches missed.">                } else if (e.getCode() == KeyCode.TAB &amp;&amp; !e.isControlDown()) {</span>
@@ -172,15 +172,15 @@ public final class ScreenShortcuts {
 <span class="nc" id="L172">            faFields.add(foNode);</span>
         }
         //the parts of an input control (a date field's editor, a text area's scroll pane) are not fields
-<span class="nc bnc" id="L175" title="All 6 branches missed.">        if (foNode instanceof TextInputControl || foNode instanceof ComboBoxBase || foNode instanceof Spinner</span>
-<span class="nc bnc" id="L176" title="All 6 branches missed.">                || foNode instanceof TableView || foNode instanceof ListView || foNode instanceof TreeView</span>
-<span class="nc bnc" id="L177" title="All 2 branches missed.">                || foNode instanceof TreeTableView) {</span>
+<span class="nc bnc" id="L175" title="All 14 branches missed.">        if (foNode instanceof TextInputControl || foNode instanceof ComboBoxBase || foNode instanceof Spinner</span>
+                || foNode instanceof TableView || foNode instanceof ListView || foNode instanceof TreeView
+                || foNode instanceof TreeTableView) {
 <span class="nc" id="L178">            return;</span>
         }
 <span class="nc bnc" id="L180" title="All 2 branches missed.">        if (foNode instanceof Parent) {</span>
 <span class="nc bnc" id="L181" title="All 2 branches missed.">            for (Node loChild : ((Parent) foNode).getChildrenUnmodifiable()) {</span>
 <span class="nc" id="L182">                collectFields(loChild, faFields);</span>
-            }
+<span class="nc" id="L183">            }</span>
         }
 <span class="nc" id="L185">    }</span>
 
@@ -204,7 +204,7 @@ public final class ScreenShortcuts {
 <span class="nc" id="L204">                                ? null : loDate.getConverter().fromString(lsText.trim()));</span>
 <span class="nc" id="L205">                    } catch (RuntimeException ex) {</span>
 <span class="nc" id="L206">                        return; //not a date: the field shows it as it does now</span>
-                    }
+<span class="nc" id="L207">                    }</span>
                 }
 <span class="nc" id="L209">                e.consume();</span>
 <span class="nc" id="L210">                nextField(loDate);</span>

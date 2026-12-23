@@ -51,12 +51,12 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrder_MC;
 <span class="fc bfc" id="L51" title="All 4 branches covered.">        if (isEmpty(lsBrand) &amp;&amp; !isEmpty(loFirst.getStockID())) {</span>
             try {
 <span class="fc" id="L53">                lsBrand = loFirst.Inventory().getBrandId();</span>
-<span class="pc" id="L54">            } catch (SQLException | GuanzonException ex) {</span>
+<span class="nc" id="L54">            } catch (SQLException | GuanzonException ex) {</span>
                 //only a convenience: the line stays without a brand and the user picks it
 <span class="nc" id="L56">                Logger.getLogger(PurchaseOrderMC.class.getName()).log(Level.WARNING,</span>
-<span class="nc" id="L57">                        &quot;Unable to read the first line's brand&quot;, ex);</span>
+                        &quot;Unable to read the first line's brand&quot;, ex);
 <span class="nc" id="L58">                return;</span>
-            }
+<span class="fc" id="L59">            }</span>
         }
 <span class="fc bfc" id="L61" title="All 2 branches covered.">        if (!isEmpty(lsBrand)) {</span>
 <span class="fc" id="L62">            foRow.setBrandId(lsBrand);</span>

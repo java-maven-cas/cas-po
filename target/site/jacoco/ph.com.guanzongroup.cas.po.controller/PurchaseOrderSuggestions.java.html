@@ -50,8 +50,8 @@ public class PurchaseOrderSuggestions {
     private final Supplier&lt;InvControllers&gt; poInventory;
     private final Supplier&lt;ClientControllers&gt; poClients;
 
-<span class="fc" id="L53">    public PurchaseOrderSuggestions(PurchaseOrder foPO, Supplier&lt;GRiderCAS&gt; foGRider, Supplier&lt;ParamControllers&gt; foParams,</span>
-            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {
+    public PurchaseOrderSuggestions(PurchaseOrder foPO, Supplier&lt;GRiderCAS&gt; foGRider, Supplier&lt;ParamControllers&gt; foParams,
+<span class="fc" id="L54">            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {</span>
 <span class="fc" id="L55">        poPO = foPO;</span>
 <span class="fc" id="L56">        poGRider = foGRider;</span>
 <span class="fc" id="L57">        poParams = foParams;</span>
@@ -159,7 +159,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L159">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sCategCd1 = &quot; + SQLUtil.toSQL(lsCategory));</span>
         }
 <span class="fc" id="L161">        lsSQL = MiscUtil.addCondition(lsSQL, fsMatch)</span>
-<span class="fc" id="L162">                + &quot; GROUP BY a.sStockIDx ORDER BY &quot; + fsOrder + &quot; LIMIT &quot; + LIMIT;</span>
+                + &quot; GROUP BY a.sStockIDx ORDER BY &quot; + fsOrder + &quot; LIMIT &quot; + LIMIT;
 
 <span class="fc" id="L164">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
 <span class="fc" id="L165">        ResultSet loRS = poGRider.get().executeQuery(lsSQL);</span>
@@ -169,7 +169,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L169">                        loRS.getString(&quot;sDescript&quot;), loRS.getString(&quot;xMeasurNm&quot;),</span>
 <span class="fc" id="L170">                        join(loRS.getString(&quot;xBrandNme&quot;), loRS.getString(&quot;xModelNme&quot;))));</span>
             }
-<span class="fc" id="L172">        } finally {</span>
+        } finally {
 <span class="fc" id="L173">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L175">        return laList;</span>
@@ -218,7 +218,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L218">                    emptyToNull(poPO.Detail(fnRow).getBrandId()), emptyToNull(master().getIndustryID()),</span>
 <span class="fc" id="L219">                    emptyToNull(master().getCategoryCode()), null, null);</span>
 <span class="fc" id="L220">            lsMatch = &quot;(c.sDescript LIKE &quot; + contains(fsText) + &quot; OR c.sModelCde LIKE &quot; + startsWith(fsText) + &quot;)&quot;;</span>
-<span class="fc" id="L221">        } else {</span>
+        } else {
 <span class="fc" id="L222">            lsSQL = poPO.Search().unitBrowse(loInventory, fnRow, true, fnColumn);</span>
 <span class="fc bfc" id="L223" title="All 2 branches covered.">            if (lsSQL == null) {</span>
 <span class="fc" id="L224">                return Collections.emptyList(); //no brand yet: Enter / F3 says so</span>
@@ -239,7 +239,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L239">                        join(loRS.getString(&quot;xModelNme&quot;), loRS.getString(&quot;xVrntName&quot;), loRS.getString(&quot;xColorNme&quot;)),</span>
 <span class="fc" id="L240">                        loRS.getString(&quot;xBrandNme&quot;)));</span>
             }
-<span class="fc" id="L242">        } finally {</span>
+        } finally {
 <span class="fc" id="L243">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L245">        return laList;</span>
@@ -256,7 +256,7 @@ public class PurchaseOrderSuggestions {
 <span class="fc" id="L256">                laList.add(new Suggestion(loRS.getString(fsId), loRS.getString(fsCode), loRS.getString(fsName),</span>
 <span class="fc bfc" id="L257" title="All 2 branches covered.">                        fsDetail == null ? null : loRS.getString(fsDetail)));</span>
             }
-<span class="fc" id="L259">        } finally {</span>
+        } finally {
 <span class="fc" id="L260">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L262">        return laList;</span>

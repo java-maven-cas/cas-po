@@ -1,0 +1,338 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationBalance.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">POCancellationBalance.java</span></div><h1>POCancellationBalance.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import org.json.simple.JSONObject;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
+import ph.com.guanzongroup.cas.po.utility.Results;
+
+/**
+ * WI-0024 (PO Cancellation rules, sections 5 to 7): the PO side of a PO
+ * cancellation, run inside the cancellation's DB transaction.
+ * &lt;ul&gt;
+ * &lt;li&gt;Confirm adds each line's quantity to {@code PO_Detail.nCancelld}
+ * (it used to overwrite it, F1).&lt;/li&gt;
+ * &lt;li&gt;Cancelling a confirmed cancellation deducts it again (it never did, F3;
+ * voiding an open one set it negative, F2).&lt;/li&gt;
+ * &lt;li&gt;A PO is closed (Cancelled) only when every line is fully cancelled and
+ * nothing was received (F4); the reversal puts back only a PO that this
+ * cancellation closed (F5).&lt;/li&gt;
+ * &lt;/ul&gt;
+ * The PO line is read and changed with one SQL update each, so a line
+ * cancelled by another cancellation in the meantime is counted.
+ */
+public class POCancellationBalance {
+
+    private static final double EPSILON = 0.00001;
+    private static final String PO_TABLE = &quot;PO_Master&quot;;
+
+    /** One cancellation line: the PO, the item and the quantity cancelled. */
+    public static final class Line {
+
+        final String orderNo;
+        final String stockId;
+        final double quantity;
+
+<span class="fc" id="L45">        public Line(String fsOrderNo, String fsStockId, double fnQuantity) {</span>
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">            orderNo = fsOrderNo == null ? &quot;&quot; : fsOrderNo.trim();</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            stockId = fsStockId == null ? &quot;&quot; : fsStockId.trim();</span>
+<span class="fc" id="L48">            quantity = fnQuantity;</span>
+<span class="fc" id="L49">        }</span>
+
+        boolean isEmpty() {
+<span class="fc bfc" id="L52" title="All 6 branches covered.">            return orderNo.isEmpty() || stockId.isEmpty() || quantity &lt;= 0;</span>
+        }
+    }
+
+    private final GRiderCAS poGRider;
+    private final String psBranchCd;
+
+<span class="fc" id="L59">    public POCancellationBalance(GRiderCAS foGRider, String fsBranchCd) {</span>
+<span class="fc" id="L60">        poGRider = foGRider;</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">        psBranchCd = fsBranchCd == null ? &quot;&quot; : fsBranchCd;</span>
+<span class="fc" id="L62">    }</span>
+
+    /** Rules section 4 (decision 2): the PO statuses a cancellation may come from. */
+<span class="fc" id="L65">    public static final String[] ELIGIBLE_PO_STATUS = {</span>
+        PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.POSTED, PurchaseOrderStatus.PAID};
+
+    /** Approved, Posted or Paid; Processed (2) is not eligible. */
+    public static boolean isEligible(String fsPOStatus) {
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (String lsStatus : ELIGIBLE_PO_STATUS) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (lsStatus.equals(fsPOStatus)) {</span>
+<span class="fc" id="L72">                return true;</span>
+            }
+        }
+<span class="fc" id="L75">        return false;</span>
+    }
+
+    /** The SQL condition for an eligible PO, on the given status column. */
+    public static String eligibleCondition(String fsColumn) {
+<span class="fc" id="L80">        StringBuilder loSQL = new StringBuilder(fsColumn).append(&quot; IN (&quot;);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        for (int lnCtr = 0; lnCtr &lt; ELIGIBLE_PO_STATUS.length; lnCtr++) {</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">            loSQL.append(lnCtr == 0 ? &quot;&quot; : &quot;, &quot;).append(SQLUtil.toSQL(ELIGIBLE_PO_STATUS[lnCtr]));</span>
+        }
+<span class="fc" id="L84">        return loSQL.append(&quot;)&quot;).toString();</span>
+    }
+
+    /**
+     * Rules section 4, O5 (owner 2026-12-22: &quot;own branch only&quot;): the PO lookup
+     * shows only POs of the user's branch.
+     */
+    public static String ownBranchCondition(String fsColumn, String fsBranchCd) {
+<span class="fc" id="L92">        return fsColumn + &quot; = &quot; + SQLUtil.toSQL(fsBranchCd);</span>
+    }
+
+    /** Rules section 4 (PC-BR-002): ordered less received and cancelled; never negative. */
+    public static double outstanding(Object foOrdered, Object foReceived, Object foCancelled) {
+<span class="fc" id="L97">        return Math.max(0, number(foOrdered) - (number(foReceived) + number(foCancelled)));</span>
+    }
+
+    private static double number(Object foValue) {
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        return foValue == null ? 0 : Double.parseDouble(String.valueOf(foValue));</span>
+    }
+
+    /** The name of a PO status code, for messages. */
+    static String statusName(String fsPOStatus) {
+<span class="pc bpc" id="L106" title="7 of 12 branches missed.">        switch (fsPOStatus == null ? &quot;&quot; : fsPOStatus) {</span>
+<span class="nc" id="L107">            case PurchaseOrderStatus.OPEN: return &quot;Open&quot;;</span>
+<span class="nc" id="L108">            case PurchaseOrderStatus.CONFIRMED: return &quot;Confirmed&quot;;</span>
+<span class="fc" id="L109">            case PurchaseOrderStatus.PROCESSED: return &quot;Processed&quot;;</span>
+<span class="fc" id="L110">            case PurchaseOrderStatus.CANCELLED: return &quot;Cancelled&quot;;</span>
+<span class="nc" id="L111">            case PurchaseOrderStatus.VOID: return &quot;Void&quot;;</span>
+<span class="nc" id="L112">            case PurchaseOrderStatus.APPROVED: return &quot;Approved&quot;;</span>
+<span class="nc" id="L113">            case PurchaseOrderStatus.POSTED: return &quot;Posted&quot;;</span>
+<span class="fc" id="L114">            case PurchaseOrderStatus.PAID: return &quot;Paid&quot;;</span>
+<span class="nc" id="L115">            case PurchaseOrderStatus.RETURNED: return &quot;Returned&quot;;</span>
+<span class="fc" id="L116">            default: return fsPOStatus;</span>
+        }
+    }
+
+    /** The PO's status now; null when the PO is not found. */
+    public String orderStatus(String fsOrderNo) throws SQLException {
+<span class="fc" id="L122">        ResultSet loRS = query(&quot;SELECT cTranStat FROM PO_Master WHERE sTransNox = &quot; + SQLUtil.toSQL(fsOrderNo),</span>
+                &quot;Unable to load PO &quot; + fsOrderNo + &quot;.&quot;);
+        try {
+<span class="fc bfc" id="L125" title="All 2 branches covered.">            return loRS.next() ? loRS.getString(&quot;cTranStat&quot;) : null;</span>
+        } finally {
+<span class="fc" id="L127">            MiscUtil.close(loRS);</span>
+        }
+    }
+
+    /** The remarks written on a PO that a cancellation closed (section 6). */
+    public static String closingRemarks(String fsCancellationNo) {
+<span class="fc" id="L133">        return &quot;Fully cancelled by PO cancellation &quot; + fsCancellationNo + &quot;.&quot;;</span>
+    }
+
+    /** The POs of the lines, in order, once each. */
+    public static List&lt;String&gt; orderNos(List&lt;Line&gt; faLines) {
+<span class="fc" id="L138">        Set&lt;String&gt; laOrders = new LinkedHashSet&lt;&gt;();</span>
+<span class="fc bfc" id="L139" title="All 2 branches covered.">        for (Line loLine : faLines) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">            if (!loLine.isEmpty()) {</span>
+<span class="fc" id="L141">                laOrders.add(loLine.orderNo);</span>
+            }
+<span class="fc" id="L143">        }</span>
+<span class="fc" id="L144">        return new ArrayList&lt;&gt;(laOrders);</span>
+    }
+
+    /**
+     * Confirm (section 5): adds each line's quantity to the PO line, refused
+     * when it is more than what is still outstanding at this moment.
+     */
+    public JSONObject add(List&lt;Line&gt; faLines) throws SQLException, GuanzonException {
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        for (Line loLine : faLines) {</span>
+<span class="fc bfc" id="L153" title="All 2 branches covered.">            if (loLine.isEmpty()) {</span>
+<span class="fc" id="L154">                continue;</span>
+            }
+<span class="fc" id="L156">            POLine loTarget = null;</span>
+<span class="fc" id="L157">            double lnOutstanding = 0;</span>
+<span class="fc" id="L158">            String lsItem = loLine.stockId;</span>
+<span class="fc bfc" id="L159" title="All 2 branches covered.">            for (POLine loRow : load(loLine)) {</span>
+<span class="fc" id="L160">                lsItem = loRow.item;</span>
+<span class="fc" id="L161">                double lnLeft = loRow.quantity - (loRow.received + loRow.cancelled);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">                if (lnLeft + EPSILON &gt;= loLine.quantity) {</span>
+<span class="fc" id="L163">                    loTarget = loRow;</span>
+<span class="fc" id="L164">                    break;</span>
+                }
+<span class="fc" id="L166">                lnOutstanding = Math.max(lnOutstanding, lnLeft);</span>
+<span class="fc" id="L167">            }</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">            if (loTarget == null) {</span>
+<span class="fc" id="L169">                return Results.error(&quot;The quantity of &quot; + lsItem + &quot; to cancel (&quot; + plain(loLine.quantity)</span>
+                        + &quot;) is more than what is still outstanding on PO &quot; + loLine.orderNo
+<span class="fc" id="L171">                        + &quot; (&quot; + plain(Math.max(lnOutstanding, 0)) + &quot;).&quot;);</span>
+            }
+<span class="fc" id="L173">            JSONObject loJSON = update(loTarget, loLine.quantity);</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">            if (!Results.isSuccess(loJSON)) {</span>
+<span class="fc" id="L175">                return loJSON;</span>
+            }
+<span class="fc" id="L177">        }</span>
+<span class="fc" id="L178">        return Results.success();</span>
+    }
+
+    /**
+     * Cancel (section 7): gives each line's quantity back to the PO line,
+     * refused when the line no longer has that much cancelled.
+     */
+    public JSONObject deduct(List&lt;Line&gt; faLines) throws SQLException, GuanzonException {
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (Line loLine : faLines) {</span>
+<span class="pc bpc" id="L187" title="1 of 2 branches missed.">            if (loLine.isEmpty()) {</span>
+<span class="nc" id="L188">                continue;</span>
+            }
+<span class="fc" id="L190">            POLine loTarget = null;</span>
+<span class="fc" id="L191">            String lsItem = loLine.stockId;</span>
+<span class="fc" id="L192">            double lnCancelled = 0;</span>
+<span class="fc" id="L193">            POLine loReceived = null;</span>
+<span class="fc bfc" id="L194" title="All 2 branches covered.">            for (POLine loRow : load(loLine)) {</span>
+<span class="fc" id="L195">                lsItem = loRow.item;</span>
+<span class="fc" id="L196">                lnCancelled = Math.max(lnCancelled, loRow.cancelled);</span>
+<span class="fc bfc" id="L197" title="All 2 branches covered.">                if (loRow.cancelled + EPSILON &lt; loLine.quantity) {</span>
+<span class="fc" id="L198">                    continue;</span>
+                }
+                //decision 6: ordered &gt;= received + what stays cancelled
+<span class="fc bfc" id="L201" title="All 2 branches covered.">                if (loRow.quantity + EPSILON &gt;= loRow.received + (loRow.cancelled - loLine.quantity)) {</span>
+<span class="fc" id="L202">                    loTarget = loRow;</span>
+<span class="fc" id="L203">                    break;</span>
+                }
+<span class="fc" id="L205">                loReceived = loRow;</span>
+<span class="fc" id="L206">            }</span>
+<span class="fc bfc" id="L207" title="All 4 branches covered.">            if (loTarget == null &amp;&amp; loReceived != null) {</span>
+<span class="fc" id="L208">                return Results.error(&quot;Unable to give back &quot; + plain(loLine.quantity) + &quot; of &quot; + lsItem</span>
+<span class="fc" id="L209">                        + &quot; to PO &quot; + loLine.orderNo + &quot;: it was received since (ordered &quot; + plain(loReceived.quantity)</span>
+<span class="fc" id="L210">                        + &quot;, received &quot; + plain(loReceived.received) + &quot;, cancelled &quot; + plain(loReceived.cancelled) + &quot;).&quot;);</span>
+            }
+<span class="fc bfc" id="L212" title="All 2 branches covered.">            if (loTarget == null) {</span>
+<span class="fc" id="L213">                return Results.error(&quot;Unable to give back &quot; + plain(loLine.quantity) + &quot; of &quot; + lsItem</span>
+<span class="fc" id="L214">                        + &quot; to PO &quot; + loLine.orderNo + &quot;: only &quot; + plain(lnCancelled) + &quot; is cancelled on it.&quot;);</span>
+            }
+<span class="fc" id="L216">            JSONObject loJSON = update(loTarget, -loLine.quantity);</span>
+<span class="pc bpc" id="L217" title="1 of 2 branches missed.">            if (!Results.isSuccess(loJSON)) {</span>
+<span class="nc" id="L218">                return loJSON;</span>
+            }
+<span class="fc" id="L220">        }</span>
+<span class="fc" id="L221">        return Results.success();</span>
+    }
+
+    /** Section 6: every line is fully cancelled and nothing was received. */
+    public boolean isFullyCancelled(String fsOrderNo) throws SQLException {
+<span class="fc" id="L226">        String lsSQL = &quot;SELECT COUNT(*) nLines,&quot;</span>
+                + &quot; SUM(IF(nCancelld + &quot; + EPSILON + &quot; &gt;= nQuantity AND nReceived = 0, 1, 0)) nClosed&quot;
+                + &quot; FROM PO_Detail&quot;
+<span class="fc" id="L229">                + &quot; WHERE sTransNox = &quot; + SQLUtil.toSQL(fsOrderNo);</span>
+<span class="fc" id="L230">        ResultSet loRS = query(lsSQL, &quot;Unable to check the lines of PO &quot; + fsOrderNo + &quot;.&quot;);</span>
+        try {
+<span class="pc bpc" id="L232" title="1 of 2 branches missed.">            if (!loRS.next()) {</span>
+<span class="nc" id="L233">                return false;</span>
+            }
+<span class="fc" id="L235">            int lnLines = loRS.getInt(&quot;nLines&quot;);</span>
+<span class="fc bfc" id="L236" title="All 4 branches covered.">            return lnLines &gt; 0 &amp;&amp; lnLines == loRS.getInt(&quot;nClosed&quot;);</span>
+        } finally {
+<span class="fc" id="L238">            MiscUtil.close(loRS);</span>
+        }
+    }
+
+    /**
+     * Section 7: the PO is Cancelled and its latest Cancelled history row is
+     * the one this cancellation wrote (its remarks), so the reversal may put
+     * it back.
+     */
+    public boolean wasClosedBy(String fsOrderNo, String fsCancellationNo) throws SQLException {
+<span class="fc" id="L248">        String lsSQL = &quot;SELECT a.cTranStat,&quot;</span>
+                + &quot; (SELECT h.sRemarksx FROM Transaction_Status_History h&quot;
+<span class="fc" id="L250">                + &quot; WHERE h.sTableNme = &quot; + SQLUtil.toSQL(PO_TABLE)</span>
+                + &quot; AND h.sSourceNo = a.sTransNox&quot;
+<span class="fc" id="L252">                + &quot; AND h.cRefrStat = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.CANCELLED)</span>
+                + &quot; ORDER BY h.dModified DESC, h.sTransNox DESC LIMIT 1) xRemarks&quot;
+                + &quot; FROM PO_Master a&quot;
+<span class="fc" id="L255">                + &quot; WHERE a.sTransNox = &quot; + SQLUtil.toSQL(fsOrderNo);</span>
+<span class="fc" id="L256">        ResultSet loRS = query(lsSQL, &quot;Unable to check the status of PO &quot; + fsOrderNo + &quot;.&quot;);</span>
+        try {
+<span class="fc bfc" id="L258" title="All 2 branches covered.">            return loRS.next()</span>
+<span class="fc bfc" id="L259" title="All 2 branches covered.">                    &amp;&amp; PurchaseOrderStatus.CANCELLED.equals(loRS.getString(&quot;cTranStat&quot;))</span>
+<span class="fc bfc" id="L260" title="All 2 branches covered.">                    &amp;&amp; closingRemarks(fsCancellationNo).equals(loRS.getString(&quot;xRemarks&quot;));</span>
+        } finally {
+<span class="fc" id="L262">            MiscUtil.close(loRS);</span>
+        }
+    }
+
+    /** A PO line as stored now. */
+    static final class POLine {
+
+        final String orderNo;
+        final int entryNo;
+        final String item;
+        final double quantity;
+        final double received;
+        final double cancelled;
+
+<span class="fc" id="L276">        POLine(String fsOrderNo, int fnEntryNo, String fsItem, double fnQuantity, double fnReceived, double fnCancelled) {</span>
+<span class="fc" id="L277">            orderNo = fsOrderNo;</span>
+<span class="fc" id="L278">            entryNo = fnEntryNo;</span>
+<span class="fc" id="L279">            item = fsItem;</span>
+<span class="fc" id="L280">            quantity = fnQuantity;</span>
+<span class="fc" id="L281">            received = fnReceived;</span>
+<span class="fc" id="L282">            cancelled = fnCancelled;</span>
+<span class="fc" id="L283">        }</span>
+    }
+
+    /**
+     * The PO's lines of the item, in entry order. NOTE: a cancellation line
+     * names the PO and the item only (as found); when the item is on the PO
+     * twice, the first line that fits is used.
+     */
+    List&lt;POLine&gt; load(Line foLine) throws SQLException {
+<span class="fc" id="L292">        String lsSQL = &quot;SELECT a.nEntryNox, a.nQuantity, a.nReceived, a.nCancelld,&quot;</span>
+                + &quot; IFNULL(b.sDescript, a.sStockIDx) xDescript&quot;
+                + &quot; FROM PO_Detail a&quot;
+                + &quot; LEFT JOIN Inventory b ON b.sStockIDx = a.sStockIDx&quot;
+<span class="fc" id="L296">                + &quot; WHERE a.sTransNox = &quot; + SQLUtil.toSQL(foLine.orderNo)</span>
+<span class="fc" id="L297">                + &quot; AND a.sStockIDx = &quot; + SQLUtil.toSQL(foLine.stockId)</span>
+                + &quot; ORDER BY a.nEntryNox&quot;
+                + &quot; FOR UPDATE&quot;;
+<span class="fc" id="L300">        ResultSet loRS = query(lsSQL, &quot;Unable to load the lines of PO &quot; + foLine.orderNo + &quot;.&quot;);</span>
+<span class="fc" id="L301">        List&lt;POLine&gt; laLines = new ArrayList&lt;&gt;();</span>
+        try {
+<span class="fc bfc" id="L303" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L304">                laLines.add(new POLine(foLine.orderNo, loRS.getInt(&quot;nEntryNox&quot;), loRS.getString(&quot;xDescript&quot;),</span>
+<span class="fc" id="L305">                        loRS.getDouble(&quot;nQuantity&quot;), loRS.getDouble(&quot;nReceived&quot;), loRS.getDouble(&quot;nCancelld&quot;)));</span>
+            }
+        } finally {
+<span class="fc" id="L308">            MiscUtil.close(loRS);</span>
+        }
+<span class="fc" id="L310">        return laLines;</span>
+    }
+
+    private JSONObject update(POLine foLine, double fnChange) throws SQLException, GuanzonException {
+<span class="fc" id="L314">        String lsSQL = &quot;UPDATE PO_Detail SET&quot;</span>
+                + &quot; nCancelld = nCancelld + (&quot; + fnChange + &quot;)&quot;
+<span class="fc" id="L316">                + &quot;, dModified = &quot; + SQLUtil.toSQL(new SimpleDateFormat(&quot;yyyy-MM-dd HH:mm:ss&quot;).format(poGRider.getServerDate()))</span>
+<span class="fc" id="L317">                + &quot; WHERE sTransNox = &quot; + SQLUtil.toSQL(foLine.orderNo)</span>
+                + &quot; AND nEntryNox = &quot; + foLine.entryNo;
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (poGRider.executeQuery(lsSQL, &quot;PO_Detail&quot;, psBranchCd, &quot;&quot;, &quot;&quot;) &lt;= 0) {</span>
+<span class="fc" id="L320">            return Results.error(&quot;Unable to update the cancelled quantity of &quot; + foLine.item + &quot; on PO &quot; + foLine.orderNo + &quot;.&quot;);</span>
+        }
+<span class="fc" id="L322">        return Results.success();</span>
+    }
+
+    private ResultSet query(String fsSQL, String fsError) throws SQLException {
+<span class="fc" id="L326">        ResultSet loRS = poGRider.executeQuery(fsSQL);</span>
+<span class="fc bfc" id="L327" title="All 2 branches covered.">        if (loRS == null) {</span>
+<span class="fc" id="L328">            throw new SQLException(fsError);</span>
+        }
+<span class="fc" id="L330">        return loRS;</span>
+    }
+
+    /** 2.0 shows as 2; 2.5 as 2.5. */
+    static String plain(double fnValue) {
+<span class="fc bfc" id="L335" title="All 2 branches covered.">        return fnValue == Math.rint(fnValue) ? String.valueOf((long) fnValue) : String.valueOf(fnValue);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

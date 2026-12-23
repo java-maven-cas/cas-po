@@ -16,7 +16,6 @@ import org.junit.Test;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
 import ph.com.guanzongroup.cas.po.status.POCancellationStatus;
-import ph.com.guanzongroup.cas.poqt.status.POQuotationRequestStatus;
 
 /**
  * PO Cancellation rules (POCancellationValidator, POCancellation_General and
@@ -102,9 +101,9 @@ public class POCancellationValidatorTest {
 
     @Test
     public void new_sourcePurchaseOrderRequired() {
-        //message kept as in cas-purchasing
+        //WI-0024 (F6): the message said "Bank Account is not set."
         assertError(validateNew(new POCancellation_General(),
-                master(POCancellationStatus.OPEN, "09", ""), detail("STK001", 2)), "Bank Account is not set");
+                master(POCancellationStatus.OPEN, "09", ""), detail("STK001", 2)), "Purchase order is not set");
     }
 
     @Test
@@ -118,7 +117,7 @@ public class POCancellationValidatorTest {
     @Test
     public void status_confirmFromOpenOrReturnedOnly() {
         assertEquals("success", POCancellationValidator.validateStatusChange(POCancellationStatus.OPEN, POCancellationStatus.CONFIRMED).get("result"));
-        assertEquals("success", POCancellationValidator.validateStatusChange(POQuotationRequestStatus.RETURNED, POCancellationStatus.CONFIRMED).get("result"));
+        assertEquals("success", POCancellationValidator.validateStatusChange("9", POCancellationStatus.CONFIRMED).get("result"));
         assertError(POCancellationValidator.validateStatusChange(POCancellationStatus.CONFIRMED, POCancellationStatus.CONFIRMED), "already confirmed");
         assertError(POCancellationValidator.validateStatusChange(POCancellationStatus.VOID, POCancellationStatus.CONFIRMED), "confirmation failed");
     }

@@ -204,17 +204,17 @@ public class PurchaseOrderPrinter {
 <span class="nc" id="L204">                        text(loDetail.Inventory().Measure().getDescription()),</span>
 <span class="nc" id="L205">                        text(loDetail.Inventory().Color().getDescription()),</span>
 <span class="nc" id="L206">                        buildPrintDescription(lnCtr, jasperType),</span>
-<span class="nc" id="L207">                        lnPrice,</span>
-<span class="nc" id="L208">                        lnQty,</span>
-<span class="nc" id="L209">                        lnPrice * lnQty));</span>
+                        lnPrice,
+                        lnQty,
+                        lnPrice * lnQty));
             }
 
 <span class="nc" id="L212">            JasperPrint loPrint = JasperFillManager.fillReport(compile(lsTemplate), laParams,</span>
-<span class="nc" id="L213">                    new JRBeanCollectionDataSource(laRows));</span>
+                    new JRBeanCollectionDataSource(laRows));
 
 <span class="nc bnc" id="L215" title="All 2 branches missed.">            if (isWindows()) {</span>
 <span class="nc" id="L216">                new PrintViewer(loPrint).setVisible(true);</span>
-<span class="nc" id="L217">            } else {</span>
+            } else {
                 //not Windows: export a PDF instead of opening the viewer
 <span class="nc" id="L219">                JasperExportManager.exportReportToPdfFile(loPrint, configPath() + &quot;/temp/&quot; + loMaster.getTransactionNo() + &quot;.pdf&quot;);</span>
             }
@@ -275,7 +275,7 @@ public class PurchaseOrderPrinter {
 <span class="nc" id="L275">                            text(loRow.get(&quot;Term&quot;)),</span>
 <span class="nc" id="L276">                            text(loRow.get(&quot;cTranStat&quot;)),</span>
 <span class="nc" id="L277">                            number(loRow.get(&quot;Total&quot;))));</span>
-<span class="nc" id="L278">                } else {</span>
+                } else {
 <span class="nc" id="L279">                    laRows.add(new Reports(lnCtr + 1,</span>
 <span class="nc" id="L280">                            text(loRow.get(&quot;Supplier&quot;)),</span>
 <span class="nc" id="L281">                            text(loRow.get(&quot;Destination&quot;)),</span>
@@ -296,11 +296,11 @@ public class PurchaseOrderPrinter {
             }
 
 <span class="nc" id="L298">            JasperPrint loPrint = JasperFillManager.fillReport(compile(getReportTemplatePath(fbSummarized)), laParams,</span>
-<span class="nc" id="L299">                    new JRBeanCollectionDataSource(laRows));</span>
+                    new JRBeanCollectionDataSource(laRows));
 
 <span class="nc bnc" id="L301" title="All 2 branches missed.">            if (isWindows()) {</span>
 <span class="nc" id="L302">                CustomJasperViewerReports.show(loPrint, &quot;Purchase Order Reports&quot;);</span>
-<span class="nc" id="L303">            } else {</span>
+            } else {
                 //not Windows: export a PDF instead of opening the viewer
 <span class="nc" id="L305">                JasperExportManager.exportReportToPdfFile(loPrint, configPath() + &quot;/temp/&quot; + loMaster.getTransactionNo() + &quot;.pdf&quot;);</span>
             }
@@ -387,7 +387,7 @@ public class PurchaseOrderPrinter {
             try {
 <span class="nc bnc" id="L388" title="All 2 branches missed.">                if (JasperPrintManager.printReport(foPrint, true)) {</span>
 <span class="nc" id="L389">                    markPrinted();</span>
-<span class="nc" id="L390">                } else {</span>
+                } else {
 <span class="nc" id="L391">                    message(false, &quot;Printing was canceled by the user.&quot;);</span>
                 }
 <span class="nc" id="L393">            } catch (JRException ex) {</span>
@@ -395,7 +395,7 @@ public class PurchaseOrderPrinter {
 <span class="nc" id="L395">            } catch (Exception ex) {</span>
 <span class="nc" id="L396">                Logger.getLogger(PurchaseOrderPrinter.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L397">                message(false, &quot;Printing aborted.&quot;);</span>
-            }
+<span class="nc" id="L398">            }</span>
 <span class="nc" id="L399">        }</span>
 
         /** An approved PO is flagged printed (so reprints get the reprint watermark). */
@@ -424,7 +424,7 @@ public class PurchaseOrderPrinter {
 <span class="nc" id="L424">            Platform.runLater(() -&gt; {</span>
 <span class="nc bnc" id="L425" title="All 2 branches missed.">                if (fbInfo) {</span>
 <span class="nc" id="L426">                    poPO.prompt().information(fsMessage, &quot;Print Purchase Order&quot;);</span>
-<span class="nc" id="L427">                } else {</span>
+                } else {
 <span class="nc" id="L428">                    poPO.prompt().warning(fsMessage, &quot;Print Purchase Order&quot;);</span>
                 }
 <span class="nc" id="L430">                SwingUtilities.invokeLater(PrintViewer.this::toFront);</span>
@@ -465,8 +465,8 @@ public class PurchaseOrderPrinter {
         private final double nOrder;
         private final double nTotal;
 
-<span class="nc" id="L468">        public OrderDetail(Integer rowNo, String orderNo, String barcode, String brandName, String variant, String model,</span>
-                String measure, String color, String description, double uprice, double order, double total) {
+        public OrderDetail(Integer rowNo, String orderNo, String barcode, String brandName, String variant, String model,
+<span class="nc" id="L469">                String measure, String color, String description, double uprice, double order, double total) {</span>
 <span class="nc" id="L470">            this.nRowNo = rowNo;</span>
 <span class="nc" id="L471">            this.sOrderNo = orderNo;</span>
 <span class="nc" id="L472">            this.sBarcode = barcode;</span>
@@ -526,9 +526,9 @@ public class PurchaseOrderPrinter {
         private String cTranStat;
 
         /** Detailed report row. */
-<span class="nc" id="L529">        public Reports(Integer nrowNo, String sSupplier, String sDestination, String sPONo, java.sql.Date dTransact,</span>
+        public Reports(Integer nrowNo, String sSupplier, String sDestination, String sPONo, java.sql.Date dTransact,
                 String sBarCodex, String sDescript, String sBrand, String sModelCode, String sModelName, String sColor,
-                double nQty, double nReceived, double nCancelld, double nUnitPrice, double nTotal) {
+<span class="nc" id="L531">                double nQty, double nReceived, double nCancelld, double nUnitPrice, double nTotal) {</span>
 <span class="nc" id="L532">            this.nRowNo = nrowNo;</span>
 <span class="nc" id="L533">            this.sSupplier = sSupplier;</span>
 <span class="nc" id="L534">            this.sDestination = sDestination;</span>
@@ -548,8 +548,8 @@ public class PurchaseOrderPrinter {
 <span class="nc" id="L548">        }</span>
 
         /** Summary report row. */
-<span class="nc" id="L551">        public Reports(Integer nrowNo, String sSupplier, String sDestination, String sBranch, String sPONo, String sReferNo,</span>
-                java.sql.Date dTransact, String sCategory, String sTerm, String cTranStat, double nTotal) {
+        public Reports(Integer nrowNo, String sSupplier, String sDestination, String sBranch, String sPONo, String sReferNo,
+<span class="nc" id="L552">                java.sql.Date dTransact, String sCategory, String sTerm, String cTranStat, double nTotal) {</span>
 <span class="nc" id="L553">            this.nRowNo = nrowNo;</span>
 <span class="nc" id="L554">            this.sSupplier = sSupplier;</span>
 <span class="nc" id="L555">            this.sDestination = sDestination;</span>

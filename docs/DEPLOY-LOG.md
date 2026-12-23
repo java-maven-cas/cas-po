@@ -58,3 +58,16 @@ Food setting: LP uses `sys.CAS.Category`=`0000008` (F12 Pedritos Group); Monarch
 Appliances setting: `sys.CAS.Category`=`0000002` (F12 Appliances). Industry 11 uses the General PO rules until the Appliance rules are decided.
 
 Finding 2026-12-12: measure UNITS (M0W2028) is inactive (cRecdStat 0) on the test DB, but the T3 Vehicle test cars use it; their check counted it without the status. Appliances (T6) use the active piece/s (M0W1001). Fixed 2026-12-12 (owner: "Yes, move them"): the 3 T3 cars updated to M0W1001 on the test DB (3 rows; all now on an active measure), and the T3 script now uses M0W1001 and checks it is active.
+
+## WI-0024 (PO Cancellation)
+
+| Order | File | Type | Where it may run | Local test DB `gcasys_dbf` |
+|---|---|---|---|---|
+| 1 | `deploy/WI-0024-01-report-menu.sql` | Configuration: Others > Reports > PO Cancellation (menu 2500000303), placed under the same 17 industry / category pairs as the request report (2500000210). Needs cas-poqt WI-0022-06. Undo: rows with sModified 'WI0024-01' | Test, staging; production only with the data owner's and release authority's approval | Run 2026-12-22 (owner: "Yes, run it"): checks 0 / 0 / 17; 1 menu row + 17 placement rows; rights and commands equal to the request report rows (nUserRght NULL on all, as on 2500000210 and 2500000302) |
+| 2 | `deploy/WI-0024-02-cancel-menus.sql` | Configuration: Purchasing > Order Cancel (New 2500000034, Confirmation 2500000035, History 2500000036) for the PO industries that had none: Car 02/05/06 0000005, Car spare parts 02/05/06 0000006, Monarch Food 03 0000009, LP Food 04 0000008, Appliances 11 0000002 (27 rows, copied from Motorcycle 01/0000003; industry 08 left out, no PUR). Needs WI-0020-06, -08, -09, -10. Undo: rows with sModified 'WI0024-02' | Test, staging; production only with the data owner's and release authority's approval | Run 2026-12-23 (owner: "Yes, run both"): checks 0 / 3; 27 rows, each to the cas-po screen key |
+
+### WI-0024 test environments only (never production)
+
+| Order | File | Type | Local test DB `gcasys_dbf` |
+|---|---|---|---|
+| T1 | `test-data/WI-0024-01-repair-po-cancelled.sql` | Data repair: PO_Detail.nCancelld on 4 lines of 2 POs (GCC326001308 line 1, M0W126000273 lines 1-3) left negative by the old Void (F2), set to the sum of their confirmed cancellations. GK0126000061 line 2 is left (owner 2026-12-23: "Leave it as is"). Guarded updates; undo in the file | Run 2026-12-23 (owner: "Yes, run both"): before -3, -1, -1, -15; after 0, 1, 1, 15; 0 negative lines left; only GK0126000061 line 2 still differs (left on purpose) |

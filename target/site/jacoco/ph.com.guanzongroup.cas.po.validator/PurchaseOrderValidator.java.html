@@ -25,6 +25,8 @@ import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
 import ph.com.guanzongroup.cas.po.utility.Results;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
+import ph.com.guanzongroup.cas.poqt.controller.QuotationOrders;
+import ph.com.guanzongroup.cas.poqt.status.POQuotationStatus;
 
 /**
  * Base validator for Purchase Order. Holds every Purchase Order business rule.
@@ -54,20 +56,20 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
  * &lt;p&gt;
  * Every result has a &quot;result&quot; key: &quot;success&quot; or &quot;error&quot; (with &quot;message&quot;).&lt;/p&gt;
  */
-<span class="fc" id="L57">public abstract class PurchaseOrderValidator implements GValidator {</span>
+<span class="fc" id="L59">public abstract class PurchaseOrderValidator implements GValidator {</span>
 
     protected static final String SOURCE_CD = InvTransCons.PURCHASE_ORDER;
     protected static final String APPROVAL_MATRIX = &quot;PURCHASE ORDER MATRIX&quot;;
-<span class="fc" id="L61">    protected static final LocalDate NULL_DATE = LocalDate.of(1900, 1, 1);</span>
-<span class="fc" id="L62">    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);</span>
+<span class="fc" id="L63">    protected static final LocalDate NULL_DATE = LocalDate.of(1900, 1, 1);</span>
+<span class="fc" id="L64">    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);</span>
 
     protected GRiderCAS poGrider;
     protected String psTranStat;
     protected Model_PO_Master poMaster;
-<span class="fc" id="L67">    protected final ArrayList&lt;Model_PO_Detail&gt; paDetail = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L68">    protected final ArrayList&lt;Model_PO_Detail&gt; paDetailRemoved = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L69">    protected final ArrayList&lt;Object&gt; paOthers = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L70">    protected int pnActiveAttachments = 0;</span>
+<span class="fc" id="L69">    protected final ArrayList&lt;Model_PO_Detail&gt; paDetail = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L70">    protected final ArrayList&lt;Model_PO_Detail&gt; paDetailRemoved = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L71">    protected final ArrayList&lt;Object&gt; paOthers = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L72">    protected int pnActiveAttachments = 0;</span>
     protected MatrixAuthManager poMatrix;
 
     // =====================================================================
@@ -75,51 +77,51 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
     // =====================================================================
     @Override
     public void setApplicationDriver(Object applicationDriver) {
-<span class="fc" id="L78">        poGrider = (GRiderCAS) applicationDriver;</span>
-<span class="fc" id="L79">    }</span>
+<span class="fc" id="L80">        poGrider = (GRiderCAS) applicationDriver;</span>
+<span class="fc" id="L81">    }</span>
 
     @Override
     public void setTransactionStatus(String transactionStatus) {
-<span class="fc" id="L83">        psTranStat = transactionStatus;</span>
-<span class="fc" id="L84">    }</span>
+<span class="fc" id="L85">        psTranStat = transactionStatus;</span>
+<span class="fc" id="L86">    }</span>
 
     @Override
     public void setMaster(Object value) {
-<span class="fc" id="L88">        poMaster = (Model_PO_Master) value;</span>
-<span class="fc" id="L89">    }</span>
+<span class="fc" id="L90">        poMaster = (Model_PO_Master) value;</span>
+<span class="fc" id="L91">    }</span>
 
     @Override
     public void setDetail(ArrayList&lt;Object&gt; value) {
-<span class="fc" id="L93">        copyDetails(value, paDetail);</span>
-<span class="fc" id="L94">    }</span>
+<span class="fc" id="L95">        copyDetails(value, paDetail);</span>
+<span class="fc" id="L96">    }</span>
 
     @Override
     public void setOthers(ArrayList&lt;Object&gt; value) {
-<span class="nc" id="L98">        paOthers.clear();</span>
-<span class="nc bnc" id="L99" title="All 2 branches missed.">        if (value != null) {</span>
-<span class="nc" id="L100">            paOthers.addAll(value);</span>
+<span class="nc" id="L100">        paOthers.clear();</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">        if (value != null) {</span>
+<span class="nc" id="L102">            paOthers.addAll(value);</span>
         }
-<span class="nc" id="L102">    }</span>
+<span class="nc" id="L104">    }</span>
 
     /** Detail rows removed from the PO during editing. */
     public void setRemovedDetail(ArrayList&lt;Object&gt; value) {
-<span class="nc" id="L106">        copyDetails(value, paDetailRemoved);</span>
-<span class="nc" id="L107">    }</span>
+<span class="nc" id="L108">        copyDetails(value, paDetailRemoved);</span>
+<span class="nc" id="L109">    }</span>
 
     /** Number of attachments that were not removed. */
     public void setActiveAttachmentCount(int count) {
-<span class="fc" id="L111">        pnActiveAttachments = count;</span>
-<span class="fc" id="L112">    }</span>
+<span class="fc" id="L113">        pnActiveAttachments = count;</span>
+<span class="fc" id="L114">    }</span>
 
     private static void copyDetails(List&lt;Object&gt; faSource, List&lt;Model_PO_Detail&gt; faTarget) {
-<span class="fc" id="L115">        faTarget.clear();</span>
-<span class="pc bpc" id="L116" title="1 of 2 branches missed.">        if (faSource == null) {</span>
-<span class="nc" id="L117">            return;</span>
+<span class="fc" id="L117">        faTarget.clear();</span>
+<span class="pc bpc" id="L118" title="1 of 2 branches missed.">        if (faSource == null) {</span>
+<span class="nc" id="L119">            return;</span>
         }
-<span class="fc bfc" id="L119" title="All 2 branches covered.">        for (Object loItem : faSource) {</span>
-<span class="fc" id="L120">            faTarget.add((Model_PO_Detail) loItem);</span>
-        }
-<span class="fc" id="L122">    }</span>
+<span class="fc bfc" id="L121" title="All 2 branches covered.">        for (Object loItem : faSource) {</span>
+<span class="fc" id="L122">            faTarget.add((Model_PO_Detail) loItem);</span>
+<span class="fc" id="L123">        }</span>
+<span class="fc" id="L124">    }</span>
 
     // =====================================================================
     // Status procedures (fixed for all industries)
@@ -131,99 +133,99 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * POSTED, CANCELLED and VOID are restricted here.
      */
     static JSONObject validateStatusChange(String fsCurrent, String fsNew) {
-<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        String lsCurrent = fsCurrent == null ? &quot;&quot; : fsCurrent.toUpperCase();</span>
-<span class="pc bpc" id="L135" title="1 of 4 branches missed.">        if (lsCurrent.length() == 1 &amp;&amp; &quot;ABCDEFGHIJ&quot;.contains(lsCurrent)) {</span>
-<span class="fc" id="L136">            lsCurrent = String.valueOf(lsCurrent.charAt(0) - 64);</span>
+<span class="pc bpc" id="L136" title="1 of 2 branches missed.">        String lsCurrent = fsCurrent == null ? &quot;&quot; : fsCurrent.toUpperCase();</span>
+<span class="pc bpc" id="L137" title="1 of 4 branches missed.">        if (lsCurrent.length() == 1 &amp;&amp; &quot;ABCDEFGHIJ&quot;.contains(lsCurrent)) {</span>
+<span class="fc" id="L138">            lsCurrent = String.valueOf(lsCurrent.charAt(0) - 64);</span>
         }
-<span class="fc bfc" id="L138" title="All 2 branches covered.">        if (fsNew.equalsIgnoreCase(lsCurrent)) {</span>
-<span class="pc bpc" id="L139" title="2 of 5 branches missed.">            switch (fsNew) {</span>
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        if (fsNew.equalsIgnoreCase(lsCurrent)) {</span>
+<span class="pc bpc" id="L141" title="2 of 5 branches missed.">            switch (fsNew) {</span>
                 case PurchaseOrderStatus.CONFIRMED:
-<span class="fc" id="L141">                    return error(&quot;Transaction was already confirmed.&quot;);</span>
+<span class="fc" id="L143">                    return error(&quot;Transaction was already confirmed.&quot;);</span>
                 case PurchaseOrderStatus.POSTED:
-<span class="nc" id="L143">                    return error(&quot;Transaction was already posted.&quot;);</span>
+<span class="nc" id="L145">                    return error(&quot;Transaction was already posted.&quot;);</span>
                 case PurchaseOrderStatus.CANCELLED:
-<span class="fc" id="L145">                    return error(&quot;Transaction was already CANCELLED.&quot;);</span>
+<span class="fc" id="L147">                    return error(&quot;Transaction was already CANCELLED.&quot;);</span>
                 case PurchaseOrderStatus.VOID:
-<span class="nc" id="L147">                    return error(&quot;Transaction was already tagged VOID.&quot;);</span>
+<span class="nc" id="L149">                    return error(&quot;Transaction was already tagged VOID.&quot;);</span>
                 default:
-<span class="fc" id="L149">                    return success();</span>
+<span class="fc" id="L151">                    return success();</span>
             }
         }
-<span class="fc bfc" id="L152" title="All 5 branches covered.">        switch (fsNew) {</span>
+<span class="fc bfc" id="L154" title="All 5 branches covered.">        switch (fsNew) {</span>
             case PurchaseOrderStatus.CONFIRMED:
-<span class="fc bfc" id="L154" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.OPEN, PurchaseOrderStatus.RETURNED)</span>
-<span class="fc" id="L155">                        ? success()</span>
-<span class="fc" id="L156">                        : error(&quot;Transaction confirmation failed! Please check transaction status.&quot;);</span>
+<span class="fc bfc" id="L156" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.OPEN, PurchaseOrderStatus.RETURNED)</span>
+<span class="fc" id="L157">                        ? success()</span>
+<span class="fc" id="L158">                        : error(&quot;Transaction confirmation failed! Please check transaction status.&quot;);</span>
             case PurchaseOrderStatus.POSTED:
                 //only a confirmed PO can be posted
-<span class="fc bfc" id="L159" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.CONFIRMED)</span>
-<span class="fc" id="L160">                        ? success()</span>
-<span class="fc" id="L161">                        : error(&quot;Transaction posting failed! Please check transaction status.&quot;);</span>
+<span class="fc bfc" id="L161" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.CONFIRMED)</span>
+<span class="fc" id="L162">                        ? success()</span>
+<span class="fc" id="L163">                        : error(&quot;Transaction posting failed! Please check transaction status.&quot;);</span>
             case PurchaseOrderStatus.CANCELLED:
                 //also a PO still waiting for the approval matrix (APPROVED+), so the
                 //approver can disapprove it (PO-BR-019); an APPROVED PO is not
-<span class="fc bfc" id="L165" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.CONFIRMED, PurchaseOrderStatus.RETURNED)</span>
-<span class="fc bfc" id="L166" title="All 2 branches covered.">                        || isPendingApproval(fsCurrent)</span>
-<span class="fc" id="L167">                        ? success()</span>
-<span class="fc" id="L168">                        : error(&quot;Transaction CANCELLATION failed! Please check transaction status.&quot;);</span>
+<span class="fc bfc" id="L167" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.CONFIRMED, PurchaseOrderStatus.RETURNED)</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">                        || isPendingApproval(fsCurrent)</span>
+<span class="fc" id="L169">                        ? success()</span>
+<span class="fc" id="L170">                        : error(&quot;Transaction CANCELLATION failed! Please check transaction status.&quot;);</span>
             case PurchaseOrderStatus.VOID:
-<span class="fc bfc" id="L170" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.OPEN, PurchaseOrderStatus.RETURNED)</span>
-<span class="fc" id="L171">                        ? success()</span>
-<span class="fc" id="L172">                        : error(&quot;Transaction tagging to VOID failed! Please check transaction status.&quot;);</span>
+<span class="fc bfc" id="L172" title="All 2 branches covered.">                return isAnyOf(lsCurrent, PurchaseOrderStatus.OPEN, PurchaseOrderStatus.RETURNED)</span>
+<span class="fc" id="L173">                        ? success()</span>
+<span class="fc" id="L174">                        : error(&quot;Transaction tagging to VOID failed! Please check transaction status.&quot;);</span>
             default:
-<span class="fc" id="L174">                return success();</span>
+<span class="fc" id="L176">                return success();</span>
         }
     }
 
     /** Whether the status is APPROVED waiting for the authorization matrix (&quot;APPROVED+&quot;). */
     public static boolean isPendingApproval(String fsStatus) {
-<span class="pc bpc" id="L180" title="1 of 4 branches missed.">        return fsStatus != null &amp;&amp; fsStatus.equalsIgnoreCase(POStatus.APPROVED.getPendingCode());</span>
+<span class="pc bpc" id="L182" title="1 of 4 branches missed.">        return fsStatus != null &amp;&amp; fsStatus.equalsIgnoreCase(POStatus.APPROVED.getPendingCode());</span>
     }
 
     private static boolean isAnyOf(String fsValue, String... faAllowed) {
-<span class="fc bfc" id="L184" title="All 2 branches covered.">        for (String lsAllowed : faAllowed) {</span>
-<span class="fc bfc" id="L185" title="All 2 branches covered.">            if (lsAllowed.equalsIgnoreCase(fsValue)) {</span>
-<span class="fc" id="L186">                return true;</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">        for (String lsAllowed : faAllowed) {</span>
+<span class="fc bfc" id="L187" title="All 2 branches covered.">            if (lsAllowed.equalsIgnoreCase(fsValue)) {</span>
+<span class="fc" id="L188">                return true;</span>
             }
         }
-<span class="fc" id="L189">        return false;</span>
+<span class="fc" id="L191">        return false;</span>
     }
 
     @Override
     public final JSONObject validate() {
-<span class="pc bpc" id="L194" title="2 of 6 branches missed.">        if (poGrider == null || poMaster == null || psTranStat == null) {</span>
-<span class="fc" id="L195">            return error(&quot;Validator is not initialized.&quot;);</span>
+<span class="pc bpc" id="L196" title="2 of 6 branches missed.">        if (poGrider == null || poMaster == null || psTranStat == null) {</span>
+<span class="fc" id="L197">            return error(&quot;Validator is not initialized.&quot;);</span>
         }
 
         //validate status change request
-<span class="fc" id="L199">        JSONObject loJSON = validateStatusChange(poMaster.getTransactionStatus(), psTranStat);</span>
-<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L201">            return loJSON;</span>
+<span class="fc" id="L201">        JSONObject loJSON = validateStatusChange(poMaster.getTransactionStatus(), psTranStat);</span>
+<span class="pc bpc" id="L202" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L203">            return loJSON;</span>
         }
 
         try {
-<span class="pc bpc" id="L205" title="6 of 8 branches missed.">            switch (psTranStat) {</span>
+<span class="pc bpc" id="L207" title="6 of 8 branches missed.">            switch (psTranStat) {</span>
                 case PurchaseOrderStatus.OPEN:
-<span class="fc" id="L207">                    return runRules(this::commonNewRules, this::industryNewRules);</span>
+<span class="fc" id="L209">                    return runRules(this::commonNewRules, this::industryNewRules);</span>
                 case PurchaseOrderStatus.CONFIRMED:
-<span class="fc" id="L209">                    return runRules(this::commonConfirmedRules, this::industryConfirmedRules);</span>
+<span class="fc" id="L211">                    return runRules(this::commonConfirmedRules, this::industryConfirmedRules);</span>
                 case PurchaseOrderStatus.APPROVED:
-<span class="nc" id="L211">                    return validateApproved();</span>
+<span class="nc" id="L213">                    return validateApproved();</span>
                 case PurchaseOrderStatus.POSTED:
-<span class="nc" id="L213">                    return runRules(this::commonPostedRules, this::industryPostedRules);</span>
+<span class="nc" id="L215">                    return runRules(this::commonPostedRules, this::industryPostedRules);</span>
                 case PurchaseOrderStatus.CANCELLED:
-<span class="nc" id="L215">                    return runRules(this::commonCancelledRules, this::industryCancelledRules);</span>
+<span class="nc" id="L217">                    return runRules(this::commonCancelledRules, this::industryCancelledRules);</span>
                 case PurchaseOrderStatus.VOID:
-<span class="nc" id="L217">                    return runRules(this::commonVoidRules, this::industryVoidRules);</span>
+<span class="nc" id="L219">                    return runRules(this::commonVoidRules, this::industryVoidRules);</span>
                 case PurchaseOrderStatus.RETURNED:
-<span class="nc" id="L219">                    return runRules(this::commonReturnedRules, this::industryReturnedRules);</span>
+<span class="nc" id="L221">                    return runRules(this::commonReturnedRules, this::industryReturnedRules);</span>
                 default:
-<span class="nc" id="L221">                    return success();</span>
+<span class="nc" id="L223">                    return success();</span>
             }
-<span class="nc" id="L223">        } catch (SQLException | GuanzonException ex) {</span>
-<span class="nc" id="L224">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L225">        } catch (SQLException | GuanzonException ex) {</span>
+<span class="nc" id="L226">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, null, ex);</span>
             //never return null: the controller reads the &quot;result&quot; key
-<span class="nc" id="L226">            return error(ex.getMessage());</span>
+<span class="nc" id="L228">            return error(ex.getMessage());</span>
         }
     }
 
@@ -235,12 +237,12 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
 
     /** Common rules first; industry rules run only when the common rules pass. */
     private JSONObject runRules(RuleStep foCommon, RuleStep foIndustry) throws SQLException, GuanzonException {
-<span class="fc" id="L238">        JSONObject loJSON = foCommon.run();</span>
-<span class="fc bfc" id="L239" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L240">            return loJSON;</span>
+<span class="fc" id="L240">        JSONObject loJSON = foCommon.run();</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L242">            return loJSON;</span>
         }
-<span class="fc" id="L242">        loJSON = foIndustry.run();</span>
-<span class="pc bpc" id="L243" title="1 of 2 branches missed.">        return loJSON != null ? loJSON : success();</span>
+<span class="fc" id="L244">        loJSON = foIndustry.run();</span>
+<span class="pc bpc" id="L245" title="1 of 2 branches missed.">        return loJSON != null ? loJSON : success();</span>
     }
 
     /**
@@ -248,167 +250,167 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * matrix request (if any) and let the matrix manager process it.
      */
     private JSONObject validateApproved() throws SQLException, GuanzonException {
-<span class="nc" id="L251">        JSONObject loJSON = commonApprovedRules();</span>
-<span class="nc bnc" id="L252" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L253">            return loJSON;</span>
+<span class="nc" id="L253">        JSONObject loJSON = commonApprovedRules();</span>
+<span class="nc bnc" id="L254" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L255">            return loJSON;</span>
         }
-<span class="nc" id="L255">        loJSON = industryApprovedRules();</span>
-<span class="nc bnc" id="L256" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L257">            return loJSON;</span>
+<span class="nc" id="L257">        loJSON = industryApprovedRules();</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L259">            return loJSON;</span>
         }
 
-<span class="nc" id="L260">        poMatrix = new MatrixAuthManager(poGrider, SOURCE_CD, poMaster.getTransactionNo());</span>
+<span class="nc" id="L262">        poMatrix = new MatrixAuthManager(poGrider, SOURCE_CD, poMaster.getTransactionNo());</span>
 
-<span class="nc" id="L262">        QuotationVariance loVariance = loadQuotationVariance();</span>
-<span class="nc bnc" id="L263" title="All 2 branches missed.">        if (isApprovalAuthRequired(loVariance)) {</span>
-<span class="nc" id="L264">            String lsAuthCode = poMatrix.getAuthType(getApprovalMatrixName(), poMaster.getTranTotal().toString(), &quot;&quot;);</span>
-<span class="nc" id="L265">            poMatrix.addAuthRequest(lsAuthCode, &quot;&quot;, &quot;&quot;, buildAuthRemarks());</span>
+<span class="nc" id="L264">        QuotationVariance loVariance = loadQuotationVariance();</span>
+<span class="nc bnc" id="L265" title="All 2 branches missed.">        if (isApprovalAuthRequired(loVariance)) {</span>
+<span class="nc" id="L266">            String lsAuthCode = poMatrix.getAuthType(getApprovalMatrixName(), poMaster.getTranTotal().toString(), &quot;&quot;);</span>
+<span class="nc" id="L267">            poMatrix.addAuthRequest(lsAuthCode, &quot;&quot;, &quot;&quot;, buildAuthRemarks());</span>
         }
 
         //industry may add its own authorization requests
-<span class="nc" id="L269">        addIndustryAuthRequests(poMatrix, loVariance);</span>
+<span class="nc" id="L271">        addIndustryAuthRequests(poMatrix, loVariance);</span>
 
-<span class="nc bnc" id="L271" title="All 2 branches missed.">        if (!poMatrix.hasAuthRequest()) {</span>
-<span class="nc" id="L272">            return success();</span>
+<span class="nc bnc" id="L273" title="All 2 branches missed.">        if (!poMatrix.hasAuthRequest()) {</span>
+<span class="nc" id="L274">            return success();</span>
         }
 
-<span class="nc" id="L275">        loJSON = poMatrix.processAuth();</span>
-<span class="nc bnc" id="L276" title="All 2 branches missed.">        return loJSON != null ? loJSON : error(&quot;Unable to process authorization request.&quot;);</span>
+<span class="nc" id="L277">        loJSON = poMatrix.processAuth();</span>
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        return loJSON != null ? loJSON : error(&quot;Unable to process authorization request.&quot;);</span>
     }
 
     // =====================================================================
     // Common status rules (General Inventory) - apply to every industry
     // =====================================================================
     protected final JSONObject commonNewRules() throws SQLException {
-<span class="fc" id="L283">        JSONObject loJSON = validateHeaderKeys();</span>
-<span class="fc bfc" id="L284" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L285">            return loJSON;</span>
+<span class="fc" id="L285">        JSONObject loJSON = validateHeaderKeys();</span>
+<span class="fc bfc" id="L286" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L287">            return loJSON;</span>
         }
 
-<span class="fc" id="L288">        loJSON = validateLineNetTotal();</span>
-<span class="pc bpc" id="L289" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L290">            return loJSON;</span>
+<span class="fc" id="L290">        loJSON = validateLineNetTotal();</span>
+<span class="pc bpc" id="L291" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L292">            return loJSON;</span>
         }
 
-<span class="fc bfc" id="L293" title="All 2 branches covered.">        if (isEmpty(poMaster.getSupplierID())) {</span>
-<span class="fc" id="L294">            return error(&quot;Invalid Supplier.&quot;);</span>
+<span class="fc bfc" id="L295" title="All 2 branches covered.">        if (isEmpty(poMaster.getSupplierID())) {</span>
+<span class="fc" id="L296">            return error(&quot;Invalid Supplier.&quot;);</span>
         }
 
-<span class="fc" id="L297">        LocalDate ldTransact = toLocalDate(poMaster.getTransactionDate());</span>
-<span class="pc bpc" id="L298" title="1 of 4 branches missed.">        if (ldTransact == null || NULL_DATE.equals(ldTransact)) {</span>
-<span class="fc" id="L299">            return error(&quot;Invalid Transaction Date.&quot;);</span>
+<span class="fc" id="L299">        LocalDate ldTransact = toLocalDate(poMaster.getTransactionDate());</span>
+<span class="pc bpc" id="L300" title="1 of 4 branches missed.">        if (ldTransact == null || NULL_DATE.equals(ldTransact)) {</span>
+<span class="fc" id="L301">            return error(&quot;Invalid Transaction Date.&quot;);</span>
         }
 
-<span class="fc" id="L302">        LocalDate ldServer = toLocalDate(poGrider.getServerDate());</span>
-<span class="fc bfc" id="L303" title="All 2 branches covered.">        if (ldTransact.isAfter(ldServer)) {</span>
-<span class="fc" id="L304">            return error(&quot;Future transaction dates are not allowed.&quot;);</span>
+<span class="fc" id="L304">        LocalDate ldServer = toLocalDate(poGrider.getServerDate());</span>
+<span class="fc bfc" id="L305" title="All 2 branches covered.">        if (ldTransact.isAfter(ldServer)) {</span>
+<span class="fc" id="L306">            return error(&quot;Future transaction dates are not allowed.&quot;);</span>
         }
 
-<span class="fc" id="L307">        int lnMaxYears = getMaxBackdateYears();</span>
-<span class="fc bfc" id="L308" title="All 2 branches covered.">        if (ldTransact.isBefore(ldServer.minusYears(lnMaxYears))) {</span>
-<span class="fc" id="L309">            return error(&quot;Backdated transactions beyond &quot; + lnMaxYears + &quot; year(s) are not allowed.&quot;);</span>
+<span class="fc" id="L309">        int lnMaxYears = getMaxBackdateYears();</span>
+<span class="fc bfc" id="L310" title="All 2 branches covered.">        if (ldTransact.isBefore(ldServer.minusYears(lnMaxYears))) {</span>
+<span class="fc" id="L311">            return error(&quot;Backdated transactions beyond &quot; + lnMaxYears + &quot; year(s) are not allowed.&quot;);</span>
         }
 
-<span class="fc bfc" id="L312" title="All 2 branches covered.">        if (isEmpty(poMaster.getDestinationID())) {</span>
-<span class="fc" id="L313">            return error(&quot;Destination is not set.&quot;);</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">        if (isEmpty(poMaster.getDestinationID())) {</span>
+<span class="fc" id="L315">            return error(&quot;Destination is not set.&quot;);</span>
         }
 
-<span class="fc" id="L316">        LocalDate ldExpected = toLocalDate(poMaster.getExpectedDate());</span>
-<span class="fc bfc" id="L317" title="All 2 branches covered.">        if (ldExpected == null) {</span>
-<span class="fc" id="L318">            return error(&quot;Invalid Expected Delivery Date.&quot;);</span>
+<span class="fc" id="L318">        LocalDate ldExpected = toLocalDate(poMaster.getExpectedDate());</span>
+<span class="fc bfc" id="L319" title="All 2 branches covered.">        if (ldExpected == null) {</span>
+<span class="fc" id="L320">            return error(&quot;Invalid Expected Delivery Date.&quot;);</span>
         }
-<span class="pc bpc" id="L320" title="1 of 2 branches missed.">        if (NULL_DATE.equals(ldExpected)) {</span>
-<span class="nc" id="L321">            return error(&quot;Invalid Expected Delivery Transaction Date.&quot;);</span>
+<span class="pc bpc" id="L322" title="1 of 2 branches missed.">        if (NULL_DATE.equals(ldExpected)) {</span>
+<span class="nc" id="L323">            return error(&quot;Invalid Expected Delivery Transaction Date.&quot;);</span>
         }
-<span class="fc bfc" id="L323" title="All 2 branches covered.">        if (ldExpected.isBefore(ldTransact)) {</span>
-<span class="fc" id="L324">            return error(&quot;The expected date cannot be earlier than the transaction date.&quot;);</span>
-        }
-
-<span class="fc bfc" id="L327" title="All 2 branches covered.">        if (isEmpty(poMaster.getTermCode())) {</span>
-<span class="fc" id="L328">            return error(&quot;Invalid Term.&quot;);</span>
+<span class="fc bfc" id="L325" title="All 2 branches covered.">        if (ldExpected.isBefore(ldTransact)) {</span>
+<span class="fc" id="L326">            return error(&quot;The expected date cannot be earlier than the transaction date.&quot;);</span>
         }
 
-<span class="fc bfc" id="L331" title="All 2 branches covered.">        if (poMaster.getEditMode() == EditMode.ADDNEW</span>
-<span class="pc bpc" id="L332" title="1 of 2 branches missed.">                &amp;&amp; isReferenceRequiredForBackdate()</span>
-<span class="pc bpc" id="L333" title="1 of 2 branches missed.">                &amp;&amp; ldTransact.isBefore(ldServer)</span>
-<span class="fc bfc" id="L334" title="All 2 branches covered.">                &amp;&amp; isEmpty(poMaster.getReference())) {</span>
-<span class="fc" id="L335">            return error(&quot;A reference number is required for backdated transactions.&quot;);</span>
+<span class="fc bfc" id="L329" title="All 2 branches covered.">        if (isEmpty(poMaster.getTermCode())) {</span>
+<span class="fc" id="L330">            return error(&quot;Invalid Term.&quot;);</span>
         }
 
-<span class="fc" id="L338">        return success();</span>
+<span class="fc bfc" id="L333" title="All 2 branches covered.">        if (poMaster.getEditMode() == EditMode.ADDNEW</span>
+<span class="pc bpc" id="L334" title="1 of 2 branches missed.">                &amp;&amp; isReferenceRequiredForBackdate()</span>
+<span class="pc bpc" id="L335" title="1 of 2 branches missed.">                &amp;&amp; ldTransact.isBefore(ldServer)</span>
+<span class="fc bfc" id="L336" title="All 2 branches covered.">                &amp;&amp; isEmpty(poMaster.getReference())) {</span>
+<span class="fc" id="L337">            return error(&quot;A reference number is required for backdated transactions.&quot;);</span>
+        }
+
+<span class="fc" id="L340">        return success();</span>
     }
 
     protected final JSONObject commonConfirmedRules() throws SQLException {
         //POs saved before these rules may still be blank or negative
-<span class="fc" id="L343">        JSONObject loJSON = validateHeaderKeys();</span>
-<span class="fc bfc" id="L344" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
-<span class="fc" id="L345">            return loJSON;</span>
+<span class="fc" id="L345">        JSONObject loJSON = validateHeaderKeys();</span>
+<span class="fc bfc" id="L346" title="All 2 branches covered.">        if (!isSuccess(loJSON)) {</span>
+<span class="fc" id="L347">            return loJSON;</span>
         }
-<span class="fc" id="L347">        loJSON = validateLineNetTotal();</span>
-<span class="pc bpc" id="L348" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L349">            return loJSON;</span>
+<span class="fc" id="L349">        loJSON = validateLineNetTotal();</span>
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">        if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L351">            return loJSON;</span>
         }
 
         //above the limit, confirmation requires at least one attachment
-<span class="fc bfc" id="L353" title="All 4 branches covered.">        if (money(poMaster.getTranTotal()).compareTo(money(getAttachmentRequiredAmount())) &gt; 0 &amp;&amp; pnActiveAttachments &lt;= 0) {</span>
-<span class="fc" id="L354">            return error(&quot;Transaction attachment cannot be empty.&quot;);</span>
+<span class="fc bfc" id="L355" title="All 4 branches covered.">        if (money(poMaster.getTranTotal()).compareTo(money(getAttachmentRequiredAmount())) &gt; 0 &amp;&amp; pnActiveAttachments &lt;= 0) {</span>
+<span class="fc" id="L356">            return error(&quot;Transaction attachment cannot be empty.&quot;);</span>
         }
-<span class="fc" id="L356">        return success();</span>
+<span class="fc" id="L358">        return success();</span>
     }
 
     /** Add rules here that every industry must pass before approval. */
     protected final JSONObject commonApprovedRules() throws SQLException {
-<span class="nc" id="L361">        return success();</span>
+<span class="nc" id="L363">        return success();</span>
     }
 
     protected final JSONObject commonPostedRules() throws SQLException {
-<span class="nc" id="L365">        return success();</span>
+<span class="nc" id="L367">        return success();</span>
     }
 
     protected final JSONObject commonCancelledRules() throws SQLException {
-<span class="nc" id="L369">        return success();</span>
+<span class="nc" id="L371">        return success();</span>
     }
 
     protected final JSONObject commonVoidRules() throws SQLException {
-<span class="nc" id="L373">        return success();</span>
+<span class="nc" id="L375">        return success();</span>
     }
 
     protected final JSONObject commonReturnedRules() throws SQLException {
-<span class="fc bfc" id="L377" title="All 2 branches covered.">        if (PurchaseOrderStatus.RETURNED.equals(poMaster.getTransactionStatus())) {</span>
-<span class="fc" id="L378">            return error(&quot;Transaction was already returned.&quot;);</span>
+<span class="fc bfc" id="L379" title="All 2 branches covered.">        if (PurchaseOrderStatus.RETURNED.equals(poMaster.getTransactionStatus())) {</span>
+<span class="fc" id="L380">            return error(&quot;Transaction was already returned.&quot;);</span>
         }
-<span class="fc" id="L380">        return success();</span>
+<span class="fc" id="L382">        return success();</span>
     }
 
     // =====================================================================
     // Industry status rules (override in the industry class)
     // =====================================================================
     protected JSONObject industryNewRules() throws SQLException, GuanzonException {
-<span class="nc" id="L387">        return success();</span>
+<span class="nc" id="L389">        return success();</span>
     }
 
     protected JSONObject industryConfirmedRules() throws SQLException, GuanzonException {
-<span class="fc" id="L391">        return success();</span>
+<span class="fc" id="L393">        return success();</span>
     }
 
     protected JSONObject industryApprovedRules() throws SQLException, GuanzonException {
-<span class="nc" id="L395">        return success();</span>
+<span class="nc" id="L397">        return success();</span>
     }
 
     protected JSONObject industryPostedRules() throws SQLException, GuanzonException {
-<span class="nc" id="L399">        return success();</span>
+<span class="nc" id="L401">        return success();</span>
     }
 
     protected JSONObject industryCancelledRules() throws SQLException, GuanzonException {
-<span class="nc" id="L403">        return success();</span>
+<span class="nc" id="L405">        return success();</span>
     }
 
     protected JSONObject industryVoidRules() throws SQLException, GuanzonException {
-<span class="nc" id="L407">        return success();</span>
+<span class="nc" id="L409">        return success();</span>
     }
 
     protected JSONObject industryReturnedRules() throws SQLException, GuanzonException {
-<span class="nc" id="L411">        return success();</span>
+<span class="nc" id="L413">        return success();</span>
     }
 
     /**
@@ -417,7 +419,7 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      */
     protected void addIndustryAuthRequests(MatrixAuthManager foMatrix, QuotationVariance foVariance)
             throws SQLException, GuanzonException {
-<span class="nc" id="L420">    }</span>
+<span class="nc" id="L422">    }</span>
 
     // =====================================================================
     // Entry rules: source lines (stock request / PO quotation)
@@ -428,62 +430,61 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * the stock requests and quotations.
      */
     public JSONObject validateSourceLines() throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="nc bnc" id="L431" title="All 2 branches missed.">        for (Model_PO_Detail loDetail : paDetail) {</span>
-<span class="nc bnc" id="L432" title="All 2 branches missed.">            if (isEmpty(loDetail.getSouceNo())) {</span>
-<span class="nc" id="L433">                continue;</span>
+<span class="fc bfc" id="L433" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : paDetail) {</span>
+<span class="pc bpc" id="L434" title="1 of 2 branches missed.">            if (isEmpty(loDetail.getSouceNo())) {</span>
+<span class="nc" id="L435">                continue;</span>
             }
 
-            JSONObject loJSON;
-<span class="nc bnc" id="L437" title="All 2 branches missed.">            if (PurchaseOrderStatus.SourceCode.STOCKREQUEST.equals(loDetail.getSouceCode())) {</span>
-<span class="nc" id="L438">                loJSON = validateStockRequestLine(loDetail);</span>
-<span class="nc bnc" id="L439" title="All 2 branches missed.">            } else if (PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode())) {</span>
-<span class="nc" id="L440">                loJSON = validateQuotationNotOrdered(loDetail.getSouceNo());</span>
-<span class="nc" id="L441">            } else {</span>
-<span class="nc" id="L442">                loJSON = success();</span>
+            //quotation lines are checked per quotation below (WI-0023 slice 4)
+<span class="pc bpc" id="L439" title="1 of 2 branches missed.">            JSONObject loJSON = PurchaseOrderStatus.SourceCode.STOCKREQUEST.equals(loDetail.getSouceCode())</span>
+<span class="pc" id="L440">                    ? validateStockRequestLine(loDetail) : success();</span>
+<span class="pc bpc" id="L441" title="1 of 2 branches missed.">            if (!isSuccess(loJSON)) {</span>
+<span class="nc" id="L442">                return loJSON;</span>
             }
+<span class="fc" id="L444">        }</span>
 
-<span class="nc bnc" id="L445" title="All 2 branches missed.">            if (!isSuccess(loJSON)) {</span>
-<span class="nc" id="L446">                return loJSON;</span>
-            }
+<span class="fc" id="L446">        JSONObject loQuotations = validateQuotationLines();</span>
+<span class="fc bfc" id="L447" title="All 2 branches covered.">        if (!isSuccess(loQuotations)) {</span>
+<span class="fc" id="L448">            return loQuotations;</span>
         }
 
         //industry may add more source-line checks
-<span class="nc" id="L451">        JSONObject loJSON = industrySourceLineRules();</span>
-<span class="nc bnc" id="L452" title="All 2 branches missed.">        return loJSON != null ? loJSON : success();</span>
+<span class="fc" id="L452">        JSONObject loJSON = industrySourceLineRules();</span>
+<span class="pc bpc" id="L453" title="1 of 2 branches missed.">        return loJSON != null ? loJSON : success();</span>
     }
 
     /** Industry source-line checks. Default: none. */
     protected JSONObject industrySourceLineRules() throws SQLException, GuanzonException {
-<span class="nc" id="L457">        return success();</span>
+<span class="fc" id="L458">        return success();</span>
     }
 
     protected JSONObject validateStockRequestLine(Model_PO_Detail foDetail)
             throws SQLException, GuanzonException, CloneNotSupportedException {
-<span class="fc" id="L462">        double lnApproved = foDetail.InvStockRequestDetail().getApproved();</span>
+<span class="fc" id="L463">        double lnApproved = foDetail.InvStockRequestDetail().getApproved();</span>
 
         //remaining = nApproved - (nCancelld + nIssueQty + quantity ordered by OTHER POs).
         //This PO's own order is left out: once confirmed it is already in the
         //request's ordered quantity, and must not block its own approval or edit.
-<span class="fc bfc" id="L467" title="All 2 branches covered.">        if (PurchaseOrderStatus.CONFIRMED.equals(psTranStat)</span>
-<span class="pc bpc" id="L468" title="1 of 2 branches missed.">                || PurchaseOrderStatus.APPROVED.equals(psTranStat)) {</span>
-<span class="fc" id="L469">            double lnRemaining = lnApproved</span>
-<span class="fc" id="L470">                    - (foDetail.InvStockRequestDetail().getCancelled()</span>
-<span class="fc" id="L471">                    + foDetail.InvStockRequestDetail().getIssued()</span>
-<span class="fc" id="L472">                    + getOrderedByOtherPOs(foDetail));</span>
-<span class="fc bfc" id="L473" title="All 2 branches covered.">            if (lnRemaining &lt;= 0.00) {</span>
-<span class="fc" id="L474">                return error(&quot;Discrepancy: Stock requests related to this order number have already been processed.&quot;);</span>
+<span class="fc bfc" id="L468" title="All 2 branches covered.">        if (PurchaseOrderStatus.CONFIRMED.equals(psTranStat)</span>
+<span class="pc bpc" id="L469" title="1 of 2 branches missed.">                || PurchaseOrderStatus.APPROVED.equals(psTranStat)) {</span>
+<span class="fc" id="L470">            double lnRemaining = lnApproved</span>
+<span class="fc" id="L471">                    - (foDetail.InvStockRequestDetail().getCancelled()</span>
+<span class="fc" id="L472">                    + foDetail.InvStockRequestDetail().getIssued()</span>
+<span class="fc" id="L473">                    + getOrderedByOtherPOs(foDetail));</span>
+<span class="fc bfc" id="L474" title="All 2 branches covered.">            if (lnRemaining &lt;= 0.00) {</span>
+<span class="fc" id="L475">                return error(&quot;Discrepancy: Stock requests related to this order number have already been processed.&quot;);</span>
             }
         }
 
-<span class="fc bfc" id="L478" title="All 2 branches covered.">        if (num(foDetail.getQuantity()) &gt; lnApproved) {</span>
-<span class="fc" id="L479">            return error(&quot;Discrepancy: Order Quantity cannot greater than request quantity, please enter valid order quantity.&quot;);</span>
+<span class="fc bfc" id="L479" title="All 2 branches covered.">        if (num(foDetail.getQuantity()) &gt; lnApproved) {</span>
+<span class="fc" id="L480">            return error(&quot;Discrepancy: Order Quantity cannot greater than request quantity, please enter valid order quantity.&quot;);</span>
         }
 
-<span class="pc bpc" id="L482" title="3 of 4 branches missed.">        if (PurchaseOrderStatus.RETURNED.equals(poMaster.getTransactionStatus()) &amp;&amp; lnApproved == 0) {</span>
-<span class="nc" id="L483">            return error(&quot;All stock requests related to this order number have already been processed.&quot;);</span>
+<span class="pc bpc" id="L483" title="3 of 4 branches missed.">        if (PurchaseOrderStatus.RETURNED.equals(poMaster.getTransactionStatus()) &amp;&amp; lnApproved == 0) {</span>
+<span class="nc" id="L484">            return error(&quot;All stock requests related to this order number have already been processed.&quot;);</span>
         }
 
-<span class="fc" id="L486">        return success();</span>
+<span class="fc" id="L487">        return success();</span>
     }
 
     /**
@@ -491,40 +492,135 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * Purchase Orders (this PO excluded).
      */
     protected double getOrderedByOtherPOs(Model_PO_Detail foDetail) throws SQLException {
-<span class="fc" id="L494">        String lsSQL = PurchaseOrderQueries.orderedQuantity(foDetail.getSouceNo(), foDetail.getStockID(),</span>
-<span class="fc" id="L495">                PurchaseOrderStatus.SourceCode.STOCKREQUEST, poMaster.getTransactionNo());</span>
-<span class="fc" id="L496">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
-<span class="pc bpc" id="L497" title="1 of 2 branches missed.">        if (loRS == null) {</span>
-<span class="nc" id="L498">            throw new SQLException(&quot;Unable to check the ordered quantity of the stock request.&quot;);</span>
+<span class="fc" id="L495">        String lsSQL = PurchaseOrderQueries.orderedQuantity(foDetail.getSouceNo(), foDetail.getStockID(),</span>
+<span class="fc" id="L496">                PurchaseOrderStatus.SourceCode.STOCKREQUEST, poMaster.getTransactionNo());</span>
+<span class="fc" id="L497">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
+<span class="pc bpc" id="L498" title="1 of 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L499">            throw new SQLException(&quot;Unable to check the ordered quantity of the stock request.&quot;);</span>
         }
         try {
-<span class="pc bpc" id="L501" title="1 of 2 branches missed.">            return loRS.next() ? loRS.getDouble(&quot;nQuantity&quot;) : 0.00;</span>
+<span class="pc bpc" id="L502" title="1 of 2 branches missed.">            return loRS.next() ? loRS.getDouble(&quot;nQuantity&quot;) : 0.00;</span>
         } finally {
-<span class="fc" id="L503">            loRS.close();</span>
+<span class="fc" id="L504">            loRS.close();</span>
         }
+    }
+
+    /**
+     * WI-0023 slice 4 (SQ-BR-025, SQ-BR-026): this PO's lines of each
+     * quotation, for every status but CANCELLED and VOID (they only release
+     * what was ordered):
+     * &lt;ul&gt;
+     * &lt;li&gt;the quotation is Selected (2), or Posted (5, fully ordered);&lt;/li&gt;
+     * &lt;li&gt;CONFIRMED: it has not expired;&lt;/li&gt;
+     * &lt;li&gt;each item is an awarded item of it, and the PO's quantity is no more
+     * than the awarded quantity less what other POs (not cancelled or void)
+     * ordered.&lt;/li&gt;
+     * &lt;/ul&gt;
+     */
+    protected JSONObject validateQuotationLines() throws SQLException {
+<span class="fc bfc" id="L521" title="All 4 branches covered.">        if (PurchaseOrderStatus.CANCELLED.equals(psTranStat) || PurchaseOrderStatus.VOID.equals(psTranStat)) {</span>
+<span class="fc" id="L522">            return success();</span>
+        }
+<span class="fc" id="L524">        java.util.Map&lt;String, java.util.Map&lt;String, Double&gt;&gt; laOrdered = new java.util.LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L525" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : paDetail) {</span>
+<span class="pc bpc" id="L526" title="2 of 4 branches missed.">            if (!PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode()) || isEmpty(loDetail.getSouceNo())) {</span>
+<span class="nc" id="L527">                continue;</span>
+            }
+<span class="fc" id="L529">            laOrdered.computeIfAbsent(loDetail.getSouceNo(), k -&gt; new java.util.LinkedHashMap&lt;&gt;())</span>
+<span class="pc bpc" id="L530" title="1 of 2 branches missed.">                    .merge(loDetail.getStockID() == null ? &quot;&quot; : loDetail.getStockID().trim(), num(loDetail.getQuantity()), Double::sum);</span>
+<span class="fc" id="L531">        }</span>
+
+<span class="fc bfc" id="L533" title="All 2 branches covered.">        for (java.util.Map.Entry&lt;String, java.util.Map&lt;String, Double&gt;&gt; loQuotation : laOrdered.entrySet()) {</span>
+<span class="fc" id="L534">            String lsQuotationNo = loQuotation.getKey();</span>
+<span class="fc" id="L535">            ResultSet loRS = poGrider.executeQuery(&quot;SELECT cTranStat, dValidity FROM PO_Quotation_Master&quot;</span>
+<span class="fc" id="L536">                    + &quot; WHERE sTransNox = &quot; + SQLUtil.toSQL(lsQuotationNo));</span>
+<span class="pc bpc" id="L537" title="1 of 2 branches missed.">            if (loRS == null) {</span>
+<span class="nc" id="L538">                throw new SQLException(&quot;Unable to check quotation &quot; + lsQuotationNo + &quot;.&quot;);</span>
+            }
+            String lsStatus;
+            Date ldValidity;
+            try {
+<span class="fc bfc" id="L543" title="All 2 branches covered.">                if (!loRS.next()) {</span>
+<span class="fc" id="L544">                    return error(&quot;Quotation &quot; + lsQuotationNo + &quot; was not found.&quot;);</span>
+                }
+<span class="fc" id="L546">                lsStatus = loRS.getString(&quot;cTranStat&quot;);</span>
+<span class="fc" id="L547">                ldValidity = loRS.getDate(&quot;dValidity&quot;);</span>
+            } finally {
+<span class="fc" id="L549">                loRS.close();</span>
+            }
+<span class="fc bfc" id="L551" title="All 4 branches covered.">            if (!POQuotationStatus.APPROVED.equals(lsStatus) &amp;&amp; !POQuotationStatus.POSTED.equals(lsStatus)) {</span>
+<span class="fc" id="L552">                return error(&quot;Quotation &quot; + lsQuotationNo + &quot; is no longer selected, so it cannot be ordered.&quot;);</span>
+            }
+<span class="fc bfc" id="L554" title="All 4 branches covered.">            if (PurchaseOrderStatus.CONFIRMED.equals(psTranStat) &amp;&amp; isQuotationExpired(ldValidity)) {</span>
+<span class="fc" id="L555">                return error(&quot;Quotation &quot; + lsQuotationNo + &quot; has expired and can no longer be ordered.&quot;);</span>
+            }
+
+<span class="fc" id="L558">            QuotationOrders loOrders = loadQuotationOrders(lsQuotationNo);</span>
+<span class="fc bfc" id="L559" title="All 2 branches covered.">            for (java.util.Map.Entry&lt;String, Double&gt; loItem : loQuotation.getValue().entrySet()) {</span>
+<span class="fc" id="L560">                String lsItem = itemLabel(loOrders, loItem.getKey());</span>
+<span class="fc bfc" id="L561" title="All 2 branches covered.">                if (!loOrders.isAwarded(loItem.getKey())) {</span>
+<span class="fc" id="L562">                    return error(lsItem + &quot; is not an awarded item of quotation &quot; + lsQuotationNo + &quot;.&quot;);</span>
+                }
+<span class="fc" id="L564">                double lnRemaining = loOrders.getRemaining(loItem.getKey());</span>
+<span class="fc bfc" id="L565" title="All 2 branches covered.">                if (loItem.getValue() &gt; lnRemaining + 0.00001) {</span>
+<span class="fc" id="L566">                    return error(&quot;The quantity of &quot; + lsItem + &quot; (&quot; + plain(loItem.getValue())</span>
+                            + &quot;) is more than what is left to order on quotation &quot; + lsQuotationNo
+<span class="fc" id="L568">                            + &quot; (&quot; + plain(lnRemaining) + &quot;).&quot;);</span>
+                }
+<span class="fc" id="L570">            }</span>
+<span class="fc" id="L571">        }</span>
+<span class="fc" id="L572">        return success();</span>
+    }
+
+    /** What other POs (not cancelled or void, this PO left out) ordered from the quotation. */
+    protected QuotationOrders loadQuotationOrders(String fsQuotationNo) throws SQLException {
+<span class="nc" id="L577">        return QuotationOrders.load(poGrider, fsQuotationNo, poMaster.getTransactionNo());</span>
+    }
+
+    /** SQ-BR-025: the validity date is before the server date. */
+    private boolean isQuotationExpired(Date fdValidity) throws SQLException {
+<span class="fc" id="L582">        java.text.SimpleDateFormat loFormat = new java.text.SimpleDateFormat(&quot;yyyy-MM-dd&quot;);</span>
+<span class="pc bpc" id="L583" title="1 of 4 branches missed.">        return fdValidity == null || loFormat.format(fdValidity).compareTo(loFormat.format(poGrider.getServerDate())) &lt; 0;</span>
+    }
+
+    private static String itemLabel(QuotationOrders foOrders, String fsStockId) {
+<span class="fc bfc" id="L587" title="All 2 branches covered.">        for (QuotationOrders.Line loLine : foOrders.getLines()) {</span>
+<span class="pc bpc" id="L588" title="1 of 4 branches missed.">            if (loLine.getStockId().equals(fsStockId) &amp;&amp; !loLine.getDescription().isEmpty()) {</span>
+<span class="fc" id="L589">                return loLine.getDescription();</span>
+            }
+<span class="fc" id="L591">        }</span>
+<span class="fc" id="L592">        return fsStockId;</span>
+    }
+
+    private static String plain(double fnValue) {
+<span class="fc" id="L596">        return BigDecimal.valueOf(fnValue).stripTrailingZeros().toPlainString();</span>
     }
 
     /**
      * A PO Quotation may feed only one confirmed/approved Purchase Order.
      * Returns success when no other PO uses the quotation.
+     *
+     * &lt;p&gt;
+     * NOTE: no longer used by cas-po since WI-0023 slice 4 (a quotation may
+     * feed several POs, up to what was awarded); kept because it is public.&lt;/p&gt;
      */
     public JSONObject validateQuotationNotOrdered(String fsQuotationNo) throws SQLException {
-<span class="nc" id="L512">        String lsSQL = &quot;SELECT b.sSourceNo&quot;</span>
+<span class="nc" id="L608">        String lsSQL = &quot;SELECT b.sSourceNo&quot;</span>
                 + &quot; FROM PO_Master a&quot;
                 + &quot; LEFT JOIN PO_Detail b ON a.sTransNox = b.sTransNox&quot;
-<span class="nc" id="L515">                + &quot; WHERE b.sSourceNo = &quot; + SQLUtil.toSQL(fsQuotationNo)</span>
-<span class="nc" id="L516">                + &quot; AND b.sSourceCd = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.POQUOTATION)</span>
-<span class="nc" id="L517">                + &quot; AND ( a.cTranStat = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.CONFIRMED)</span>
-<span class="nc" id="L518">                + &quot;     OR a.cTranStat = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.APPROVED) + &quot; )&quot;</span>
-<span class="nc" id="L519">                + &quot; AND a.sTransNox &lt;&gt; &quot; + SQLUtil.toSQL(poMaster.getTransactionNo())</span>
+<span class="nc" id="L611">                + &quot; WHERE b.sSourceNo = &quot; + SQLUtil.toSQL(fsQuotationNo)</span>
+<span class="nc" id="L612">                + &quot; AND b.sSourceCd = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.POQUOTATION)</span>
+<span class="nc" id="L613">                + &quot; AND ( a.cTranStat = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.CONFIRMED)</span>
+<span class="nc" id="L614">                + &quot;     OR a.cTranStat = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.APPROVED) + &quot; )&quot;</span>
+<span class="nc" id="L615">                + &quot; AND a.sTransNox &lt;&gt; &quot; + SQLUtil.toSQL(poMaster.getTransactionNo())</span>
                 + &quot; LIMIT 1&quot;;
 
-<span class="nc bnc" id="L522" title="All 2 branches missed.">        if (hasRow(lsSQL)) {</span>
-<span class="nc" id="L523">            return error(&quot;Selected PO Quotation already have an existing Purchase Order.&quot;);</span>
+<span class="nc bnc" id="L618" title="All 2 branches missed.">        if (hasRow(lsSQL)) {</span>
+<span class="nc" id="L619">            return error(&quot;Selected PO Quotation already have an existing Purchase Order.&quot;);</span>
         }
-<span class="nc" id="L525">        JSONObject loJSON = success();</span>
-<span class="nc" id="L526">        loJSON.put(&quot;message&quot;, &quot;No Record Found.&quot;);</span>
-<span class="nc" id="L527">        return loJSON;</span>
+<span class="nc" id="L621">        JSONObject loJSON = success();</span>
+<span class="nc" id="L622">        loJSON.put(&quot;message&quot;, &quot;No Record Found.&quot;);</span>
+<span class="nc" id="L623">        return loJSON;</span>
     }
 
     // =====================================================================
@@ -532,10 +628,10 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
     // =====================================================================
     /** A new row may be added only when the last row has an item. */
     public JSONObject validateCanAddDetail() {
-<span class="fc bfc" id="L535" title="All 4 branches covered.">        if (!paDetail.isEmpty() &amp;&amp; isEmpty(paDetail.get(paDetail.size() - 1).getStockID())) {</span>
-<span class="fc" id="L536">            return error(&quot;Last row has empty item.&quot;);</span>
+<span class="fc bfc" id="L631" title="All 4 branches covered.">        if (!paDetail.isEmpty() &amp;&amp; isEmpty(paDetail.get(paDetail.size() - 1).getStockID())) {</span>
+<span class="fc" id="L632">            return error(&quot;Last row has empty item.&quot;);</span>
         }
-<span class="fc" id="L538">        return success();</span>
+<span class="fc" id="L634">        return success();</span>
     }
 
     /**
@@ -547,18 +643,18 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * @param fsItemLabel text shown in the message, e.g. &quot;Barcode: XYZ&quot;
      */
     public JSONObject validateUniqueItem(int fnRow, String fsStockId, String fsItemLabel) {
-<span class="fc bfc" id="L550" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt; paDetail.size(); lnRow++) {</span>
-<span class="fc bfc" id="L551" title="All 2 branches covered.">            if (lnRow == fnRow) {</span>
-<span class="fc" id="L552">                continue;</span>
+<span class="fc bfc" id="L646" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt; paDetail.size(); lnRow++) {</span>
+<span class="fc bfc" id="L647" title="All 2 branches covered.">            if (lnRow == fnRow) {</span>
+<span class="fc" id="L648">                continue;</span>
             }
-<span class="fc" id="L554">            Model_PO_Detail loDetail = paDetail.get(lnRow);</span>
-<span class="fc bfc" id="L555" title="All 4 branches covered.">            if (isEmpty(loDetail.getSouceNo()) &amp;&amp; Objects.equals(fsStockId, loDetail.getStockID())) {</span>
-<span class="fc" id="L556">                JSONObject loJSON = error(fsItemLabel + &quot; already exist in table at row &quot; + (lnRow + 1) + &quot;.&quot;);</span>
-<span class="fc" id="L557">                loJSON.put(&quot;tableRow&quot;, lnRow);</span>
-<span class="fc" id="L558">                return loJSON;</span>
+<span class="fc" id="L650">            Model_PO_Detail loDetail = paDetail.get(lnRow);</span>
+<span class="fc bfc" id="L651" title="All 4 branches covered.">            if (isEmpty(loDetail.getSouceNo()) &amp;&amp; Objects.equals(fsStockId, loDetail.getStockID())) {</span>
+<span class="fc" id="L652">                JSONObject loJSON = error(fsItemLabel + &quot; already exist in table at row &quot; + (lnRow + 1) + &quot;.&quot;);</span>
+<span class="fc" id="L653">                loJSON.put(&quot;tableRow&quot;, lnRow);</span>
+<span class="fc" id="L654">                return loJSON;</span>
             }
         }
-<span class="fc" id="L561">        return success();</span>
+<span class="fc" id="L657">        return success();</span>
     }
 
     /**
@@ -567,87 +663,87 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * every line is zero).
      */
     public JSONObject validateQuantities() {
-<span class="fc" id="L570">        int lnZeroRow = -1;</span>
-<span class="fc" id="L571">        boolean lbHasNonZero = false;</span>
-<span class="fc" id="L572">        boolean lbHasZero = false;</span>
-<span class="fc" id="L573">        int lnLastRow = paDetail.size() - 1;</span>
+<span class="fc" id="L666">        int lnZeroRow = -1;</span>
+<span class="fc" id="L667">        boolean lbHasNonZero = false;</span>
+<span class="fc" id="L668">        boolean lbHasZero = false;</span>
+<span class="fc" id="L669">        int lnLastRow = paDetail.size() - 1;</span>
 
-<span class="fc bfc" id="L575" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt;= lnLastRow; lnRow++) {</span>
-<span class="fc" id="L576">            Model_PO_Detail loDetail = paDetail.get(lnRow);</span>
-<span class="fc bfc" id="L577" title="All 2 branches covered.">            if (isEmpty(loDetail.getStockID())) {</span>
-<span class="fc" id="L578">                continue;</span>
+<span class="fc bfc" id="L671" title="All 2 branches covered.">        for (int lnRow = 0; lnRow &lt;= lnLastRow; lnRow++) {</span>
+<span class="fc" id="L672">            Model_PO_Detail loDetail = paDetail.get(lnRow);</span>
+<span class="fc bfc" id="L673" title="All 2 branches covered.">            if (isEmpty(loDetail.getStockID())) {</span>
+<span class="fc" id="L674">                continue;</span>
             }
-<span class="fc bfc" id="L580" title="All 2 branches covered.">            if (num(loDetail.getQuantity()) == 0.00) {</span>
-<span class="fc" id="L581">                lbHasZero = true;</span>
-<span class="fc bfc" id="L582" title="All 2 branches covered.">                if (lnZeroRow == -1) {</span>
-<span class="fc" id="L583">                    lnZeroRow = lnRow;</span>
+<span class="fc bfc" id="L676" title="All 2 branches covered.">            if (num(loDetail.getQuantity()) == 0.00) {</span>
+<span class="fc" id="L677">                lbHasZero = true;</span>
+<span class="fc bfc" id="L678" title="All 2 branches covered.">                if (lnZeroRow == -1) {</span>
+<span class="fc" id="L679">                    lnZeroRow = lnRow;</span>
                 }
-<span class="fc" id="L585">            } else {</span>
-<span class="fc" id="L586">                lbHasNonZero = true;</span>
+            } else {
+<span class="fc" id="L682">                lbHasNonZero = true;</span>
             }
         }
 
         JSONObject loJSON;
-<span class="pc bpc" id="L591" title="1 of 4 branches missed.">        if (!lbHasNonZero &amp;&amp; lbHasZero) {</span>
-<span class="fc" id="L592">            loJSON = error(&quot;All items have zero quantity. Please enter a valid quantity.&quot;);</span>
-<span class="fc" id="L593">            loJSON.put(&quot;tableRow&quot;, lnZeroRow);</span>
-<span class="fc" id="L594">            loJSON.put(&quot;warning&quot;, &quot;true&quot;);</span>
-<span class="fc bfc" id="L595" title="All 2 branches covered.">        } else if (lbHasZero) {</span>
-<span class="fc" id="L596">            loJSON = error(&quot;Some items have zero quantity. Please review.&quot;);</span>
-<span class="fc" id="L597">            loJSON.put(&quot;tableRow&quot;, lnZeroRow);</span>
-<span class="fc" id="L598">            loJSON.put(&quot;warning&quot;, &quot;false&quot;);</span>
-<span class="fc" id="L599">        } else {</span>
-<span class="fc" id="L600">            loJSON = success();</span>
-<span class="fc" id="L601">            loJSON.put(&quot;message&quot;, &quot;All items have valid quantities.&quot;);</span>
-<span class="fc" id="L602">            loJSON.put(&quot;tableRow&quot;, lnLastRow);</span>
+<span class="pc bpc" id="L687" title="1 of 4 branches missed.">        if (!lbHasNonZero &amp;&amp; lbHasZero) {</span>
+<span class="fc" id="L688">            loJSON = error(&quot;All items have zero quantity. Please enter a valid quantity.&quot;);</span>
+<span class="fc" id="L689">            loJSON.put(&quot;tableRow&quot;, lnZeroRow);</span>
+<span class="fc" id="L690">            loJSON.put(&quot;warning&quot;, &quot;true&quot;);</span>
+<span class="fc bfc" id="L691" title="All 2 branches covered.">        } else if (lbHasZero) {</span>
+<span class="fc" id="L692">            loJSON = error(&quot;Some items have zero quantity. Please review.&quot;);</span>
+<span class="fc" id="L693">            loJSON.put(&quot;tableRow&quot;, lnZeroRow);</span>
+<span class="fc" id="L694">            loJSON.put(&quot;warning&quot;, &quot;false&quot;);</span>
+        } else {
+<span class="fc" id="L696">            loJSON = success();</span>
+<span class="fc" id="L697">            loJSON.put(&quot;message&quot;, &quot;All items have valid quantities.&quot;);</span>
+<span class="fc" id="L698">            loJSON.put(&quot;tableRow&quot;, lnLastRow);</span>
         }
-<span class="fc" id="L604">        return loJSON;</span>
+<span class="fc" id="L700">        return loJSON;</span>
     }
 
     /** Adding fnLineAmount to the current net total must stay below the cap. */
     public JSONObject validateNetTotalWithLine(double fnLineAmount) {
-<span class="fc" id="L609">        BigDecimal ldNetTotal = money(poMaster.getNetTotal()).add(money(fnLineAmount));</span>
-<span class="fc bfc" id="L610" title="All 2 branches covered.">        if (ldNetTotal.compareTo(money(getMaxNetTotal())) &gt;= 0) {</span>
-<span class="fc" id="L611">            return error(&quot;The net total exceeds the maximum allowed amount. Please reduce the value and try again.&quot;);</span>
+<span class="fc" id="L705">        BigDecimal ldNetTotal = money(poMaster.getNetTotal()).add(money(fnLineAmount));</span>
+<span class="fc bfc" id="L706" title="All 2 branches covered.">        if (ldNetTotal.compareTo(money(getMaxNetTotal())) &gt;= 0) {</span>
+<span class="fc" id="L707">            return error(&quot;The net total exceeds the maximum allowed amount. Please reduce the value and try again.&quot;);</span>
         }
-<span class="fc" id="L613">        return success();</span>
+<span class="fc" id="L709">        return success();</span>
     }
 
     // =====================================================================
     // Entry rules: discounts and advance payment (money in BigDecimal)
     // =====================================================================
     public JSONObject validateDiscountRate(double fnRate) {
-<span class="fc bfc" id="L620" title="All 2 branches covered.">        if (money(poMaster.getTranTotal()).signum() == 0) {</span>
-<span class="fc" id="L621">            return error(&quot;You're not allowed to enter discount rate, no detail amount entered.&quot;);</span>
+<span class="fc bfc" id="L716" title="All 2 branches covered.">        if (money(poMaster.getTranTotal()).signum() == 0) {</span>
+<span class="fc" id="L717">            return error(&quot;You're not allowed to enter discount rate, no detail amount entered.&quot;);</span>
         }
-<span class="fc bfc" id="L623" title="All 4 branches covered.">        if (fnRate &lt; 0.0000 || fnRate &gt; 100.0000) {</span>
-<span class="fc" id="L624">            return error(&quot;Invalid Discount Rate.  Must be between 0.00 and 100.00&quot;);</span>
+<span class="fc bfc" id="L719" title="All 4 branches covered.">        if (fnRate &lt; 0.0000 || fnRate &gt; 100.0000) {</span>
+<span class="fc" id="L720">            return error(&quot;Invalid Discount Rate.  Must be between 0.00 and 100.00&quot;);</span>
         }
-<span class="fc" id="L626">        return success();</span>
+<span class="fc" id="L722">        return success();</span>
     }
 
     public JSONObject validateDiscountAmount(double fnAmount) {
-<span class="fc" id="L630">        BigDecimal ldAmount = money(fnAmount);</span>
-<span class="fc bfc" id="L631" title="All 2 branches covered.">        if (ldAmount.compareTo(money(getMaxDiscountAmount())) &gt;= 0) {</span>
-<span class="fc" id="L632">            return error(&quot;Discount amount must not exceed &quot; + String.format(&quot;%,.2f&quot;, getMaxDiscountAmount()) + &quot;.&quot;);</span>
+<span class="fc" id="L726">        BigDecimal ldAmount = money(fnAmount);</span>
+<span class="fc bfc" id="L727" title="All 2 branches covered.">        if (ldAmount.compareTo(money(getMaxDiscountAmount())) &gt;= 0) {</span>
+<span class="fc" id="L728">            return error(&quot;Discount amount must not exceed &quot; + String.format(&quot;%,.2f&quot;, getMaxDiscountAmount()) + &quot;.&quot;);</span>
         }
-<span class="fc" id="L634">        BigDecimal ldTotal = money(poMaster.getTranTotal());</span>
-<span class="fc" id="L635">        BigDecimal ldAfterRate = ldTotal.subtract(percentOf(ldTotal, money(poMaster.getDiscount())));</span>
-<span class="fc bfc" id="L636" title="All 2 branches covered.">        if (ldAfterRate.signum() == 0) {</span>
-<span class="fc" id="L637">            return error(&quot;You're not allowed to enter discount amount, no amount entered.&quot;);</span>
+<span class="fc" id="L730">        BigDecimal ldTotal = money(poMaster.getTranTotal());</span>
+<span class="fc" id="L731">        BigDecimal ldAfterRate = ldTotal.subtract(percentOf(ldTotal, money(poMaster.getDiscount())));</span>
+<span class="fc bfc" id="L732" title="All 2 branches covered.">        if (ldAfterRate.signum() == 0) {</span>
+<span class="fc" id="L733">            return error(&quot;You're not allowed to enter discount amount, no amount entered.&quot;);</span>
         }
-<span class="fc bfc" id="L639" title="All 4 branches covered.">        if (ldAmount.signum() &lt; 0 || ldAmount.compareTo(ldAfterRate) &gt; 0) {</span>
-<span class="fc" id="L640">            return error(&quot;Invalid Discount Amount&quot;);</span>
+<span class="fc bfc" id="L735" title="All 4 branches covered.">        if (ldAmount.signum() &lt; 0 || ldAmount.compareTo(ldAfterRate) &gt; 0) {</span>
+<span class="fc" id="L736">            return error(&quot;Invalid Discount Amount&quot;);</span>
         }
-<span class="fc" id="L642">        return success();</span>
+<span class="fc" id="L738">        return success();</span>
     }
 
     /** Net total after a discount change must not be negative. */
     public JSONObject validateNetTotal() {
-<span class="fc bfc" id="L647" title="All 2 branches covered.">        if (money(poMaster.getNetTotal()).signum() &lt; 0) {</span>
-<span class="fc" id="L648">            return error(&quot;Invalid Total Transaction Amount&quot;);</span>
+<span class="fc bfc" id="L743" title="All 2 branches covered.">        if (money(poMaster.getNetTotal()).signum() &lt; 0) {</span>
+<span class="fc" id="L744">            return error(&quot;Invalid Total Transaction Amount&quot;);</span>
         }
-<span class="fc" id="L650">        return success();</span>
+<span class="fc" id="L746">        return success();</span>
     }
 
     /**
@@ -655,22 +751,22 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * company when the company was not picked). Shared by save and confirm.
      */
     public JSONObject validateHeaderKeys() {
-<span class="fc bfc" id="L658" title="All 2 branches covered.">        if (isEmpty(poMaster.getIndustryID())) {</span>
-<span class="fc" id="L659">            return error(&quot;Industry is not set.&quot;);</span>
+<span class="fc bfc" id="L754" title="All 2 branches covered.">        if (isEmpty(poMaster.getIndustryID())) {</span>
+<span class="fc" id="L755">            return error(&quot;Industry is not set.&quot;);</span>
         }
-<span class="fc bfc" id="L661" title="All 2 branches covered.">        if (isEmpty(poMaster.getCategoryCode())) {</span>
-<span class="fc" id="L662">            return error(&quot;Category is not set.&quot;);</span>
+<span class="fc bfc" id="L757" title="All 2 branches covered.">        if (isEmpty(poMaster.getCategoryCode())) {</span>
+<span class="fc" id="L758">            return error(&quot;Category is not set.&quot;);</span>
         }
-<span class="fc bfc" id="L664" title="All 2 branches covered.">        if (isEmpty(poMaster.getInventoryTypeCode())) {</span>
-<span class="fc" id="L665">            return error(&quot;Inventory type is not set. Please check the category setup.&quot;);</span>
+<span class="fc bfc" id="L760" title="All 2 branches covered.">        if (isEmpty(poMaster.getInventoryTypeCode())) {</span>
+<span class="fc" id="L761">            return error(&quot;Inventory type is not set. Please check the category setup.&quot;);</span>
         }
-<span class="fc bfc" id="L667" title="All 2 branches covered.">        if (isEmpty(poMaster.getCompanyID())) {</span>
-<span class="fc" id="L668">            return error(&quot;Company is not set.&quot;);</span>
+<span class="fc bfc" id="L763" title="All 2 branches covered.">        if (isEmpty(poMaster.getCompanyID())) {</span>
+<span class="fc" id="L764">            return error(&quot;Company is not set.&quot;);</span>
         }
-<span class="fc bfc" id="L670" title="All 2 branches covered.">        if (isEmpty(poMaster.getBranchCode())) {</span>
-<span class="fc" id="L671">            return error(&quot;Branch is not set.&quot;);</span>
+<span class="fc bfc" id="L766" title="All 2 branches covered.">        if (isEmpty(poMaster.getBranchCode())) {</span>
+<span class="fc" id="L767">            return error(&quot;Branch is not set.&quot;);</span>
         }
-<span class="fc" id="L673">        return success();</span>
+<span class="fc" id="L769">        return success();</span>
     }
 
     /**
@@ -679,28 +775,28 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * after a line change cannot hide it (PO user test MC-34).
      */
     public JSONObject validateLineNetTotal() {
-<span class="fc" id="L682">        BigDecimal ldLines = BigDecimal.ZERO;</span>
-<span class="fc bfc" id="L683" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : paDetail) {</span>
-<span class="fc" id="L684">            BigDecimal ldQuantity = money(loDetail.getQuantity());</span>
-<span class="fc" id="L685">            BigDecimal ldPrice = money(loDetail.getUnitPrice());</span>
+<span class="fc" id="L778">        BigDecimal ldLines = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L779" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : paDetail) {</span>
+<span class="fc" id="L780">            BigDecimal ldQuantity = money(loDetail.getQuantity());</span>
+<span class="fc" id="L781">            BigDecimal ldPrice = money(loDetail.getUnitPrice());</span>
             //a line with no quantity or no price is reported by the line rules
-<span class="fc bfc" id="L687" title="All 4 branches covered.">            if (ldQuantity.signum() &gt; 0 &amp;&amp; ldPrice.signum() &gt; 0) {</span>
-<span class="fc" id="L688">                ldLines = ldLines.add(ldQuantity.multiply(ldPrice));</span>
+<span class="fc bfc" id="L783" title="All 4 branches covered.">            if (ldQuantity.signum() &gt; 0 &amp;&amp; ldPrice.signum() &gt; 0) {</span>
+<span class="fc" id="L784">                ldLines = ldLines.add(ldQuantity.multiply(ldPrice));</span>
             }
+<span class="fc" id="L786">        }</span>
+<span class="fc" id="L787">        BigDecimal ldNet = ldLines.subtract(percentOf(ldLines, money(poMaster.getDiscount())))</span>
+<span class="fc" id="L788">                .subtract(money(poMaster.getAdditionalDiscount()));</span>
+<span class="fc bfc" id="L789" title="All 2 branches covered.">        if (ldNet.signum() &lt; 0) {</span>
+<span class="fc" id="L790">            return error(&quot;The net total cannot be negative. Please check the discounts.&quot;);</span>
         }
-<span class="fc" id="L691">        BigDecimal ldNet = ldLines.subtract(percentOf(ldLines, money(poMaster.getDiscount())))</span>
-<span class="fc" id="L692">                .subtract(money(poMaster.getAdditionalDiscount()));</span>
-<span class="fc bfc" id="L693" title="All 2 branches covered.">        if (ldNet.signum() &lt; 0) {</span>
-<span class="fc" id="L694">            return error(&quot;The net total cannot be negative. Please check the discounts.&quot;);</span>
-        }
-<span class="fc" id="L696">        return success();</span>
+<span class="fc" id="L792">        return success();</span>
     }
 
     /** Transaction total less discount rate and discount amount. */
     protected BigDecimal getAmountAfterDiscounts() {
-<span class="fc" id="L701">        BigDecimal ldTotal = money(poMaster.getTranTotal());</span>
-<span class="fc" id="L702">        return ldTotal.subtract(percentOf(ldTotal, money(poMaster.getDiscount())))</span>
-<span class="fc" id="L703">                .subtract(money(poMaster.getAdditionalDiscount()));</span>
+<span class="fc" id="L797">        BigDecimal ldTotal = money(poMaster.getTranTotal());</span>
+<span class="fc" id="L798">        return ldTotal.subtract(percentOf(ldTotal, money(poMaster.getDiscount())))</span>
+<span class="fc" id="L799">                .subtract(money(poMaster.getAdditionalDiscount()));</span>
     }
 
     // =====================================================================
@@ -711,36 +807,36 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * saved record.
      */
     public JSONObject validateReturnedEdit(Model_PO_Master foSaved, List&lt;Model_PO_Detail&gt; faSavedDetail) {
-<span class="fc" id="L714">        List&lt;SavedLine&gt; laLines = new ArrayList&lt;&gt;();</span>
-<span class="fc bfc" id="L715" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : faSavedDetail) {</span>
-<span class="fc" id="L716">            laLines.add(new SavedLine(loDetail.getStockID(), num(loDetail.getQuantity())));</span>
-        }
-<span class="fc" id="L718">        return validateReturnedEditLines(foSaved, laLines);</span>
+<span class="fc" id="L810">        List&lt;SavedLine&gt; laLines = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L811" title="All 2 branches covered.">        for (Model_PO_Detail loDetail : faSavedDetail) {</span>
+<span class="fc" id="L812">            laLines.add(new SavedLine(loDetail.getStockID(), num(loDetail.getQuantity())));</span>
+<span class="fc" id="L813">        }</span>
+<span class="fc" id="L814">        return validateReturnedEditLines(foSaved, laLines);</span>
     }
 
     /** Same check, with the saved lines read straight from the database. */
     public JSONObject validateReturnedEditLines(Model_PO_Master foSaved, List&lt;SavedLine&gt; faSavedLines) {
-<span class="fc bfc" id="L723" title="All 2 branches covered.">        boolean lbSame = faSavedLines.size() == paDetail.size()</span>
-<span class="pc bpc" id="L724" title="1 of 2 branches missed.">                &amp;&amp; Objects.equals(foSaved.getTransactionDate(), poMaster.getTransactionDate())</span>
-<span class="pc bpc" id="L725" title="1 of 2 branches missed.">                &amp;&amp; Objects.equals(foSaved.getSupplierID(), poMaster.getSupplierID())</span>
-<span class="pc bpc" id="L726" title="1 of 2 branches missed.">                &amp;&amp; Objects.equals(foSaved.getDestinationID(), poMaster.getDestinationID())</span>
-<span class="fc bfc" id="L727" title="All 2 branches covered.">                &amp;&amp; Objects.equals(foSaved.getTermCode(), poMaster.getTermCode())</span>
-<span class="pc bpc" id="L728" title="1 of 2 branches missed.">                &amp;&amp; sameMoney(foSaved.getDiscount(), poMaster.getDiscount())</span>
-<span class="pc bpc" id="L729" title="1 of 2 branches missed.">                &amp;&amp; sameMoney(foSaved.getAdditionalDiscount(), poMaster.getAdditionalDiscount())</span>
-<span class="pc bpc" id="L730" title="1 of 2 branches missed.">                &amp;&amp; sameMoney(foSaved.getTranTotal(), poMaster.getTranTotal())</span>
-<span class="fc bfc" id="L731" title="All 2 branches covered.">                &amp;&amp; Objects.equals(foSaved.getRemarks(), poMaster.getRemarks());</span>
+<span class="fc bfc" id="L819" title="All 2 branches covered.">        boolean lbSame = faSavedLines.size() == paDetail.size()</span>
+<span class="pc bpc" id="L820" title="1 of 2 branches missed.">                &amp;&amp; Objects.equals(foSaved.getTransactionDate(), poMaster.getTransactionDate())</span>
+<span class="pc bpc" id="L821" title="1 of 2 branches missed.">                &amp;&amp; Objects.equals(foSaved.getSupplierID(), poMaster.getSupplierID())</span>
+<span class="pc bpc" id="L822" title="1 of 2 branches missed.">                &amp;&amp; Objects.equals(foSaved.getDestinationID(), poMaster.getDestinationID())</span>
+<span class="fc bfc" id="L823" title="All 2 branches covered.">                &amp;&amp; Objects.equals(foSaved.getTermCode(), poMaster.getTermCode())</span>
+<span class="pc bpc" id="L824" title="1 of 2 branches missed.">                &amp;&amp; sameMoney(foSaved.getDiscount(), poMaster.getDiscount())</span>
+<span class="pc bpc" id="L825" title="1 of 2 branches missed.">                &amp;&amp; sameMoney(foSaved.getAdditionalDiscount(), poMaster.getAdditionalDiscount())</span>
+<span class="pc bpc" id="L826" title="1 of 2 branches missed.">                &amp;&amp; sameMoney(foSaved.getTranTotal(), poMaster.getTranTotal())</span>
+<span class="fc bfc" id="L827" title="All 2 branches covered.">                &amp;&amp; Objects.equals(foSaved.getRemarks(), poMaster.getRemarks());</span>
 
-<span class="pc bpc" id="L733" title="1 of 4 branches missed.">        if (lbSame &amp;&amp; foSaved.getWithAdvPaym()) {</span>
-<span class="nc bnc" id="L734" title="All 2 branches missed.">            lbSame = sameMoney(foSaved.getDownPaymentRatesPercentage(), poMaster.getDownPaymentRatesPercentage())</span>
-<span class="nc bnc" id="L735" title="All 2 branches missed.">                    &amp;&amp; sameMoney(foSaved.getDownPaymentRatesAmount(), poMaster.getDownPaymentRatesAmount());</span>
+<span class="pc bpc" id="L829" title="1 of 4 branches missed.">        if (lbSame &amp;&amp; foSaved.getWithAdvPaym()) {</span>
+<span class="nc bnc" id="L830" title="All 2 branches missed.">            lbSame = sameMoney(foSaved.getDownPaymentRatesPercentage(), poMaster.getDownPaymentRatesPercentage())</span>
+<span class="nc bnc" id="L831" title="All 2 branches missed.">                    &amp;&amp; sameMoney(foSaved.getDownPaymentRatesAmount(), poMaster.getDownPaymentRatesAmount());</span>
         }
 
-<span class="fc bfc" id="L738" title="All 4 branches covered.">        for (int lnRow = 0; lbSame &amp;&amp; lnRow &lt; faSavedLines.size(); lnRow++) {</span>
-<span class="fc bfc" id="L739" title="All 2 branches covered.">            lbSame = Objects.equals(faSavedLines.get(lnRow).getStockId(), paDetail.get(lnRow).getStockID())</span>
-<span class="fc bfc" id="L740" title="All 2 branches covered.">                    &amp;&amp; faSavedLines.get(lnRow).getQuantity() == num(paDetail.get(lnRow).getQuantity());</span>
+<span class="fc bfc" id="L834" title="All 4 branches covered.">        for (int lnRow = 0; lbSame &amp;&amp; lnRow &lt; faSavedLines.size(); lnRow++) {</span>
+<span class="fc bfc" id="L835" title="All 2 branches covered.">            lbSame = Objects.equals(faSavedLines.get(lnRow).getStockId(), paDetail.get(lnRow).getStockID())</span>
+<span class="fc bfc" id="L836" title="All 2 branches covered.">                    &amp;&amp; faSavedLines.get(lnRow).getQuantity() == num(paDetail.get(lnRow).getQuantity());</span>
         }
 
-<span class="fc bfc" id="L743" title="All 2 branches covered.">        return lbSame ? error(&quot;No update has been made.&quot;) : success();</span>
+<span class="fc bfc" id="L839" title="All 2 branches covered.">        return lbSame ? error(&quot;No update has been made.&quot;) : success();</span>
     }
 
     /** A saved detail line (item and quantity), in entry order. */
@@ -749,17 +845,17 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
         private final String psStockId;
         private final double pnQuantity;
 
-<span class="fc" id="L752">        public SavedLine(String fsStockId, double fnQuantity) {</span>
-<span class="fc" id="L753">            psStockId = fsStockId;</span>
-<span class="fc" id="L754">            pnQuantity = fnQuantity;</span>
-<span class="fc" id="L755">        }</span>
+<span class="fc" id="L848">        public SavedLine(String fsStockId, double fnQuantity) {</span>
+<span class="fc" id="L849">            psStockId = fsStockId;</span>
+<span class="fc" id="L850">            pnQuantity = fnQuantity;</span>
+<span class="fc" id="L851">        }</span>
 
         public String getStockId() {
-<span class="fc" id="L758">            return psStockId;</span>
+<span class="fc" id="L854">            return psStockId;</span>
         }
 
         public double getQuantity() {
-<span class="fc" id="L762">            return pnQuantity;</span>
+<span class="fc" id="L858">            return pnQuantity;</span>
         }
     }
 
@@ -768,42 +864,42 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
     // =====================================================================
     /** How far back a transaction date may go. */
     protected int getMaxBackdateYears() {
-<span class="fc" id="L771">        return 1;</span>
+<span class="fc" id="L867">        return 1;</span>
     }
 
     /** Whether a new backdated PO must carry a reference number. */
     protected boolean isReferenceRequiredForBackdate() {
-<span class="fc" id="L776">        return true;</span>
+<span class="fc" id="L872">        return true;</span>
     }
 
     /** Above this total, confirmation requires at least one attachment. */
     protected double getAttachmentRequiredAmount() {
-<span class="fc" id="L781">        return 100000.0000;</span>
+<span class="fc" id="L877">        return 100000.0000;</span>
     }
 
     /** Discount amount must be below this. */
     protected double getMaxDiscountAmount() {
-<span class="fc" id="L786">        return 1000000.0000;</span>
+<span class="fc" id="L882">        return 1000000.0000;</span>
     }
 
     /** Net total must be below this. */
     protected double getMaxNetTotal() {
-<span class="fc" id="L791">        return 100000000.0000;</span>
+<span class="fc" id="L887">        return 100000000.0000;</span>
     }
 
     /** Allowed absolute % difference between PO and quotation quantity. */
     protected double getQuantityTolerancePct() {
-<span class="fc" id="L796">        return 0.0000;</span>
+<span class="fc" id="L892">        return 0.0000;</span>
     }
 
     /** Allowed absolute % difference between PO and quotation unit price. */
     protected double getPriceTolerancePct() {
-<span class="fc" id="L801">        return 0.0000;</span>
+<span class="fc" id="L897">        return 0.0000;</span>
     }
 
     /** Matrix name used to look up the authorization type. */
     protected String getApprovalMatrixName() {
-<span class="nc" id="L806">        return APPROVAL_MATRIX;</span>
+<span class="nc" id="L902">        return APPROVAL_MATRIX;</span>
     }
 
     /**
@@ -812,27 +908,27 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
      * more than the tolerance.
      */
     protected boolean isApprovalAuthRequired(QuotationVariance foVariance) {
-<span class="fc bfc" id="L815" title="All 2 branches covered.">        if (!foVariance.isFullyQuoted()) {</span>
-<span class="fc" id="L816">            return true;</span>
+<span class="fc bfc" id="L911" title="All 2 branches covered.">        if (!foVariance.isFullyQuoted()) {</span>
+<span class="fc" id="L912">            return true;</span>
         }
-<span class="fc bfc" id="L818" title="All 4 branches covered.">        return foVariance.nMaxQtyDiffPct &gt; getQuantityTolerancePct()</span>
-<span class="fc" id="L819">                || foVariance.nMaxPriceDiffPct &gt; getPriceTolerancePct();</span>
+<span class="fc bfc" id="L914" title="All 2 branches covered.">        return foVariance.nMaxQtyDiffPct &gt; getQuantityTolerancePct()</span>
+<span class="fc bfc" id="L915" title="All 2 branches covered.">                || foVariance.nMaxPriceDiffPct &gt; getPriceTolerancePct();</span>
     }
 
     /** Remarks attached to the authorization request. */
     protected String buildAuthRemarks() {
-<span class="nc" id="L824">        return poMaster.getBranchCode()</span>
-<span class="nc" id="L825">                + &quot;/&quot; + poMaster.getTransactionNo()</span>
-<span class="nc" id="L826">                + &quot;;&quot; + SQLUtil.dateFormat(poMaster.getTransactionDate(), &quot;yyyy-MM-dd&quot;)</span>
-<span class="nc" id="L827">                + &quot;;&quot; + poMaster.getTranTotal().toString()</span>
-<span class="nc" id="L828">                + &quot;;&quot; + Objects.toString(poMaster.getRemarks(), &quot;&quot;);</span>
+<span class="nc" id="L920">        return poMaster.getBranchCode()</span>
+<span class="nc" id="L921">                + &quot;/&quot; + poMaster.getTransactionNo()</span>
+<span class="nc" id="L922">                + &quot;;&quot; + SQLUtil.dateFormat(poMaster.getTransactionDate(), &quot;yyyy-MM-dd&quot;)</span>
+<span class="nc" id="L923">                + &quot;;&quot; + poMaster.getTranTotal().toString()</span>
+<span class="nc" id="L924">                + &quot;;&quot; + Objects.toString(poMaster.getRemarks(), &quot;&quot;);</span>
     }
 
     // =====================================================================
     // PO vs quotation comparison
     // =====================================================================
     /** Summary of how the PO lines differ from their source quotation. */
-<span class="fc" id="L835">    protected static class QuotationVariance {</span>
+<span class="fc" id="L931">    protected static class QuotationVariance {</span>
 
         /** Number of PO lines checked. */
         public int nRecords;
@@ -846,12 +942,12 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
         public double nTotalDiffPct;
 
         public boolean isFullyQuoted() {
-<span class="fc bfc" id="L849" title="All 4 branches covered.">            return nRecords &gt; 0 &amp;&amp; nUnquoted == 0;</span>
+<span class="fc bfc" id="L945" title="All 4 branches covered.">            return nRecords &gt; 0 &amp;&amp; nUnquoted == 0;</span>
         }
     }
 
     protected final QuotationVariance loadQuotationVariance() throws SQLException {
-<span class="nc" id="L854">        String lsSQL = &quot;SELECT&quot;</span>
+<span class="nc" id="L950">        String lsSQL = &quot;SELECT&quot;</span>
                 + &quot;  c.sStockIDx&quot;
                 + &quot;, d.sTransNox sQuoteNox&quot;
                 + &quot;, ((IFNULL(b.nTranTotl, 0) - IFNULL(a.nTranTotl, 0)) / NULLIF(b.nTranTotl, 0) * 100) AS nTotlDiff&quot;
@@ -861,112 +957,112 @@ import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
                 + &quot; LEFT JOIN PO_Detail c ON a.sTransNox = c.sTransNox&quot;
                 + &quot; LEFT JOIN PO_Quotation_Detail d ON c.sSourceNo = d.sTransNox&quot;
                 + &quot;     AND c.sStockIDx = d.sStockIDx&quot;
-<span class="nc" id="L864">                + &quot;     AND c.sSourceCd = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.POQUOTATION)</span>
+<span class="nc" id="L960">                + &quot;     AND c.sSourceCd = &quot; + SQLUtil.toSQL(PurchaseOrderStatus.SourceCode.POQUOTATION)</span>
                 + &quot; LEFT JOIN PO_Quotation_Master b ON d.sTransNox = b.sTransNox&quot;
-<span class="nc" id="L866">                + &quot; WHERE a.sTransNox = &quot; + SQLUtil.toSQL(poMaster.getTransactionNo());</span>
+<span class="nc" id="L962">                + &quot; WHERE a.sTransNox = &quot; + SQLUtil.toSQL(poMaster.getTransactionNo());</span>
 
-<span class="nc" id="L868">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
-<span class="nc bnc" id="L869" title="All 2 branches missed.">        if (loRS == null) {</span>
-<span class="nc" id="L870">            throw new SQLException(&quot;Unable to load quotation comparison for &quot; + poMaster.getTransactionNo() + &quot;.&quot;);</span>
+<span class="nc" id="L964">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
+<span class="nc bnc" id="L965" title="All 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L966">            throw new SQLException(&quot;Unable to load quotation comparison for &quot; + poMaster.getTransactionNo() + &quot;.&quot;);</span>
         }
 
-<span class="nc" id="L873">        QuotationVariance loVariance = new QuotationVariance();</span>
-<span class="nc" id="L874">        boolean lbTotalSet = false;</span>
+<span class="nc" id="L969">        QuotationVariance loVariance = new QuotationVariance();</span>
+<span class="nc" id="L970">        boolean lbTotalSet = false;</span>
         try {
-<span class="nc bnc" id="L876" title="All 2 branches missed.">            while (loRS.next()) {</span>
-<span class="nc" id="L877">                loVariance.nRecords++;</span>
+<span class="nc bnc" id="L972" title="All 2 branches missed.">            while (loRS.next()) {</span>
+<span class="nc" id="L973">                loVariance.nRecords++;</span>
 
-<span class="nc bnc" id="L879" title="All 2 branches missed.">                if (loRS.getString(&quot;sQuoteNox&quot;) == null) {</span>
-<span class="nc" id="L880">                    loVariance.nUnquoted++;</span>
-<span class="nc" id="L881">                    continue;</span>
+<span class="nc bnc" id="L975" title="All 2 branches missed.">                if (loRS.getString(&quot;sQuoteNox&quot;) == null) {</span>
+<span class="nc" id="L976">                    loVariance.nUnquoted++;</span>
+<span class="nc" id="L977">                    continue;</span>
                 }
 
-<span class="nc bnc" id="L884" title="All 2 branches missed.">                if (!lbTotalSet) {</span>
-<span class="nc" id="L885">                    loVariance.nTotalDiffPct = loRS.getDouble(&quot;nTotlDiff&quot;);</span>
-<span class="nc" id="L886">                    lbTotalSet = true;</span>
+<span class="nc bnc" id="L980" title="All 2 branches missed.">                if (!lbTotalSet) {</span>
+<span class="nc" id="L981">                    loVariance.nTotalDiffPct = loRS.getDouble(&quot;nTotlDiff&quot;);</span>
+<span class="nc" id="L982">                    lbTotalSet = true;</span>
                 }
 
                 //absolute value: any difference, higher or lower, counts
-<span class="nc" id="L890">                loVariance.nMaxQtyDiffPct = Math.max(loVariance.nMaxQtyDiffPct, Math.abs(loRS.getDouble(&quot;nQtyxDiff&quot;)));</span>
-<span class="nc" id="L891">                loVariance.nMaxPriceDiffPct = Math.max(loVariance.nMaxPriceDiffPct, Math.abs(loRS.getDouble(&quot;nPrceDiff&quot;)));</span>
+<span class="nc" id="L986">                loVariance.nMaxQtyDiffPct = Math.max(loVariance.nMaxQtyDiffPct, Math.abs(loRS.getDouble(&quot;nQtyxDiff&quot;)));</span>
+<span class="nc" id="L987">                loVariance.nMaxPriceDiffPct = Math.max(loVariance.nMaxPriceDiffPct, Math.abs(loRS.getDouble(&quot;nPrceDiff&quot;)));</span>
             }
-<span class="nc" id="L893">        } finally {</span>
-<span class="nc" id="L894">            loRS.close();</span>
+        } finally {
+<span class="nc" id="L990">            loRS.close();</span>
         }
-<span class="nc" id="L896">        return loVariance;</span>
+<span class="nc" id="L992">        return loVariance;</span>
     }
 
     // =====================================================================
     // Helpers
     // =====================================================================
     protected static JSONObject success() {
-<span class="fc" id="L903">        return Results.success();</span>
+<span class="fc" id="L999">        return Results.success();</span>
     }
 
     protected static JSONObject error(String fsMessage) {
-<span class="fc" id="L907">        return Results.error(fsMessage);</span>
+<span class="fc" id="L1003">        return Results.error(fsMessage);</span>
     }
 
     public static boolean isSuccess(JSONObject foJSON) {
-<span class="fc" id="L911">        return Results.isSuccess(foJSON);</span>
+<span class="fc" id="L1007">        return Results.isSuccess(foJSON);</span>
     }
 
     protected static boolean isEmpty(String fsValue) {
-<span class="fc bfc" id="L915" title="All 4 branches covered.">        return fsValue == null || fsValue.trim().isEmpty();</span>
+<span class="fc bfc" id="L1011" title="All 4 branches covered.">        return fsValue == null || fsValue.trim().isEmpty();</span>
     }
 
     protected static double num(Number fnValue) {
-<span class="pc bpc" id="L919" title="1 of 2 branches missed.">        return fnValue == null ? 0.0000 : fnValue.doubleValue();</span>
+<span class="pc bpc" id="L1015" title="1 of 2 branches missed.">        return fnValue == null ? 0.0000 : fnValue.doubleValue();</span>
     }
 
     /** Money as BigDecimal (exact comparisons; null is zero). */
     protected static BigDecimal money(Number fnValue) {
-<span class="fc bfc" id="L924" title="All 2 branches covered.">        if (fnValue == null) {</span>
-<span class="fc" id="L925">            return BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L1020" title="All 2 branches covered.">        if (fnValue == null) {</span>
+<span class="fc" id="L1021">            return BigDecimal.ZERO;</span>
         }
-<span class="pc bpc" id="L927" title="1 of 2 branches missed.">        if (fnValue instanceof BigDecimal) {</span>
-<span class="fc" id="L928">            return (BigDecimal) fnValue;</span>
+<span class="pc bpc" id="L1023" title="1 of 2 branches missed.">        if (fnValue instanceof BigDecimal) {</span>
+<span class="fc" id="L1024">            return (BigDecimal) fnValue;</span>
         }
-<span class="nc" id="L930">        return BigDecimal.valueOf(fnValue.doubleValue());</span>
+<span class="nc" id="L1026">        return BigDecimal.valueOf(fnValue.doubleValue());</span>
     }
 
     protected static BigDecimal money(double fnValue) {
-<span class="fc" id="L934">        return BigDecimal.valueOf(fnValue);</span>
+<span class="fc" id="L1030">        return BigDecimal.valueOf(fnValue);</span>
     }
 
     /** fdAmount x fdPercent / 100, rounded to 4 decimals. */
     protected static BigDecimal percentOf(BigDecimal fdAmount, BigDecimal fdPercent) {
-<span class="fc" id="L939">        return fdAmount.multiply(fdPercent).divide(HUNDRED, 4, RoundingMode.HALF_UP);</span>
+<span class="fc" id="L1035">        return fdAmount.multiply(fdPercent).divide(HUNDRED, 4, RoundingMode.HALF_UP);</span>
     }
 
     protected static boolean sameMoney(Number fnLeft, Number fnRight) {
-<span class="pc bpc" id="L943" title="1 of 2 branches missed.">        return money(fnLeft).compareTo(money(fnRight)) == 0;</span>
+<span class="pc bpc" id="L1039" title="1 of 2 branches missed.">        return money(fnLeft).compareTo(money(fnRight)) == 0;</span>
     }
 
     protected static LocalDate toLocalDate(Date fdValue) {
-<span class="fc bfc" id="L947" title="All 2 branches covered.">        return fdValue == null ? null : new java.sql.Date(fdValue.getTime()).toLocalDate();</span>
+<span class="fc bfc" id="L1043" title="All 2 branches covered.">        return fdValue == null ? null : new java.sql.Date(fdValue.getTime()).toLocalDate();</span>
     }
 
     protected boolean hasRow(String fsSQL) throws SQLException {
-<span class="nc" id="L951">        ResultSet loRS = poGrider.executeQuery(fsSQL);</span>
-<span class="nc bnc" id="L952" title="All 2 branches missed.">        if (loRS == null) {</span>
-<span class="nc" id="L953">            throw new SQLException(&quot;Query execution failed.&quot;);</span>
+<span class="nc" id="L1047">        ResultSet loRS = poGrider.executeQuery(fsSQL);</span>
+<span class="nc bnc" id="L1048" title="All 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L1049">            throw new SQLException(&quot;Query execution failed.&quot;);</span>
         }
         try {
-<span class="nc" id="L956">            return loRS.next();</span>
+<span class="nc" id="L1052">            return loRS.next();</span>
         } finally {
-<span class="nc" id="L958">            loRS.close();</span>
+<span class="nc" id="L1054">            loRS.close();</span>
         }
     }
 
     /** Details passed through setDetail(). */
     protected ArrayList&lt;Model_PO_Detail&gt; getDetails() {
-<span class="fc" id="L964">        return paDetail;</span>
+<span class="fc" id="L1060">        return paDetail;</span>
     }
 
     /** Removed details passed through setRemovedDetail(). */
     protected ArrayList&lt;Model_PO_Detail&gt; getRemovedDetails() {
-<span class="nc" id="L969">        return paDetailRemoved;</span>
+<span class="nc" id="L1065">        return paDetailRemoved;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

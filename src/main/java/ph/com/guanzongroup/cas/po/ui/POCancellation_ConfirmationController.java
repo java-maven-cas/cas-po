@@ -137,9 +137,30 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
     @FXML
     private TableView<Model_PO_Cancellation_Detail> tblViewDetails;
 
+    //WI-0024 (PC-BR-032): the Attachments tab
+    @FXML
+    private javafx.scene.control.TableView<?> tblAttachments;
+    @FXML
+    private javafx.scene.control.TableColumn<?, ?> tblRowNoAttachment, tblFileNameAttachment;
+    @FXML
+    private javafx.scene.control.TextField tfAttachmentNo;
+    @FXML
+    private javafx.scene.control.ComboBox<String> cmbAttachmentType;
+    @FXML
+    private javafx.scene.layout.StackPane stackPane1;
+    @FXML
+    private javafx.scene.image.ImageView imageView;
+    @FXML
+    private javafx.scene.control.Button btnAddAttachment, btnRemoveAttachment, btnDownloadAttachment, btnArrowLeft, btnArrowRight;
+    private POCancellationAttachmentsPane poAttachmentsPane;
+    @FXML
+    private Button btnPrint; //WI-0024 slice 4: the cancellation printout
+
     @FXML
     private TableColumn<Model_PO_Cancellation_Detail, String> tblColDetailNo, tblColDetailBarcode, tblColDetailDescription,
-            tblColDetailOrderQty, tblColDetailCancelQty, tblColDetailCost, tblColDetailTotal;
+            tblColDetailOrderQty, tblColDetailCancelQty, tblColDetailCost, tblColDetailTotal,
+            //WI-0024 slice 3: the PO line's received, cancelled and outstanding quantities
+            tblColDetailReceivedQty, tblColDetailPOCancelQty, tblColDetailOutstandingQty;
 
     @FXML
     private TableView<Model_PO_Cancellation_Master> tblTransaction;
@@ -204,6 +225,9 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
 
             });
             initializeTableDetail();
+            poAttachmentsPane = new POCancellationAttachmentsPane(psFormName, () -> poAppController,
+                    tblAttachments, tblRowNoAttachment, tblFileNameAttachment, tfAttachmentNo, cmbAttachmentType,
+                    stackPane1, imageView, btnAddAttachment, btnRemoveAttachment, btnDownloadAttachment, btnArrowLeft, btnArrowRight);
             initializeTablePurchase();
             initControlEvents();
 
@@ -221,7 +245,9 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
                 .action("UPDATE", btnUpdate)
                 .action("CONFIRM", btnConfirm)
                 .action("VOID", btnVoid)
+                .action("PRINT", btnPrint)
                 .apply();
+        ScreenShortcuts.on(apMainAnchor).add(btnPrint, "Shortcut+P");
     }
 
     @FXML
@@ -439,7 +465,12 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
                                 return;
                             }
                         } else {
-                            if (!isJSONSuccess(ScreenSignals.changed(poAppController.CancelTransaction()), "Initialize Cancel Transaction")) {
+                            //WI-0024 (rules section 7): a confirmed cancellation is cancelled with the reason
+                            String lsReason = ShowMessageFX.InputText("Reason for the cancellation:", psFormName, null);
+                            if (lsReason == null || lsReason.trim().isEmpty()) {
+                                return;
+                            }
+                            if (!isJSONSuccess(ScreenSignals.changed(poAppController.CancelTransaction(lsReason)), "Initialize Cancel Transaction")) {
                                 return;
                             }
 
@@ -513,6 +544,9 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
                     }
                     break;
 
+                case "btnPrint":
+                    printCancellation();
+                    break;
                 case "btnHistory":
                     ShowMessageFX.Information(null, psFormName,
                             "This feature is under development and will be available soon.\nThank you for your patience!");
@@ -1060,6 +1094,27 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
 
         apMaster.setDisable(!lbShow);
         apDetail.setDisable(!lbShow);
+
+        //WI-0024 (PC-BR-032): the Attachments tab follows the loaded cancellation
+        if (poAttachmentsPane != null) {
+            poAttachmentsPane.refresh(lbShow);
+        }
+    }
+
+    /** WI-0024 slice 4 (PC-BR-030, PC-FR-018): prints the loaded cancellation as saved, at any status. */
+    private void printCancellation() {
+        if (poAppController.getEditMode() != EditMode.READY) {
+            ShowMessageFX.Warning(null, psFormName, "Please load a cancellation first.");
+            return;
+        }
+        try {
+            net.sf.jasperreports.engine.JasperPrint loPrint = ph.com.guanzongroup.cas.po.controller.POCancellationPrint
+                    .load(poApp, poAppController.getMaster().getTransactionNo()).fill();
+            javax.swing.SwingUtilities.invokeLater(() -> net.sf.jasperreports.view.JasperViewer.viewReport(loPrint, false));
+        } catch (SQLException | net.sf.jasperreports.engine.JRException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
+            ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);
+        }
     }
 
     private void initButtonControls(boolean visible, String... buttonFxIdsToShow) {
@@ -1100,6 +1155,7 @@ public class POCancellation_ConfirmationController implements Initializable, Scr
             tblViewDetails.setItems(paTransactionDetail);
 
             tblColDetailOrderQty.setStyle("-fx-alignment: CENTER-RIGHT; -fx-padding: 0 5 0 0;");
+            POCancellationLineColumns.bind(tblColDetailReceivedQty, tblColDetailPOCancelQty, tblColDetailOutstandingQty);
             tblColDetailCancelQty.setStyle("-fx-alignment: CENTER-RIGHT; -fx-padding: 0 5 0 0;");
             tblColDetailCost.setStyle("-fx-alignment: CENTER-RIGHT; -fx-padding: 0 5 0 0;");
             tblColDetailTotal.setStyle("-fx-alignment: CENTER-RIGHT; -fx-padding: 0 5 0 0;");

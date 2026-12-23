@@ -232,7 +232,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
             //the industry's controller (Vehicle rules for 02 / 05 / 06); General when it has none
 <span class="nc" id="L233">            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper, psIndustryID);</span>
 <span class="nc" id="L234">            po().setTransactionStatus(</span>
-<span class="nc" id="L235">                    PurchaseOrderStatus.OPEN</span>
+                    PurchaseOrderStatus.OPEN
                     + PurchaseOrderStatus.CONFIRMED
                     + PurchaseOrderStatus.RETURNED
                     + PurchaseOrderStatus.APPROVED
@@ -257,7 +257,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L257">            initAll();</span>
 <span class="nc" id="L258">        } catch (ExceptionInInitializerError ex) {</span>
 <span class="nc" id="L259">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L260">        }</span>
 <span class="nc" id="L261">    }</span>
 
     private void loadRecordSearch() {
@@ -309,7 +309,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L309">            dpExpectedDlvrDate.setValue(CustomCommonUtil.parseDateStringToLocalDate(SQLUtil.dateFormat(po().Master().getExpectedDate(), SQLUtil.FORMAT_SHORT_DATE)));</span>
 <span class="nc" id="L310">            tfDiscountRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDiscount().doubleValue()));</span>
 <span class="nc" id="L311">            tfDiscountAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getAdditionalDiscount(), true));</span>
-<span class="nc" id="L312">            chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);</span>
+<span class="nc bnc" id="L312" title="All 2 branches missed.">            chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);</span>
 <span class="nc" id="L313">            chkbPreOwned.setSelected(po().Master().getPreOwned());</span>
 <span class="nc" id="L314">            tfAdvancePRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesPercentage().doubleValue()));</span>
 <span class="nc" id="L315">            tfAdvancePAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesAmount(), true));</span>
@@ -317,7 +317,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L317">            tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
 <span class="nc" id="L318">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L319">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L320">        }</span>
 
 <span class="nc" id="L322">    }</span>
 
@@ -370,13 +370,13 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
             }
 <span class="nc" id="L371">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L372">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L373">        }</span>
 <span class="nc" id="L374">    }</span>
 
     private void initButtonsClickActions() {
 <span class="nc" id="L377">        List&lt;Button&gt; buttons = Arrays.asList(</span>
-<span class="nc" id="L378">                btnPrint, btnReceive, btnTransHistory, btnClose, btnBrowse,btnHistApproval</span>
-<span class="nc" id="L379">                ,btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);</span>
+                btnPrint, btnReceive, btnTransHistory, btnClose, btnBrowse,btnHistApproval
+                ,btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);
 <span class="nc" id="L380">        buttons.forEach(button -&gt; button.setOnAction(this::handleButtonAction));</span>
 <span class="nc" id="L381">    }</span>
 
@@ -388,8 +388,8 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc bnc" id="L388" title="All 11 branches missed.">            switch (lsButton) {</span>
                 case &quot;btnBrowse&quot;:
 <span class="nc" id="L390">                    poJSON = po().SearchTransaction(&quot;&quot;,</span>
-<span class="nc" id="L391">                            psSupplierID,</span>
-<span class="nc" id="L392">                            psReferID,psTransNo,1);</span>
+                            psSupplierID,
+                            psReferID,psTransNo,1);
 <span class="nc bnc" id="L393" title="All 2 branches missed.">                    if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L394">                        clearDetailFields();</span>
 <span class="nc" id="L395">                        pnTblDetailRow = -1;</span>
@@ -399,7 +399,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L399">                        loadTableAttachment();</span>
 <span class="nc" id="L400">                        loadTableDetailFromMain();                        </span>
 <span class="nc" id="L401">                        pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L402">                    } else {</span>
+                    } else {
 <span class="nc" id="L403">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
                     }
 <span class="nc" id="L405">                    break;</span>
@@ -411,7 +411,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc bnc" id="L411" title="All 2 branches missed.">                    if (!&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L412">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Print Purchase Order&quot;, null);</span>
                     }
-<span class="nc" id="L414">                    break;</span>
+                    break;
                 case &quot;btnTransHistory&quot;:
 <span class="nc bnc" id="L416" title="All 4 branches missed.">                    if (pnEditMode != EditMode.READY &amp;&amp; pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L417">                        ShowMessageFX.Warning(&quot;No transaction status history to load!&quot;, psFormName, null);</span>
@@ -426,17 +426,17 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L426">                    } catch (Exception ex) {</span>
 <span class="nc" id="L427">                        Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
 <span class="nc" id="L428">                        ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
-                    }
+<span class="nc" id="L429">                    }</span>
 <span class="nc" id="L430">                    break;</span>
                 case &quot;btnClose&quot;:
 <span class="nc bnc" id="L432" title="All 2 branches missed.">                    if (ShowMessageFX.YesNo(&quot;Are you sure you want to close this form?&quot;, psFormName, null)) {</span>
 <span class="nc bnc" id="L433" title="All 2 branches missed.">                        if (poOnClose != null) {</span>
 <span class="nc" id="L434">                            poOnClose.run();</span>
-<span class="nc" id="L435">                        } else {</span>
+                        } else {
 <span class="nc" id="L436">                            ((Stage) AnchorMain.getScene().getWindow()).close();</span>
                         }
                     }
-<span class="nc" id="L439">                    break;</span>
+                    break;
                 case &quot;btnHistApproval&quot;:
 <span class="nc bnc" id="L441" title="All 4 branches missed.">                    if (pnEditMode != EditMode.READY &amp;&amp; pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L442">                        ShowMessageFX.Warning(&quot;No Approval history to load!&quot;, psFormName, null);</span>
@@ -448,7 +448,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L448">                    fileChooser = new FileChooser();</span>
 <span class="nc" id="L449">                    fileChooser.setTitle(&quot;Choose Image&quot;);</span>
 <span class="nc" id="L450">                    fileChooser.getExtensionFilters().addAll(</span>
-<span class="nc" id="L451">                            new FileChooser.ExtensionFilter(&quot;Image Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;)</span>
+                            new FileChooser.ExtensionFilter(&quot;Image Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;)
                     );
 <span class="nc" id="L453">                    java.io.File selectedFile = fileChooser.showOpenDialog((Stage) btnAddAttachment.getScene().getWindow());</span>
 
@@ -479,7 +479,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L479">                                    ShowMessageFX.Warning(null, psFormName, &quot;PDF exceeds maximum allowed pages.&quot;);</span>
 <span class="nc" id="L480">                                    return;</span>
                                 }
-                            }
+<span class="nc bnc" id="L482" title="All 2 branches missed.">                            }</span>
                         }
 
 //                            int lnTempRow = JFXUtil.getDetailTempRow(attachment_data,  po().addAttachment(imgPath2), 3);
@@ -490,8 +490,8 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L490">                        loadTableAttachment();</span>
 <span class="nc" id="L491">                        tblAttachments.getFocusModel().focus(pnAttachment);</span>
 <span class="nc" id="L492">                        tblAttachments.getSelectionModel().select(pnAttachment);</span>
-                    }
-<span class="nc" id="L494">                    break;</span>
+<span class="nc" id="L493">                    }</span>
+                    break;
                 case &quot;btnRemoveAttachment&quot;: {
                     //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
                     //code removed table row -1 when nothing was selected, and kept pnAttachment on a
@@ -537,7 +537,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L537">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L538">        } catch (Exception ex) {</span>
 <span class="nc" id="L539">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L540">        }</span>
 <span class="nc" id="L541">    }</span>
 
     /**
@@ -565,7 +565,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L565">            } catch (Exception ex) {</span>
 <span class="nc" id="L566">                Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L567">                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
-            }
+<span class="nc" id="L568">            }</span>
 <span class="nc" id="L569">        });</span>
 <span class="nc" id="L570">    }</span>
 
@@ -598,9 +598,9 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L598">            StringBuilder loList = new StringBuilder();</span>
 <span class="nc bnc" id="L599" title="All 2 branches missed.">            for (Object loNo : laEarlier) {</span>
 <span class="nc bnc" id="L600" title="All 2 branches missed.">                loList.append(loList.length() == 0 ? &quot;&quot; : &quot;, &quot;).append(loNo);</span>
-            }
-<span class="nc" id="L602">            if (!ShowMessageFX.YesNo(&quot;Purchase order &quot; + lsOrderNo + &quot; was already partly received (&quot; + loList + &quot;).\n&quot;</span>
-<span class="nc bnc" id="L603" title="All 2 branches missed.">                    + lsLeft + &quot; still to be delivered. Receive the next batch?&quot;, psFormName, null)) {</span>
+<span class="nc" id="L601">            }</span>
+<span class="nc bnc" id="L602" title="All 2 branches missed.">            if (!ShowMessageFX.YesNo(&quot;Purchase order &quot; + lsOrderNo + &quot; was already partly received (&quot; + loList + &quot;).\n&quot;</span>
+                    + lsLeft + &quot; still to be delivered. Receive the next batch?&quot;, psFormName, null)) {
 <span class="nc" id="L604">                return;</span>
             }
         }
@@ -610,15 +610,15 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L610">                        .invoke(loScreen, lsOrderNo);</span>
 <span class="nc" id="L611">            } catch (NoSuchMethodException ex) {</span>
 <span class="nc" id="L612">                ShowMessageFX.Information(&quot;The Purchase Receiving screen cannot take a purchase order yet.\n&quot;</span>
-<span class="nc" id="L613">                        + &quot;Encode purchase order &quot; + lsOrderNo + &quot; there.&quot;, psFormName, null);</span>
+                        + &quot;Encode purchase order &quot; + lsOrderNo + &quot; there.&quot;, psFormName, null);
 <span class="nc" id="L614">            } catch (Exception ex) {</span>
 <span class="nc" id="L615">                Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L616">                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
-            }
+<span class="nc" id="L617">            }</span>
 <span class="nc" id="L618">        });</span>
 <span class="nc bnc" id="L619" title="All 2 branches missed.">        if (!lbOpened) {</span>
 <span class="nc" id="L620">            ShowMessageFX.Information(&quot;Purchase Receiving is not available yet.\n&quot;</span>
-<span class="nc" id="L621">                    + &quot;Purchase order &quot; + lsOrderNo + &quot; can be received once it is.&quot;, psFormName, null);</span>
+                    + &quot;Purchase order &quot; + lsOrderNo + &quot; can be received once it is.&quot;, psFormName, null);
         }
 <span class="nc" id="L623">    }</span>
 
@@ -633,7 +633,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
     private void initTextFieldKeyPressed() {
 <span class="nc" id="L635">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfSearchSupplier,</span>
-<span class="nc" id="L636">                tfSearchReferenceNo,tfSearchTransNo);</span>
+                tfSearchReferenceNo,tfSearchTransNo);
 
 <span class="nc" id="L638">        loTxtField.forEach(tf -&gt; tf.setOnKeyPressed(event -&gt; txtField_KeyPressed(event)));</span>
 <span class="nc" id="L639">    }</span>
@@ -679,7 +679,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L679">        String lsValue = &quot;&quot;;</span>
 <span class="nc bnc" id="L680" title="All 2 branches missed.">        if (lsTxtField.getText() == null) {</span>
 <span class="nc" id="L681">            lsValue = &quot;&quot;;</span>
-<span class="nc" id="L682">        } else {</span>
+        } else {
 <span class="nc" id="L683">            lsValue = lsTxtField.getText();</span>
         }
 <span class="nc" id="L685">        poJSON = new JSONObject();</span>
@@ -717,8 +717,8 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
                             case &quot;tfSearchReferenceNo&quot;:
 <span class="nc" id="L718">                                psReferID = lsValue;</span>
 <span class="nc" id="L719">                                poJSON = po().SearchTransaction(psReferID,</span>
-<span class="nc" id="L720">                                        psSupplierID,</span>
-<span class="nc" id="L721">                                        psReferID,psTransNo,2);</span>
+                                        psSupplierID,
+                                        psReferID,psTransNo,2);
 <span class="nc bnc" id="L722" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L723">                                    clearDetailFields();</span>
 <span class="nc" id="L724">                                    pnTblDetailRow = -1;</span>
@@ -728,15 +728,15 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L728">                                    loadTableAttachment(); //as Browse (PO user test MC-29)</span>
 <span class="nc" id="L729">                                    tfSearchReferenceNo.clear();</span>
 <span class="nc" id="L730">                                    pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L731">                                } else {</span>
+                                } else {
 <span class="nc" id="L732">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
                                 }
 <span class="nc" id="L734">                                break;</span>
                             case &quot;tfSearchTransNo&quot;:
 <span class="nc" id="L736">                                psTransNo = lsValue;</span>
 <span class="nc" id="L737">                                poJSON = po().SearchTransaction(psTransNo,</span>
-<span class="nc" id="L738">                                        psSupplierID,</span>
-<span class="nc" id="L739">                                        psReferID,psTransNo,1);</span>
+                                        psSupplierID,
+                                        psReferID,psTransNo,1);
 <span class="nc bnc" id="L740" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L741">                                    clearDetailFields();</span>
 <span class="nc" id="L742">                                    pnTblDetailRow = -1;</span>
@@ -746,7 +746,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L746">                                    loadTableAttachment(); //as Browse (PO user test MC-29)</span>
 <span class="nc" id="L747">                                    tfSearchTransNo.clear();</span>
 <span class="nc" id="L748">                                    pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L749">                                } else {</span>
+                                } else {
 <span class="nc" id="L750">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), &quot;Search Information&quot;, null);</span>
                                 }
                                 break;
@@ -768,15 +768,15 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
             }
 <span class="nc" id="L769">        } catch (ExceptionInInitializerError | SQLException | GuanzonException | CloneNotSupportedException ex) {</span>
 <span class="nc" id="L770">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L771">        }</span>
 <span class="nc" id="L772">    }</span>
 
     private void clearDetailFields() {
         /* Detail Fields*/
 <span class="nc" id="L776">        CustomCommonUtil.setText(&quot;&quot;, tfBarcode, tfDescription, tfBrand, tfModel,</span>
-<span class="nc" id="L777">                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass,</span>
-<span class="nc" id="L778">                tfAMC, tfROQ, tfRO, tfBO, tfQOH,</span>
-<span class="nc" id="L779">                tfCost, tfRequestQuantity, tfOrderQuantity, tfVariant);</span>
+                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass,
+                tfAMC, tfROQ, tfRO, tfBO, tfQOH,
+                tfCost, tfRequestQuantity, tfOrderQuantity, tfVariant);
 <span class="nc" id="L780">    }</span>
 
     private void initButtons(int fnEditMode) {
@@ -793,7 +793,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc bnc" id="L793" title="All 2 branches missed.">        btnHistApproval.setManaged(fnEditMode == EditMode.READY);</span>
 <span class="nc bnc" id="L794" title="All 2 branches missed.">        if (po().Master().getPrint().equals(&quot;1&quot;)) {</span>
 <span class="nc" id="L795">            btnPrint.setText(&quot;Reprint&quot;);</span>
-<span class="nc" id="L796">        } else {</span>
+        } else {
 <span class="nc" id="L797">            btnPrint.setText(&quot;Print&quot;);</span>
         }
 <span class="nc bnc" id="L799" title="All 2 branches missed.">        if (fnEditMode == EditMode.READY) {</span>
@@ -845,7 +845,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L845">                                        status = &quot;1&quot;;</span>
                                     }
                                 }
-<span class="nc" id="L848">                                break;</span>
+                                break;
                             case PurchaseOrderStatus.SourceCode.POQUOTATION:
 <span class="nc" id="L850">                                lnRequestQuantity = po().Detail(lnCtr).POQuotationDetail().getQuantity();</span>
                                 break;
@@ -856,11 +856,11 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L856">                                orderDetail.Inventory().getBarCode(),</span>
 <span class="nc" id="L857">                                orderDetail.Inventory().getDescription(),</span>
 <span class="nc" id="L858">                                CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),</span>
-<span class="nc" id="L859">                                        &quot;0&quot;,</span>
+                                        &quot;0&quot;,
 <span class="nc" id="L860">                                quantityText(lnRequestQuantity),</span>
 <span class="nc" id="L861">                                quantityText(orderDetail.getQuantity().doubleValue()),</span>
 <span class="nc" id="L862">                                CustomCommonUtil.setIntegerValueToDecimalFormat(lnTotalAmount, true),</span>
-<span class="nc" id="L863">                                status</span>
+                                status
                         ));
                     }
 <span class="nc" id="L866">                    Platform.runLater(() -&gt; {</span>
@@ -909,7 +909,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc bnc" id="L910" title="All 4 branches missed.">                if (item == null || empty) {</span>
 <span class="nc" id="L911">                    setStyle(&quot;&quot;);</span>
-<span class="nc" id="L912">                } else {</span>
+                } else {
 <span class="nc" id="L913">                    String status = item.getIndex10(); // Replace with actual getter</span>
 <span class="nc bnc" id="L914" title="All 2 branches missed.">                    switch (status) {</span>
                         case &quot;1&quot;:
@@ -921,7 +921,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L921">                    tblVwOrderDetails.refresh();</span>
                 }
 <span class="nc" id="L923">            }</span>
-<span class="nc" id="L924">        });</span>
+        });
 <span class="nc" id="L925">    }</span>
 
     private void tblVwDetail_Clicked(MouseEvent event) {
@@ -1035,7 +1035,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L1035">                    pnAttachment = Integer.parseInt(attachment_data.get(0).getIndex03());</span>
 <span class="nc" id="L1036">                    loadRecordAttachment(true);</span>
                 }
-<span class="nc" id="L1038">            } else {</span>
+            } else {
                 /* FOCUS ON THE ROW THAT pnAttachment POINTS TO */
 <span class="nc" id="L1040">                JFXUtil.selectAndFocusRow(tblAttachments, lnTempRow);</span>
 <span class="nc" id="L1041">                pnAttachment = Integer.parseInt(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex03());</span>
@@ -1046,7 +1046,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
             }
 <span class="nc" id="L1047">        } catch (Exception ex) {</span>
 <span class="nc" id="L1048">            Logger.getLogger(PurchaseOrderVehicle_HistoryController.class.getName()).log(Level.SEVERE, &quot;Unable to load the attachments&quot;, ex);</span>
-        }
+<span class="nc" id="L1049">        }</span>
 
 <span class="nc bnc" id="L1051" title="All 2 branches missed.">        if (attachment_data.isEmpty()) {</span>
 <span class="nc" id="L1052">            Label loPlaceholder = new Label(&quot;NO RECORD TO LOAD&quot;);</span>
@@ -1079,7 +1079,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
                         // in server
 <span class="nc bnc" id="L1080" title="All 4 branches missed.">                        if (po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() != null &amp;&amp; !&quot;&quot;.equals(po().TransactionAttachmentList(pnAttachment).getModel().getImagePath())) {</span>
 <span class="nc" id="L1081">                            filePath2 = po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
-<span class="nc" id="L1082">                        } else {</span>
+                        } else {
 <span class="nc" id="L1083">                            filePath2 = System.getProperty(&quot;sys.default.path.temp.attachments&quot;) + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
                         }
 
@@ -1126,7 +1126,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc" id="L1127">                    } catch (Exception e) {</span>
 <span class="nc" id="L1128">                        imageView.setImage(null);</span>
-                    }
+<span class="nc" id="L1129">                    }</span>
                 }
 <span class="nc" id="L1131">            } else {</span>
 <span class="nc bnc" id="L1132" title="All 2 branches missed.">                if (!lbloadImage) {</span>
@@ -1141,7 +1141,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
                 }
             }
 <span class="nc" id="L1143">        } catch (Exception ex) {</span>
-        }
+<span class="nc" id="L1144">        }</span>
 <span class="nc" id="L1145">    }</span>
     
     private void initStackPaneListener() {
@@ -1217,7 +1217,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L1217">                tblAttachments.getFocusModel().focus(0);</span>
 <span class="nc" id="L1218">                pnAttachment = tblAttachments.getSelectionModel().getSelectedIndex();</span>
             }
-<span class="nc" id="L1220">        } else {</span>
+        } else {
             /* FOCUS ON THE ROW THAT pnRowDetail POINTS TO */
 <span class="nc" id="L1222">            tblAttachments.getSelectionModel().select(pnAttachment);</span>
 <span class="nc" id="L1223">            tblAttachments.getFocusModel().focus(pnAttachment);</span>
@@ -1265,10 +1265,10 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 <span class="nc" id="L1265">        Bounds clipBounds = stackPane.getClip().getBoundsInParent();</span>
 <span class="nc" id="L1266">        Bounds imageBounds = imageView.getBoundsInParent();</span>
 
-<span class="nc bnc" id="L1268" title="All 4 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
+<span class="nc bnc" id="L1268" title="All 2 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
 <span class="nc bnc" id="L1269" title="All 2 branches missed.">                || imageBounds.getMinX() &gt; clipBounds.getMaxX()</span>
 <span class="nc bnc" id="L1270" title="All 2 branches missed.">                || imageBounds.getMaxY() &lt; clipBounds.getMinY()</span>
-<span class="nc" id="L1271">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
+<span class="nc bnc" id="L1271" title="All 2 branches missed.">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
     }
 
     private void resetImageBounds() {
@@ -1320,7 +1320,7 @@ import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
 
 <span class="nc" id="L1321">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L1322">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-        }
+<span class="nc" id="L1323">        }</span>
 <span class="nc" id="L1324">    }</span>
 
     /** Quantity in the item table: with decimals for LP / Monarch Food, whole elsewhere. */

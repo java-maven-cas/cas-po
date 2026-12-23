@@ -12,7 +12,6 @@ import ph.com.guanzongroup.appdriver.iface.GValidator;
 import ph.com.guanzongroup.cas.invx.InvTransCons;
 import org.json.simple.JSONObject;
 import ph.com.guanzongroup.cas.po.status.POCancellationStatus;
-import ph.com.guanzongroup.cas.poqt.status.POQuotationRequestStatus;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
 
@@ -20,7 +19,7 @@ import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
  *
  * @author MNV t4
  */
-<span class="fc" id="L23">public class POCancellationValidator implements GValidator {</span>
+<span class="fc" id="L22">public class POCancellationValidator implements GValidator {</span>
 
     GRiderCAS poGRider;
     String psTranStat;
@@ -29,98 +28,99 @@ import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
     Model_PO_Cancellation_Master poMaster;
     ArrayList&lt;Model_PO_Cancellation_Detail&gt; paDetail;
 
-<span class="fc" id="L32">    String SOURCE_CD = InvTransCons.PURCHASE_ORDER_CANCELLATION;</span>
+<span class="fc" id="L31">    String SOURCE_CD = InvTransCons.PURCHASE_ORDER_CANCELLATION;</span>
 
     @Override
     public void setApplicationDriver(Object applicationDriver) {
-<span class="fc" id="L36">        poGRider = (GRiderCAS) applicationDriver;</span>
-<span class="fc" id="L37">    }</span>
+<span class="fc" id="L35">        poGRider = (GRiderCAS) applicationDriver;</span>
+<span class="fc" id="L36">    }</span>
 
     @Override
     public void setTransactionStatus(String transactionStatus) {
-<span class="fc" id="L41">        psTranStat = transactionStatus;</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L40">        psTranStat = transactionStatus;</span>
+<span class="fc" id="L41">    }</span>
 
     @Override
     public void setMaster(Object value) {
-<span class="fc" id="L46">        poMaster = (Model_PO_Cancellation_Master) value;</span>
-<span class="fc" id="L47">    }</span>
+<span class="fc" id="L45">        poMaster = (Model_PO_Cancellation_Master) value;</span>
+<span class="fc" id="L46">    }</span>
 
     @SuppressWarnings(&quot;unchecked&quot;)
     @Override
     public void setDetail(ArrayList&lt;Object&gt; value) {
-<span class="fc" id="L52">        paDetail = (ArrayList&lt;Model_PO_Cancellation_Detail&gt;) (ArrayList&lt;?&gt;) value;</span>
-<span class="fc" id="L53">    }</span>
+<span class="fc" id="L51">        paDetail = (ArrayList&lt;Model_PO_Cancellation_Detail&gt;) (ArrayList&lt;?&gt;) value;</span>
+<span class="fc" id="L52">    }</span>
 
     @Override
     public void setOthers(ArrayList&lt;Object&gt; value) {
-<span class="nc" id="L57">        throw new UnsupportedOperationException(&quot;Not supported yet.&quot;);</span>
+<span class="nc" id="L56">        throw new UnsupportedOperationException(&quot;Not supported yet.&quot;);</span>
     }
 
     @Override
     public JSONObject validate() {
         //validate status change request
-<span class="fc" id="L63">        JSONObject loJson = validateStatusChange(poMaster, psTranStat);</span>
-<span class="pc bpc" id="L64" title="1 of 2 branches missed.">        if (!&quot;success&quot;.equals((String) loJson.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L65">            return loJson;</span>
+<span class="fc" id="L62">        JSONObject loJson = validateStatusChange(poMaster, psTranStat);</span>
+<span class="pc bpc" id="L63" title="1 of 2 branches missed.">        if (!&quot;success&quot;.equals((String) loJson.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L64">            return loJson;</span>
         }
         
         try {
-<span class="pc bpc" id="L69" title="5 of 6 branches missed.">            switch (psTranStat) {</span>
+<span class="pc bpc" id="L68" title="5 of 6 branches missed.">            switch (psTranStat) {</span>
                 case POCancellationStatus.OPEN:
-<span class="fc" id="L71">                    return validateNew();</span>
+<span class="fc" id="L70">                    return validateNew();</span>
                 case POCancellationStatus.CONFIRMED:
-<span class="nc" id="L73">                    return validateConfirmed();</span>
+<span class="nc" id="L72">                    return validateConfirmed();</span>
                 case POCancellationStatus.POSTED:
-<span class="nc" id="L75">                    return validatePosted();</span>
+<span class="nc" id="L74">                    return validatePosted();</span>
                 case POCancellationStatus.CANCELLED:
-<span class="nc" id="L77">                    return validateCancelled();</span>
+<span class="nc" id="L76">                    return validateCancelled();</span>
                 case POCancellationStatus.VOID:
-<span class="nc" id="L79">                    return validateVoid();</span>
+<span class="nc" id="L78">                    return validateVoid();</span>
                 default:
-<span class="nc" id="L81">                    poJSON = new JSONObject();</span>
-<span class="nc" id="L82">                    poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="nc" id="L83">                    poJSON.put(&quot;message&quot;, &quot;unsupported function&quot;);</span>
+<span class="nc" id="L80">                    poJSON = new JSONObject();</span>
+<span class="nc" id="L81">                    poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L82">                    poJSON.put(&quot;message&quot;, &quot;unsupported function&quot;);</span>
             }
-<span class="nc" id="L85">        } catch (SQLException | GuanzonException ex) {</span>
-<span class="nc" id="L86">            Logger.getLogger(POCancellationValidator.class.getName()).log(Level.SEVERE, null, ex);</span>
-<span class="nc" id="L87">            poJSON = new JSONObject();</span>
-<span class="nc" id="L88">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="nc" id="L89">            poJSON.put(&quot;message&quot;, ex.getMessage());</span>
-        }
+<span class="nc" id="L84">        } catch (SQLException | GuanzonException ex) {</span>
+<span class="nc" id="L85">            Logger.getLogger(POCancellationValidator.class.getName()).log(Level.SEVERE, null, ex);</span>
+<span class="nc" id="L86">            poJSON = new JSONObject();</span>
+<span class="nc" id="L87">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L88">            poJSON.put(&quot;message&quot;, ex.getMessage());</span>
+<span class="nc" id="L89">        }</span>
 
-<span class="nc" id="L92">        return poJSON;</span>
+<span class="nc" id="L91">        return poJSON;</span>
     }
 
     private JSONObject validateNew() throws SQLException {
-<span class="fc" id="L96">        poJSON = new JSONObject();</span>
-<span class="fc" id="L97">        boolean isRequiredApproval = false;</span>
+<span class="fc" id="L95">        poJSON = new JSONObject();</span>
+<span class="fc" id="L96">        boolean isRequiredApproval = false;</span>
 
-<span class="pc bpc" id="L99" title="1 of 2 branches missed.">        if (poMaster.getTransactionDate() == null) {</span>
-<span class="nc" id="L100">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="nc" id="L101">            poJSON.put(&quot;message&quot;, &quot;Invalid Transaction Date.&quot;);</span>
-<span class="nc" id="L102">            return poJSON;</span>
+<span class="pc bpc" id="L98" title="1 of 2 branches missed.">        if (poMaster.getTransactionDate() == null) {</span>
+<span class="nc" id="L99">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="nc" id="L100">            poJSON.put(&quot;message&quot;, &quot;Invalid Transaction Date.&quot;);</span>
+<span class="nc" id="L101">            return poJSON;</span>
         }
 
         //change transaction date 
-<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (poMaster.getTransactionDate().after((Date) poGRider.getServerDate())</span>
-<span class="nc bnc" id="L107" title="All 2 branches missed.">                &amp;&amp; poMaster.getTransactionDate().before((Date) poGRider.getServerDate())) {</span>
-<span class="nc" id="L108">            poJSON.put(&quot;message&quot;, &quot;Change of transaction date are not allowed.! Approval is Required&quot;);</span>
-<span class="nc" id="L109">            isRequiredApproval = true;</span>
+<span class="pc bpc" id="L105" title="1 of 2 branches missed.">        if (poMaster.getTransactionDate().after((Date) poGRider.getServerDate())</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">                &amp;&amp; poMaster.getTransactionDate().before((Date) poGRider.getServerDate())) {</span>
+<span class="nc" id="L107">            poJSON.put(&quot;message&quot;, &quot;Change of transaction date are not allowed.! Approval is Required&quot;);</span>
+<span class="nc" id="L108">            isRequiredApproval = true;</span>
         }
-<span class="fc bfc" id="L111" title="All 6 branches covered.">        if (checksIndustry() &amp;&amp; (poMaster.getIndustryId() == null || poMaster.getIndustryId().isEmpty())) {</span>
-<span class="fc" id="L112">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="fc" id="L113">            poJSON.put(&quot;message&quot;, &quot;Industry is not set.&quot;);</span>
-<span class="fc" id="L114">            return poJSON;</span>
+<span class="fc bfc" id="L110" title="All 6 branches covered.">        if (checksIndustry() &amp;&amp; (poMaster.getIndustryId() == null || poMaster.getIndustryId().isEmpty())) {</span>
+<span class="fc" id="L111">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="fc" id="L112">            poJSON.put(&quot;message&quot;, &quot;Industry is not set.&quot;);</span>
+<span class="fc" id="L113">            return poJSON;</span>
         }
 //        if (poMaster.getBranchCode() == null || poMaster.getBranchCode().isEmpty()) {
 //            poJSON.put(&quot;result&quot;, &quot;error&quot;);
 //            poJSON.put(&quot;message&quot;, &quot;Branch is not set.&quot;);
 //            return poJSON;
 //        }
-<span class="pc bpc" id="L121" title="1 of 4 branches missed.">        if (poMaster.getSourceNo() == null || poMaster.getSourceNo().isEmpty()) {</span>
-<span class="fc" id="L122">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="fc" id="L123">            poJSON.put(&quot;message&quot;, &quot;Bank Account is not set.&quot;);</span>
+<span class="pc bpc" id="L120" title="1 of 4 branches missed.">        if (poMaster.getSourceNo() == null || poMaster.getSourceNo().isEmpty()) {</span>
+<span class="fc" id="L121">            poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+            //WI-0024 (F6): the message used to say &quot;Bank Account is not set.&quot;
+<span class="fc" id="L123">            poJSON.put(&quot;message&quot;, &quot;Purchase order is not set.&quot;);</span>
 <span class="fc" id="L124">            return poJSON;</span>
         }
 
@@ -189,13 +189,13 @@ import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
 <span class="nc" id="L189">            return poJSON;</span>
         }
 
-<span class="nc" id="L192">        if (poGRider.getUserLevel()</span>
-<span class="nc bnc" id="L193" title="All 2 branches missed.">                &lt;= UserRight.ENCODER) {</span>
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        if (poGRider.getUserLevel()</span>
+                &lt;= UserRight.ENCODER) {
 <span class="nc" id="L194">            isRequiredApproval = true;</span>
         }
 
 <span class="nc" id="L197">        poJSON.put(</span>
-<span class="nc" id="L198">                &quot;result&quot;, &quot;success&quot;);</span>
+                &quot;result&quot;, &quot;success&quot;);
 <span class="nc" id="L199">        poJSON.put(</span>
 <span class="nc" id="L200">                &quot;isRequiredApproval&quot;, isRequiredApproval);</span>
 
@@ -263,61 +263,79 @@ import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
      * cas-purchasing StatusChangeValidator.validatePOCancellationStatChange, unchanged
      * (it compares against the PO Quotation Request status codes, as before).
      */
+    /**
+     * NOTE: kept as found - this rule used the PO Quotation Request codes of
+     * cas-purchasing (posted &quot;5&quot;, returned &quot;9&quot;). WI-0022 changed the request's
+     * codes, so the old values are kept here and PO Cancellation behaves as
+     * before.
+     */
+    private static final class LegacyStatus {
+
+        static final String OPEN = &quot;0&quot;;
+        static final String CONFIRMED = &quot;1&quot;;
+        static final String CANCELLED = &quot;3&quot;;
+        static final String VOID = &quot;4&quot;;
+        static final String POSTED = &quot;5&quot;;
+        static final String RETURNED = &quot;9&quot;;
+
+        private LegacyStatus() {
+        }
+    }
     static JSONObject validateStatusChange(Model_PO_Cancellation_Master foMaster, String fsTranStat) {
-<span class="fc" id="L267">        return validateStatusChange(foMaster.getTransactionStatus(), fsTranStat);</span>
+<span class="fc" id="L285">        return validateStatusChange(foMaster.getTransactionStatus(), fsTranStat);</span>
     }
 
     /** The same rule from the current status code. */
     static JSONObject validateStatusChange(String fsCurrStat, String fsTranStat) {
-<span class="fc" id="L272">        String lsCurrStat = fsCurrStat.toUpperCase();</span>
-<span class="fc" id="L273">        JSONObject loJson = new JSONObject();</span>
-<span class="pc bpc" id="L274" title="1 of 2 branches missed.">        if (&quot;ABCDEFGHIJ&quot;.contains(lsCurrStat)) {</span>
-<span class="nc" id="L275">            lsCurrStat = String.valueOf(lsCurrStat.getBytes()[0] - 64);</span>
+<span class="fc" id="L290">        String lsCurrStat = fsCurrStat.toUpperCase();</span>
+<span class="fc" id="L291">        JSONObject loJson = new JSONObject();</span>
+<span class="pc bpc" id="L292" title="1 of 2 branches missed.">        if (&quot;ABCDEFGHIJ&quot;.contains(lsCurrStat)) {</span>
+<span class="nc" id="L293">            lsCurrStat = String.valueOf(lsCurrStat.getBytes()[0] - 64);</span>
         }
-<span class="pc bpc" id="L277" title="1 of 5 branches missed.">        switch (fsTranStat) {</span>
-            case POQuotationRequestStatus.CONFIRMED:
-<span class="fc bfc" id="L279" title="All 2 branches covered.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
-<span class="fc" id="L280">                    return statusError(loJson, &quot;Transaction was already confirmed.&quot;);</span>
-<span class="fc bfc" id="L281" title="All 2 branches covered.">                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.OPEN)</span>
-<span class="fc bfc" id="L282" title="All 2 branches covered.">                        &amp;&amp; !lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.RETURNED)) {</span>
-<span class="fc" id="L283">                    return statusError(loJson, &quot;Transaction confirmation failed! Please check transaction status.&quot;);</span>
+<span class="pc bpc" id="L295" title="1 of 5 branches missed.">        switch (fsTranStat) {</span>
+            case LegacyStatus.CONFIRMED:
+<span class="fc bfc" id="L297" title="All 2 branches covered.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
+<span class="fc" id="L298">                    return statusError(loJson, &quot;Transaction was already confirmed.&quot;);</span>
+<span class="fc bfc" id="L299" title="All 2 branches covered.">                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.OPEN)</span>
+<span class="fc bfc" id="L300" title="All 2 branches covered.">                        &amp;&amp; !lsCurrStat.equalsIgnoreCase(LegacyStatus.RETURNED)) {</span>
+<span class="fc" id="L301">                    return statusError(loJson, &quot;Transaction confirmation failed! Please check transaction status.&quot;);</span>
                 }
                 break;
-            case POQuotationRequestStatus.POSTED:
-<span class="nc bnc" id="L287" title="All 2 branches missed.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
-<span class="nc" id="L288">                    return statusError(loJson, &quot;Transaction was already posted.&quot;);</span>
-<span class="nc bnc" id="L289" title="All 2 branches missed.">                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.CONFIRMED)) {</span>
-<span class="nc" id="L290">                    return statusError(loJson, &quot;Transaction posting failed! Please check transaction status.&quot;);</span>
+            case LegacyStatus.POSTED:
+<span class="nc bnc" id="L305" title="All 2 branches missed.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
+<span class="nc" id="L306">                    return statusError(loJson, &quot;Transaction was already posted.&quot;);</span>
+<span class="nc bnc" id="L307" title="All 2 branches missed.">                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.CONFIRMED)) {</span>
+<span class="nc" id="L308">                    return statusError(loJson, &quot;Transaction posting failed! Please check transaction status.&quot;);</span>
                 }
                 break;
-            case POQuotationRequestStatus.CANCELLED:
-<span class="pc bpc" id="L294" title="1 of 2 branches missed.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
-<span class="nc" id="L295">                    return statusError(loJson, &quot;Transaction was already CANCELLED.&quot;);</span>
-<span class="fc bfc" id="L296" title="All 2 branches covered.">                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.CONFIRMED)</span>
-<span class="pc bpc" id="L297" title="1 of 2 branches missed.">                        &amp;&amp; !lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.RETURNED)) {</span>
-<span class="fc" id="L298">                    return statusError(loJson, &quot;Transaction CANCELLATION failed! Please check transaction status.&quot;);</span>
+            case LegacyStatus.CANCELLED:
+<span class="pc bpc" id="L312" title="1 of 2 branches missed.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
+<span class="nc" id="L313">                    return statusError(loJson, &quot;Transaction was already CANCELLED.&quot;);</span>
+<span class="fc bfc" id="L314" title="All 2 branches covered.">                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.CONFIRMED)</span>
+<span class="pc bpc" id="L315" title="1 of 2 branches missed.">                        &amp;&amp; !lsCurrStat.equalsIgnoreCase(LegacyStatus.RETURNED)) {</span>
+<span class="fc" id="L316">                    return statusError(loJson, &quot;Transaction CANCELLATION failed! Please check transaction status.&quot;);</span>
                 }
                 break;
-            case POQuotationRequestStatus.VOID:
-<span class="pc bpc" id="L302" title="1 of 2 branches missed.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
-<span class="nc" id="L303">                    return statusError(loJson, &quot;Transaction was already tagged VOID.&quot;);</span>
-<span class="fc bfc" id="L304" title="All 2 branches covered.">                } else if (!lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.OPEN)</span>
-<span class="pc bpc" id="L305" title="1 of 2 branches missed.">                        &amp;&amp; !lsCurrStat.equalsIgnoreCase(POQuotationRequestStatus.RETURNED)) {</span>
-<span class="fc" id="L306">                    return statusError(loJson, &quot;Transaction tagging to VOID failed! Please check transaction status.&quot;);</span>
+            case LegacyStatus.VOID:
+<span class="pc bpc" id="L320" title="1 of 2 branches missed.">                if (fsTranStat.equalsIgnoreCase(lsCurrStat)) {</span>
+<span class="nc" id="L321">                    return statusError(loJson, &quot;Transaction was already tagged VOID.&quot;);</span>
+<span class="fc bfc" id="L322" title="All 2 branches covered.">                } else if (!lsCurrStat.equalsIgnoreCase(LegacyStatus.OPEN)</span>
+<span class="pc bpc" id="L323" title="1 of 2 branches missed.">                        &amp;&amp; !lsCurrStat.equalsIgnoreCase(LegacyStatus.RETURNED)) {</span>
+<span class="fc" id="L324">                    return statusError(loJson, &quot;Transaction tagging to VOID failed! Please check transaction status.&quot;);</span>
                 }
                 break;
             default:
                 break;
         }
-<span class="fc" id="L312">        loJson.put(&quot;result&quot;, &quot;success&quot;);</span>
-<span class="fc" id="L313">        return loJson;</span>
+<span class="fc" id="L330">        loJson.put(&quot;result&quot;, &quot;success&quot;);</span>
+<span class="fc" id="L331">        return loJson;</span>
     }
 
     @SuppressWarnings(&quot;unchecked&quot;)
     private static JSONObject statusError(JSONObject foJson, String fsMessage) {
-<span class="fc" id="L318">        foJson.put(&quot;result&quot;, &quot;error&quot;);</span>
-<span class="fc" id="L319">        foJson.put(&quot;message&quot;, fsMessage);</span>
-<span class="fc" id="L320">        return foJson;</span>
+<span class="fc" id="L336">        foJson.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="fc" id="L337">        foJson.put(&quot;message&quot;, fsMessage);</span>
+<span class="fc" id="L338">        return foJson;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -106,7 +106,7 @@ import org.json.simple.JSONObject;
             }
 <span class="nc" id="L107">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, &quot;Unable to initialize &quot; + getTable(), e);</span>
 <span class="nc" id="L108">            System.exit(1);</span>
-        }
+<span class="nc" id="L109">        }</span>
 <span class="nc" id="L110">    }</span>
 
     @Override
@@ -351,7 +351,7 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L351">        JSONObject loJSON = poBrand.openRecord(lsBrand);</span>
 <span class="nc bnc" id="L352" title="All 2 branches missed.">        if (&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L353">            ReferenceCache.store(&quot;Brand&quot;, lsBrand, poBrand);</span>
-<span class="nc" id="L354">        } else {</span>
+        } else {
 <span class="nc" id="L355">            poBrand.initialize();</span>
         }
 <span class="nc" id="L357">        return poBrand;</span>
@@ -391,7 +391,7 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L391">            poInvStockMaster = new InvWarehouseModels(poGRider).InventoryStockRequestMaster();</span>
         }
 <span class="nc" id="L393">        return ModelReferences.load(poInvStockMaster, ModelReferences.text(getValue(&quot;sTransNox&quot;)), null,</span>
-<span class="nc" id="L394">                Model_Inv_Stock_Request_Master::getTransactionNo);</span>
+                Model_Inv_Stock_Request_Master::getTransactionNo);
     }
 
     /** Stock request line of this PO line (sSourceNo + sStockIDx). Not cached (transaction record). */
@@ -400,7 +400,7 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L400">            poInvStockDetail = new InvWarehouseModels(poGRider).InventoryStockRequestDetail();</span>
         }
 <span class="nc" id="L402">        return ModelReferences.load(poInvStockDetail, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
-<span class="nc" id="L403">                Model_Inv_Stock_Request_Detail::getTransactionNo,</span>
+                Model_Inv_Stock_Request_Detail::getTransactionNo,
 <span class="nc" id="L404">                (loModel, lsId) -&gt; loModel.openRecordByReference(lsId, getValue(&quot;sStockIDx&quot;)));</span>
     }
 
@@ -410,7 +410,7 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L410">            poPOQuotationMaster = new QuotationModels(poGRider).POQuotationMaster();</span>
         }
 <span class="nc" id="L412">        return ModelReferences.load(poPOQuotationMaster, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
-<span class="nc" id="L413">                Model_PO_Quotation_Master::getTransactionNo);</span>
+                Model_PO_Quotation_Master::getTransactionNo);
     }
 
     /** QUOTATION LINK (cas-poqt): quotation line of this PO line. Not cached (transaction record). */
@@ -419,7 +419,7 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L419">            poPOQuotationDetail = new QuotationModels(poGRider).POQuotationDetails();</span>
         }
 <span class="nc" id="L421">        return ModelReferences.load(poPOQuotationDetail, ModelReferences.text(getValue(&quot;sSourceNo&quot;)), null,</span>
-<span class="nc" id="L422">                Model_PO_Quotation_Detail::getTransactionNo,</span>
+                Model_PO_Quotation_Detail::getTransactionNo,
 <span class="nc" id="L423">                (loModel, lsId) -&gt; loModel.openRecord(lsId, (String) getValue(&quot;sStockIDx&quot;)));</span>
     }
 
@@ -438,7 +438,7 @@ import org.json.simple.JSONObject;
 <span class="nc" id="L438">                pnEditMode = EditMode.READY;</span>
 <span class="nc" id="L439">                poJSON.put(&quot;result&quot;, &quot;success&quot;);</span>
 <span class="nc" id="L440">                poJSON.put(&quot;message&quot;, &quot;Record loaded successfully.&quot;);</span>
-<span class="nc" id="L441">            } else {</span>
+            } else {
 <span class="nc" id="L442">                poJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
 <span class="nc" id="L443">                poJSON.put(&quot;message&quot;, &quot;No record to load.&quot;);</span>
             }

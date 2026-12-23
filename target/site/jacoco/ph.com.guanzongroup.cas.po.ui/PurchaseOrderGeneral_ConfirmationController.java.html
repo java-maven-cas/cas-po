@@ -281,7 +281,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L281">            initAll();</span>
 <span class="nc" id="L282">        } catch (ExceptionInInitializerError ex) {</span>
 <span class="nc" id="L283">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L284">        }</span>
 <span class="nc" id="L285">    }</span>
 
     private void loadRecordSearch() {
@@ -291,8 +291,8 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
     private void initAll() {
 <span class="nc" id="L293">        PurchaseOrderProfileView.apply(poProfile, lblBarcode, tfBarcode, lblDescription, tfDescription,</span>
-<span class="nc" id="L294">                lblBrand, tfBrand, lblModel, tfModel, lblCategory, tfCategory, lblMeasure, tfMeasure,</span>
-<span class="nc" id="L295">                lblVariant, tfVariant, chkbPreOwned);</span>
+                lblBrand, tfBrand, lblModel, tfModel, lblCategory, tfCategory, lblMeasure, tfMeasure,
+                lblVariant, tfVariant, chkbPreOwned);
 <span class="nc" id="L296">        chkbPreOwned.setDisable(true); //shown only (integsys enabled it here but never saved it)</span>
 <span class="nc" id="L297">        initButtonsClickActions();</span>
 <span class="nc" id="L298">        initTextFieldFocus();</span>
@@ -346,7 +346,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L346">            dpExpectedDlvrDate.setValue(CustomCommonUtil.parseDateStringToLocalDate(SQLUtil.dateFormat(po().Master().getExpectedDate(), SQLUtil.FORMAT_SHORT_DATE)));</span>
 <span class="nc" id="L347">            tfDiscountRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDiscount().doubleValue()));</span>
 <span class="nc" id="L348">            tfDiscountAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getAdditionalDiscount(), true));</span>
-<span class="nc" id="L349">            chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);</span>
+<span class="nc bnc" id="L349" title="All 2 branches missed.">            chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);</span>
 <span class="nc" id="L350">            chkbPreOwned.setSelected(po().Master().getPreOwned());</span>
 <span class="nc" id="L351">            tfAdvancePRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesPercentage().doubleValue()));</span>
 <span class="nc" id="L352">            tfAdvancePAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesAmount(), true));</span>
@@ -354,7 +354,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L354">            tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
 <span class="nc" id="L355">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L356">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L357">        }</span>
 
 <span class="nc" id="L359">    }</span>
 
@@ -409,12 +409,12 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
             }
 <span class="nc" id="L410">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L411">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L412">        }</span>
 <span class="nc" id="L413">    }</span>
 
     private void initButtonsClickActions() {
 <span class="nc" id="L416">        List&lt;Button&gt; buttons = Arrays.asList(btnUpdate, btnSave, btnCancel, btnVoid, btnReturn,</span>
-<span class="nc" id="L417">                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnConfirm,btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);</span>
+                btnPrint, btnRetrieve, btnTransHistory, btnClose, btnConfirm,btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);
 
 <span class="nc" id="L419">        buttons.forEach(button -&gt; button.setOnAction(this::handleButtonAction));</span>
 
@@ -468,7 +468,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L468">                        tblVwPurchaseOrder.refresh();</span>
 <span class="nc" id="L469">                        main_data.get(pnTblMainRow).setIndex05(PurchaseOrderStatus.CONFIRMED);</span>
 <span class="nc" id="L470">                        pagination.toBack();</span>
-<span class="nc" id="L471">                    } else {</span>
+                    } else {
 <span class="nc" id="L472">                        return;</span>
                     }
                     break;
@@ -528,7 +528,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L528" title="All 2 branches missed.">                            if (ShowMessageFX.YesNo(null, psFormName, &quot;Do you want to confirm this transaction?&quot;)) {</span>
 <span class="nc bnc" id="L529" title="All 2 branches missed.">                                if (&quot;success&quot;.equals((poJSON = ScreenSignals.changed(po().ConfirmTransaction(&quot;&quot;))).get(&quot;result&quot;))) {</span>
 <span class="nc" id="L530">                                    ShowMessageFX.Information((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
-<span class="nc" id="L531">                                } else {</span>
+                                } else {
 <span class="nc" id="L532">                                    ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
 <span class="nc" id="L533">                                    return;</span>
                                 }
@@ -567,13 +567,13 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L567">                            pagination.toBack();</span>
                         }
                     }
-<span class="nc" id="L570">                    break;</span>
+                    break;
                 case &quot;btnPrint&quot;:
 <span class="nc" id="L572">                    poJSON = po().printTransaction(poProfile.getPrintType());</span>
 <span class="nc bnc" id="L573" title="All 2 branches missed.">                    if (&quot;error&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L574">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
                     }
-<span class="nc" id="L576">                    break;</span>
+                    break;
                 case &quot;btnRetrieve&quot;:
 <span class="nc" id="L578">                    loadTableMain();</span>
 <span class="nc" id="L579">                    break;</span>
@@ -591,7 +591,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L591">                    } catch (Exception ex) {</span>
 <span class="nc" id="L592">                        Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
 <span class="nc" id="L593">                        ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);</span>
-                    }
+<span class="nc" id="L594">                    }</span>
 <span class="nc" id="L595">                    break;</span>
                 case &quot;btnReturn&quot;:
 <span class="nc bnc" id="L597" title="All 2 branches missed.">                    if (ShowMessageFX.YesNo(null, psFormName, &quot;Are you sure you want to return transaction?&quot;)) {</span>
@@ -610,7 +610,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
 <span class="nc" id="L611">                        tblVwPurchaseOrder.refresh();</span>
 <span class="nc" id="L612">                        main_data.get(pnTblMainRow).setIndex05(PurchaseOrderStatus.RETURNED);</span>
-<span class="nc" id="L613">                    } else {</span>
+                    } else {
 <span class="nc" id="L614">                        return;</span>
                     }
                     break;
@@ -632,7 +632,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                         //this code below use to highlight tblpurchase
 <span class="nc" id="L633">                        tblVwPurchaseOrder.refresh();</span>
 <span class="nc" id="L634">                        main_data.get(pnTblMainRow).setIndex05(PurchaseOrderStatus.VOID);</span>
-<span class="nc" id="L635">                    } else {</span>
+                    } else {
 <span class="nc" id="L636">                        return;</span>
                     }
                     break;
@@ -640,16 +640,16 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L640" title="All 2 branches missed.">                    if (ShowMessageFX.YesNo(&quot;Are you sure you want to close this form?&quot;, psFormName, null)) {</span>
 <span class="nc bnc" id="L641" title="All 2 branches missed.">                        if (poOnClose != null) {</span>
 <span class="nc" id="L642">                            poOnClose.run();</span>
-<span class="nc" id="L643">                        } else {</span>
+                        } else {
 <span class="nc" id="L644">                            ((Stage) AnchorMain.getScene().getWindow()).close();</span>
                         }
                     }
-<span class="nc" id="L647">                    break;</span>
+                    break;
                 case &quot;btnAddAttachment&quot;:
 <span class="nc" id="L649">                    fileChooser = new FileChooser();</span>
 <span class="nc" id="L650">                    fileChooser.setTitle(&quot;Choose Image&quot;);</span>
 <span class="nc" id="L651">                    fileChooser.getExtensionFilters().addAll(</span>
-<span class="nc" id="L652">                            new FileChooser.ExtensionFilter(&quot;Image Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;)</span>
+                            new FileChooser.ExtensionFilter(&quot;Image Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;)
                     );
 <span class="nc" id="L654">                    java.io.File selectedFile = fileChooser.showOpenDialog((Stage) btnAddAttachment.getScene().getWindow());</span>
 
@@ -680,9 +680,9 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L680">                                    ShowMessageFX.Warning(null, psFormName, &quot;PDF exceeds maximum allowed pages.&quot;);</span>
 <span class="nc" id="L681">                                    return;</span>
                                 }
-<span class="nc" id="L683">                            } catch (IOException ex) {</span>
+<span class="nc bnc" id="L683" title="All 2 branches missed.">                            } catch (IOException ex) {</span>
 <span class="nc" id="L684">                                Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-                            }
+<span class="nc" id="L685">                            }</span>
                         }
 
 //                            int lnTempRow = JFXUtil.getDetailTempRow(attachment_data,  po().addAttachment(imgPath2), 3);
@@ -693,8 +693,8 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L693">                        loadTableAttachment();</span>
 <span class="nc" id="L694">                        tblAttachments.getFocusModel().focus(pnAttachment);</span>
 <span class="nc" id="L695">                        tblAttachments.getSelectionModel().select(pnAttachment);</span>
-                    }
-<span class="nc" id="L697">                    break;</span>
+<span class="nc" id="L696">                    }</span>
+                    break;
                 case &quot;btnRemoveAttachment&quot;: {
                     //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
                     //code removed table row -1 when nothing was selected, and kept pnAttachment on a
@@ -742,7 +742,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L742">            ShowMessageFX.Warning(ex.toString(), psFormName, null);</span>
 <span class="nc" id="L743">        } catch (IOException ex) {</span>
 <span class="nc" id="L744">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L745">        }</span>
 <span class="nc" id="L746">    }</span>
 
     /** Searchable-field marks, button shortcuts and the unsaved-changes guard. */
@@ -803,8 +803,8 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
     private void initTextFieldFocus() {
 <span class="nc" id="L805">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfReferenceNo, tfDiscountRate, tfDiscountAmount,</span>
-<span class="nc" id="L806">                tfAdvancePRate, tfAdvancePAmount, tfOrderQuantity, tfSearchReferenceNo,tfTransactionNo,</span>
-<span class="nc" id="L807">                tfDestination, tfTerm);</span>
+                tfAdvancePRate, tfAdvancePAmount, tfOrderQuantity, tfSearchReferenceNo,tfTransactionNo,
+                tfDestination, tfTerm);
 <span class="nc" id="L808">        loTxtField.forEach(tf -&gt; tf.focusedProperty().addListener(txtField_Focus));</span>
 <span class="nc" id="L809">    }</span>
 
@@ -833,7 +833,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
             }
 <span class="nc" id="L834">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L835">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L836">        }</span>
 <span class="nc" id="L837">    }</span>
 
     private void initTextAreaFocus() {
@@ -891,7 +891,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L891">                    tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
 <span class="nc" id="L892">                    break;</span>
                 case &quot;tfOrderQuantity&quot;:
-                    break;
+<span class="nc" id="L894">                    break;</span>
                 case &quot;tfSearchReferenceNo&quot;:
 <span class="nc" id="L896">                    psReferID = tfSearchReferenceNo.getText();</span>
 <span class="nc" id="L897">                    loadTableMain();</span>
@@ -909,8 +909,8 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                 case &quot;tfTerm&quot;:
 <span class="nc" id="L910">                    leaveLookup(lsTextFieldID, lsValue);</span>
                     break;
-            }
-<span class="nc" id="L913">        } else {</span>
+<span class="nc" id="L912">            }</span>
+        } else {
 <span class="nc" id="L914">            loTextField.selectAll();</span>
         }
 <span class="nc" id="L916">    };</span>
@@ -928,17 +928,17 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                 case &quot;taRemarks&quot;:
 <span class="nc" id="L929">                    po().Master().setRemarks(lsValue);</span>
                     break;
-            }
-<span class="nc" id="L932">        } else {</span>
+<span class="nc" id="L931">            }</span>
+        } else {
 <span class="nc" id="L933">            loTextArea.selectAll();</span>
         }
 <span class="nc" id="L935">    };</span>
 
     private void initTextFieldKeyPressed() {
 <span class="nc" id="L938">        List&lt;TextField&gt; loTxtField = Arrays.asList(tfAdvancePAmount,</span>
-<span class="nc" id="L939">                tfReferenceNo, tfDiscountRate, tfDiscountAmount,</span>
-<span class="nc" id="L940">                tfAdvancePRate,</span>
-<span class="nc" id="L941">                tfOrderQuantity, tfSearchSupplier, tfSearchReferenceNo,tfSearchTransNo, tfCost,tfTerm);</span>
+                tfReferenceNo, tfDiscountRate, tfDiscountAmount,
+                tfAdvancePRate,
+                tfOrderQuantity, tfSearchSupplier, tfSearchReferenceNo,tfSearchTransNo, tfCost,tfTerm);
 
 <span class="nc" id="L943">        loTxtField.forEach(tf -&gt; tf.setOnKeyPressed(event -&gt; txtField_KeyPressed(event)));</span>
 <span class="nc" id="L944">    }</span>
@@ -995,7 +995,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L995">        String lsValue = &quot;&quot;;</span>
 <span class="nc bnc" id="L996" title="All 2 branches missed.">        if (lsTxtField.getText() == null) {</span>
 <span class="nc" id="L997">            lsValue = &quot;&quot;;</span>
-<span class="nc" id="L998">        } else {</span>
+        } else {
 <span class="nc" id="L999">            lsValue = lsTxtField.getText();</span>
         }
 <span class="nc" id="L1001">        poJSON = new JSONObject();</span>
@@ -1157,7 +1157,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1157">        } catch (ExceptionInInitializerError | SQLException | GuanzonException | NullPointerException ex) {</span>
 <span class="nc" id="L1158">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class</span>
 <span class="nc" id="L1159">                    .getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L1160">        }</span>
 <span class="nc" id="L1161">    }</span>
 
     private void setOrderCost(String fsValue) {
@@ -1192,7 +1192,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
         try {
 <span class="nc bnc" id="L1193" title="All 2 branches missed.">            if (PurchaseOrderStatus.SourceCode.POQUOTATION.equals(po().Detail(pnTblDetailRow).getSouceCode())) {</span>
 <span class="nc" id="L1194">                lnRequestQuantity = po().Detail(pnTblDetailRow).POQuotationDetail().getQuantity();</span>
-<span class="nc" id="L1195">            } else {</span>
+            } else {
 <span class="nc" id="L1196">                lnRequestQuantity = po().Detail(pnTblDetailRow).InvStockRequestDetail().getApproved();</span>
             }
 <span class="nc bnc" id="L1198" title="All 2 branches missed.">            if (!po().Detail(pnTblDetailRow).getSouceNo().isEmpty()) {</span>
@@ -1204,7 +1204,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
             }
 <span class="nc" id="L1205">        } catch (GuanzonException | SQLException ex) {</span>
 <span class="nc" id="L1206">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
-        }
+<span class="nc" id="L1207">        }</span>
 <span class="nc" id="L1208">        po().Detail(pnTblDetailRow).setQuantity(lnQuantity);</span>
 <span class="nc" id="L1209">        tfOrderQuantity.setText(poProfile.formatQuantity(po().Detail(pnTblDetailRow).getQuantity().doubleValue()));</span>
 <span class="nc" id="L1210">    }</span>
@@ -1214,7 +1214,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1214">        JFXUtil.setCommaFormatter(tfCost, tfDiscountAmount, tfAdvancePAmount);</span>
 <span class="nc bnc" id="L1215" title="All 2 branches missed.">        if (poProfile.isDecimalQuantity()) {</span>
 <span class="nc" id="L1216">            JFXUtil.setCommaFormatter(tfOrderQuantity); //LP, Monarch Food</span>
-<span class="nc" id="L1217">        } else {</span>
+        } else {
 <span class="nc" id="L1218">            CustomCommonUtil.inputIntegersOnly(tfOrderQuantity);</span>
         }
 <span class="nc" id="L1220">    }</span>
@@ -1242,10 +1242,10 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                 }
 <span class="nc bnc" id="L1243" title="All 4 branches missed.">                if (selectedLocalDate.isBefore(transactionDate) &amp;&amp; !lsReferNo.isEmpty()) {</span>
 <span class="nc" id="L1244">                    boolean proceed = ShowMessageFX.YesNo(</span>
-<span class="nc" id="L1245">                            &quot;You are changing the transaction date\n&quot;</span>
+                            &quot;You are changing the transaction date\n&quot;
                             + &quot;If YES, seek approval to proceed with the changed date.\n&quot;
                             + &quot;If NO, the transaction date will be remain.&quot;,
-<span class="nc" id="L1248">                            psFormName, null</span>
+                            psFormName, null
                     );
 <span class="nc bnc" id="L1250" title="All 2 branches missed.">                    if (proceed) {</span>
 <span class="nc bnc" id="L1251" title="All 2 branches missed.">                        if (poApp.getUserLevel() &lt;= UserRight.ENCODER) {</span>
@@ -1262,14 +1262,14 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1262">                                po().setApproving((String) poJSON.get(&quot;sUserIDxx&quot;));</span>
                             }
                         }
-<span class="nc" id="L1265">                    } else {</span>
+                    } else {
 <span class="nc" id="L1266">                        approved = false;</span>
                     }
                 }
 <span class="nc bnc" id="L1269" title="All 2 branches missed.">                if (approved) {</span>
 <span class="nc" id="L1270">                    po().Master().setTransactionDate(</span>
 <span class="nc" id="L1271">                            SQLUtil.toDate(selectedLocalDate.toString(), SQLUtil.FORMAT_SHORT_DATE));</span>
-<span class="nc" id="L1272">                } else {</span>
+                } else {
 <span class="nc" id="L1273">                    po().Master().setTransactionDate(</span>
 <span class="nc" id="L1274">                            SQLUtil.toDate(psOldDate, SQLUtil.FORMAT_SHORT_DATE));</span>
                 }
@@ -1312,7 +1312,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L1312" title="All 2 branches missed.">                    if (chkbAdvancePayment.isSelected()) {</span>
 <span class="nc" id="L1313">                        chkbAdvancePayment.setSelected(true);</span>
 <span class="nc" id="L1314">                        po().Master().setWithAdvPaym(true);</span>
-<span class="nc" id="L1315">                    } else {</span>
+                    } else {
 <span class="nc bnc" id="L1316" title="All 2 branches missed.">                        if (Double.parseDouble(tfAdvancePAmount.getText().replace(&quot;,&quot;, &quot;&quot;)) &gt; 0.0000</span>
 <span class="nc bnc" id="L1317" title="All 2 branches missed.">                                || Double.parseDouble(tfAdvancePRate.getText().replace(&quot;,&quot;, &quot;&quot;)) &gt; 0.00) {</span>
 <span class="nc bnc" id="L1318" title="All 2 branches missed.">                            if (ShowMessageFX.YesNo(&quot;An advance payment amount has already been entered. Are you sure you want to unselect it?&quot;, psFormName, null)) {</span>
@@ -1324,7 +1324,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1324">                                tfAdvancePAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesAmount(), true));</span>
 <span class="nc" id="L1325">                                po().computeNetTotal();</span>
 <span class="nc" id="L1326">                                tfNetAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getNetTotal(), true));</span>
-<span class="nc" id="L1327">                            } else {</span>
+                            } else {
 <span class="nc" id="L1328">                                chkbAdvancePayment.setSelected(true);</span>
 <span class="nc" id="L1329">                                po().Master().setWithAdvPaym(true);</span>
 <span class="nc" id="L1330">                                return;</span>
@@ -1334,7 +1334,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1334">                            chkbAdvancePayment.setSelected(false);</span>
                         }
                     }
-<span class="nc" id="L1337">                } else {</span>
+                } else {
 <span class="nc" id="L1338">                    ShowMessageFX.Warning(&quot;Advance payment cannot be entered until the total amount is greater than 0.00.&quot;, psFormName, null);</span>
 <span class="nc" id="L1339">                    po().Master().setWithAdvPaym(false);</span>
 <span class="nc" id="L1340">                    chkbAdvancePayment.setSelected(false);</span>
@@ -1354,14 +1354,14 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1354">        psOldDate = &quot;&quot;;</span>
 <span class="nc" id="L1355">        CustomCommonUtil.setSelected(false, chkbAdvancePayment);</span>
 <span class="nc" id="L1356">        CustomCommonUtil.setText(&quot;&quot;, tfTransactionNo,</span>
-<span class="nc" id="L1357">                tfDestination, tfReferenceNo, tfTerm);</span>
+                tfDestination, tfReferenceNo, tfTerm);
 <span class="nc" id="L1358">        CustomCommonUtil.setText(&quot;0.0000&quot;, tfTotalAmount, tfAdvancePAmount, tfAdvancePRate,</span>
-<span class="nc" id="L1359">                tfDiscountAmount, tfDiscountRate, tfNetAmount);</span>
+                tfDiscountAmount, tfDiscountRate, tfNetAmount);
 <span class="nc" id="L1360">    }</span>
 
     private void clearDetailFields() {
 <span class="nc" id="L1363">        CustomCommonUtil.setText(&quot;&quot;, tfBarcode, tfDescription, tfBrand, tfModel,</span>
-<span class="nc" id="L1364">                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass, tfAMC, tfVariant);</span>
+                tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass, tfAMC, tfVariant);
 <span class="nc" id="L1365">        CustomCommonUtil.setText(&quot;0&quot;, tfOrderQuantity, tfQOH, tfRequestQuantity, tfBO, tfRO, tfROQ);</span>
 <span class="nc" id="L1366">        tfCost.setText(&quot;0.0000&quot;);</span>
 <span class="nc" id="L1367">    }</span>
@@ -1383,7 +1383,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L1383" title="All 2 branches missed.">        btnTransHistory.setManaged(fnEditMode != EditMode.UNKNOWN);</span>
 <span class="nc bnc" id="L1384" title="All 2 branches missed.">        if (po().Master().getPrint().equals(&quot;1&quot;)) {</span>
 <span class="nc" id="L1385">            btnPrint.setText(&quot;Reprint&quot;);</span>
-<span class="nc" id="L1386">        } else {</span>
+        } else {
 <span class="nc" id="L1387">            btnPrint.setText(&quot;Print&quot;);</span>
         }
 <span class="nc bnc" id="L1389" title="All 2 branches missed.">        if (fnEditMode == EditMode.READY) {</span>
@@ -1411,12 +1411,12 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L1411" title="All 2 branches missed.">                po().Master().getConvertedTransactionStatus().equals(PurchaseOrderStatus.RETURNED)) {</span>
 <span class="nc bnc" id="L1412" title="All 2 branches missed.">            CustomCommonUtil.setDisable(!lbShow, AnchorMaster, AnchorDetails);</span>
 <span class="nc bnc" id="L1413" title="All 2 branches missed.">            CustomCommonUtil.setDisable(!lbShow,</span>
-<span class="nc" id="L1414">                    dpTransactionDate, tfDestination, taRemarks,</span>
-<span class="nc" id="L1415">                    dpExpectedDlvrDate, tfReferenceNo, tfTerm,</span>
-<span class="nc" id="L1416">                    chkbAdvancePayment);</span>
+                    dpTransactionDate, tfDestination, taRemarks,
+                    dpExpectedDlvrDate, tfReferenceNo, tfTerm,
+                    chkbAdvancePayment);
 
 <span class="nc" id="L1418">            CustomCommonUtil.setDisable(true, tfSupplier, tfDiscountRate, tfDiscountAmount,</span>
-<span class="nc" id="L1419">                    tfAdvancePRate, tfAdvancePAmount, tfBarcode, tfDescription, tfOrderQuantity, tfCost);</span>
+                    tfAdvancePRate, tfAdvancePAmount, tfBarcode, tfDescription, tfOrderQuantity, tfCost);
 
 <span class="nc bnc" id="L1421" title="All 2 branches missed.">            CustomCommonUtil.setDisable(!lbShow, tfOrderQuantity, tfCost);</span>
 
@@ -1429,7 +1429,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L1429" title="All 2 branches missed.">            if (po().Master().getTranTotal().doubleValue() &gt; 0.0000) {</span>
 <span class="nc bnc" id="L1430" title="All 2 branches missed.">                CustomCommonUtil.setDisable(!lbShow, tfDiscountRate, tfDiscountAmount);</span>
             }
-<span class="nc" id="L1432">        } else {</span>
+        } else {
 <span class="nc" id="L1433">            CustomCommonUtil.setDisable(true, AnchorMaster, AnchorDetails);</span>
         }
 <span class="nc bnc" id="L1435" title="All 2 branches missed.">        if (tblVwPurchaseOrder.getItems().isEmpty()) {</span>
@@ -1461,13 +1461,13 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L1461" title="All 2 branches missed.">                                loDate instanceof java.util.Date</span>
 <span class="nc" id="L1462">                                        ? SQLUtil.dateFormat((java.util.Date) loDate, SQLUtil.FORMAT_SHORT_DATE) : &quot;&quot;,</span>
 <span class="nc bnc" id="L1463" title="All 2 branches missed.">                                loRow.get(&quot;sTransNox&quot;) == null ? &quot;&quot; : loRow.get(&quot;sTransNox&quot;).toString(),</span>
-<span class="nc" id="L1464">                                &quot;&quot;,</span>
-<span class="nc" id="L1465">                                &quot;&quot;,</span>
-<span class="nc" id="L1466">                                &quot;&quot;,</span>
-<span class="nc" id="L1467">                                &quot;&quot;,</span>
-<span class="nc" id="L1468">                                &quot;&quot;,</span>
-<span class="nc" id="L1469">                                &quot;&quot;));</span>
-                    }
+                                &quot;&quot;,
+                                &quot;&quot;,
+                                &quot;&quot;,
+                                &quot;&quot;,
+                                &quot;&quot;,
+                                &quot;&quot;));
+<span class="nc" id="L1470">                    }</span>
                 }
             }
 <span class="nc" id="L1473">        } catch (SQLException ex) {</span>
@@ -1537,7 +1537,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
 <span class="nc bnc" id="L1538" title="All 4 branches missed.">                if (item == null || empty) {</span>
 <span class="nc" id="L1539">                    setStyle(&quot;&quot;);</span>
-<span class="nc" id="L1540">                } else {</span>
+                } else {
                     // Assuming empIndex05 corresponds to an employee status
 <span class="nc" id="L1542">                    String status = item.getIndex05(); // Replace with actual getter</span>
 <span class="nc bnc" id="L1543" title="All 4 branches missed.">                    switch (status) {</span>
@@ -1557,7 +1557,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1557">                    tblVwPurchaseOrder.refresh();</span>
                 }
 <span class="nc" id="L1559">            }</span>
-<span class="nc" id="L1560">        });</span>
+        });
 <span class="nc" id="L1561">        tblVwOrderDetails.setRowFactory(tv -&gt; new TableRow&lt;ModelPurchaseOrderDetail&gt;() {</span>
             @Override
             protected void updateItem(ModelPurchaseOrderDetail item, boolean empty) {
@@ -1565,7 +1565,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
 <span class="nc bnc" id="L1566" title="All 4 branches missed.">                if (item == null || empty) {</span>
 <span class="nc" id="L1567">                    setStyle(&quot;&quot;);</span>
-<span class="nc" id="L1568">                } else {</span>
+                } else {
 <span class="nc" id="L1569">                    String status = item.getIndex10(); // Replace with actual getter</span>
 <span class="nc bnc" id="L1570" title="All 2 branches missed.">                    switch (status) {</span>
                         case &quot;1&quot;:
@@ -1577,7 +1577,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1577">                    tblVwOrderDetails.refresh();</span>
                 }
 <span class="nc" id="L1579">            }</span>
-<span class="nc" id="L1580">        });</span>
+        });
 <span class="nc" id="L1581">    }</span>
 
     private void loadTableDetail() {
@@ -1626,7 +1626,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1626">                                        status = &quot;1&quot;;</span>
                                     }
                                 }
-<span class="nc" id="L1629">                                break;</span>
+                                break;
                             case PurchaseOrderStatus.SourceCode.POQUOTATION:
 <span class="nc" id="L1631">                                lnRequestQuantity = po().Detail(lnCtr).POQuotationDetail().getQuantity();</span>
                                 break;
@@ -1637,11 +1637,11 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1637">                                orderDetail.Inventory().getBarCode(),</span>
 <span class="nc" id="L1638">                                orderDetail.Inventory().getDescription(),</span>
 <span class="nc" id="L1639">                                CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),</span>
-<span class="nc" id="L1640">                                &quot;0&quot;,</span>
+                                &quot;0&quot;,
 <span class="nc" id="L1641">                                quantityText(lnRequestQuantity),</span>
 <span class="nc" id="L1642">                                quantityText(orderDetail.getQuantity().doubleValue()),</span>
 <span class="nc" id="L1643">                                CustomCommonUtil.setIntegerValueToDecimalFormat(lnTotalAmount, true),</span>
-<span class="nc" id="L1644">                                status</span>
+                                status
                         ));
                     }
 <span class="nc" id="L1647">                    final double totalAmountFinal = grandTotalAmount;</span>
@@ -1757,7 +1757,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1757">                            pnTblDetailRow = -1;</span>
 <span class="nc" id="L1758">                            clearDetailFields();</span>
 <span class="nc" id="L1759">                            pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L1760">                        } else {</span>
+                        } else {
 <span class="nc" id="L1761">                            ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
 <span class="nc" id="L1762">                            pnEditMode = EditMode.UNKNOWN;</span>
                         }
@@ -1770,7 +1770,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1770">                    Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class</span>
 <span class="nc" id="L1771">                            .getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L1772">                    ShowMessageFX.Warning(&quot;Error loading data: &quot; + ex.getMessage(), psFormName, null);</span>
-                }
+<span class="nc" id="L1773">                }</span>
             }
         }
 <span class="nc" id="L1776">    }</span>
@@ -1793,7 +1793,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1793">                        pnTblDetailRow = -1;</span>
 <span class="nc" id="L1794">                        clearDetailFields();</span>
 <span class="nc" id="L1795">                        pnEditMode = po().getEditMode();</span>
-<span class="nc" id="L1796">                    } else {</span>
+                    } else {
 <span class="nc" id="L1797">                        ShowMessageFX.Warning((String) poJSON.get(&quot;message&quot;), psFormName, null);</span>
 <span class="nc" id="L1798">                        pnEditMode = EditMode.UNKNOWN;</span>
                     }
@@ -1803,7 +1803,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1803">            } catch (CloneNotSupportedException | SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L1804">                Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, null, ex);</span>
 <span class="nc" id="L1805">                ShowMessageFX.Warning(&quot;Error loading data: &quot; + ex.getMessage(), psFormName, null);</span>
-            }
+<span class="nc" id="L1806">            }</span>
 <span class="nc" id="L1807">        });</span>
 <span class="nc" id="L1808">    }</span>
 
@@ -1837,13 +1837,13 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc bnc" id="L1837" title="All 4 branches missed.">                    if (pnEditMode != EditMode.ADDNEW || pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L1838">                        pnTblDetailRow = moveToNextRow(currentTable, focusedCell);</span>
                     }
-<span class="nc" id="L1840">                    break;</span>
+                    break;
                 case UP:
 <span class="nc" id="L1842">                    pnTblDetailRow = pnTblDetailRow;</span>
 <span class="nc bnc" id="L1843" title="All 4 branches missed.">                    if (pnEditMode != EditMode.ADDNEW || pnEditMode != EditMode.UPDATE) {</span>
 <span class="nc" id="L1844">                        pnTblDetailRow = moveToPreviousRow(currentTable, focusedCell);</span>
                     }
-<span class="nc" id="L1846">                    break;</span>
+                    break;
                 default:
 <span class="nc" id="L1848">                    return;</span>
             }
@@ -1935,7 +1935,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L1935">                    pnAttachment = Integer.parseInt(attachment_data.get(0).getIndex03());</span>
 <span class="nc" id="L1936">                    loadRecordAttachment(true);</span>
                 }
-<span class="nc" id="L1938">            } else {</span>
+            } else {
                 /* FOCUS ON THE ROW THAT pnAttachment POINTS TO */
 <span class="nc" id="L1940">                JFXUtil.selectAndFocusRow(tblAttachments, lnTempRow);</span>
 <span class="nc" id="L1941">                pnAttachment = Integer.parseInt(attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex03());</span>
@@ -1946,7 +1946,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
             }
 <span class="nc" id="L1947">        } catch (Exception ex) {</span>
 <span class="nc" id="L1948">            Logger.getLogger(PurchaseOrderGeneral_ConfirmationController.class.getName()).log(Level.SEVERE, &quot;Unable to load the attachments&quot;, ex);</span>
-        }
+<span class="nc" id="L1949">        }</span>
 
 <span class="nc bnc" id="L1951" title="All 2 branches missed.">        if (attachment_data.isEmpty()) {</span>
 <span class="nc" id="L1952">            Label loPlaceholder = new Label(&quot;NO RECORD TO LOAD&quot;);</span>
@@ -1979,7 +1979,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                         // in server
 <span class="nc bnc" id="L1980" title="All 4 branches missed.">                        if (po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() != null &amp;&amp; !&quot;&quot;.equals(po().TransactionAttachmentList(pnAttachment).getModel().getImagePath())) {</span>
 <span class="nc" id="L1981">                            filePath2 = po().TransactionAttachmentList(pnAttachment).getModel().getImagePath() + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
-<span class="nc" id="L1982">                        } else {</span>
+                        } else {
 <span class="nc" id="L1983">                            filePath2 = System.getProperty(&quot;sys.default.path.temp.attachments&quot;) + &quot;/&quot; + (String) attachment_data.get(tblAttachments.getSelectionModel().getSelectedIndex()).getIndex02();</span>
                         }
 
@@ -2026,7 +2026,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
 <span class="nc" id="L2027">                    } catch (Exception e) {</span>
 <span class="nc" id="L2028">                        imageView.setImage(null);</span>
-                    }
+<span class="nc" id="L2029">                    }</span>
                 }
 <span class="nc" id="L2031">            } else {</span>
 <span class="nc bnc" id="L2032" title="All 2 branches missed.">                if (!lbloadImage) {</span>
@@ -2041,7 +2041,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                 }
             }
 <span class="nc" id="L2043">        } catch (Exception ex) {</span>
-        }
+<span class="nc" id="L2044">        }</span>
 <span class="nc" id="L2045">    }</span>
     
     private void initStackPaneListener() {
@@ -2117,7 +2117,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L2117">                tblAttachments.getFocusModel().focus(0);</span>
 <span class="nc" id="L2118">                pnAttachment = tblAttachments.getSelectionModel().getSelectedIndex();</span>
             }
-<span class="nc" id="L2120">        } else {</span>
+        } else {
             /* FOCUS ON THE ROW THAT pnRowDetail POINTS TO */
 <span class="nc" id="L2122">            tblAttachments.getSelectionModel().select(pnAttachment);</span>
 <span class="nc" id="L2123">            tblAttachments.getFocusModel().focus(pnAttachment);</span>
@@ -2165,10 +2165,10 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 <span class="nc" id="L2165">        Bounds clipBounds = stackPane.getClip().getBoundsInParent();</span>
 <span class="nc" id="L2166">        Bounds imageBounds = imageView.getBoundsInParent();</span>
 
-<span class="nc bnc" id="L2168" title="All 4 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
+<span class="nc bnc" id="L2168" title="All 2 branches missed.">        return imageBounds.getMaxX() &lt; clipBounds.getMinX()</span>
 <span class="nc bnc" id="L2169" title="All 2 branches missed.">                || imageBounds.getMinX() &gt; clipBounds.getMaxX()</span>
 <span class="nc bnc" id="L2170" title="All 2 branches missed.">                || imageBounds.getMaxY() &lt; clipBounds.getMinY()</span>
-<span class="nc" id="L2171">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
+<span class="nc bnc" id="L2171" title="All 2 branches missed.">                || imageBounds.getMinY() &gt; clipBounds.getMaxY();</span>
     }
 
     private void resetImageBounds() {
@@ -2220,7 +2220,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
 
 <span class="nc" id="L2221">        } catch (SQLException | GuanzonException ex) {</span>
 <span class="nc" id="L2222">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
-        }
+<span class="nc" id="L2223">        }</span>
 <span class="nc" id="L2224">    }</span>
 
     /** Quantity in the item table: with decimals for LP / Monarch Food, whole elsewhere. */

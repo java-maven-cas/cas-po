@@ -47,8 +47,8 @@ public class PurchaseOrderSearch {
     private final Supplier&lt;InvControllers&gt; poInventory;
     private final Supplier&lt;ClientControllers&gt; poClients;
 
-<span class="fc" id="L50">    public PurchaseOrderSearch(PurchaseOrder foPO, Supplier&lt;ParamControllers&gt; foParams,</span>
-            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {
+    public PurchaseOrderSearch(PurchaseOrder foPO, Supplier&lt;ParamControllers&gt; foParams,
+<span class="fc" id="L51">            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {</span>
 <span class="fc" id="L52">        poPO = foPO;</span>
 <span class="fc" id="L53">        poParams = foParams;</span>
 <span class="fc" id="L54">        poInventory = foInventory;</span>
@@ -278,7 +278,7 @@ public class PurchaseOrderSearch {
         }
 
 <span class="nc bnc" id="L280" title="All 2 branches missed.">        JSONObject loPicked = poPO.searchDialog(lsSQL, fsValue == null ? &quot;&quot; : fsValue,</span>
-<span class="nc" id="L281">                UNIT_HEADERS, UNIT_COLUMNS, UNIT_CRITERIA, fnColumn);</span>
+                UNIT_HEADERS, UNIT_COLUMNS, UNIT_CRITERIA, fnColumn);
 <span class="nc bnc" id="L282" title="All 4 branches missed.">        if (loPicked == null || emptyToNull((String) loPicked.get(&quot;sStockIDx&quot;)) == null) {</span>
 <span class="nc" id="L283">            return Results.error(&quot;No record loaded.&quot;);</span>
         }

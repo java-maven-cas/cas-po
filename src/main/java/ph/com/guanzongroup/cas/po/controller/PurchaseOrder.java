@@ -298,6 +298,15 @@ public abstract class PurchaseOrder extends Transaction {
         return result(writeStatus(PurchaseOrderStatus.CANCELLED, "CancelTransaction", "Transaction cancelled successfully."));
     }
 
+    /**
+     * WI-0024 (PO Cancellation rules, section 6): cancels the PO with the given
+     * remarks in its status history (they name the PO cancellation that closed
+     * it, so its reversal can put the PO back).
+     */
+    public JSONObject POCancelTransaction(String fsRemarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
+        return result(writeStatus(PurchaseOrderStatus.CANCELLED, fsRemarks, "Transaction cancelled successfully."));
+    }
+
     /** Puts back the previous status, inside a parent's DB transaction. */
     public JSONObject RevertStatus() throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         String lsStatus = getPrevStatus();

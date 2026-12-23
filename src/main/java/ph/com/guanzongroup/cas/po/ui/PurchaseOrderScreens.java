@@ -181,7 +181,8 @@ public class PurchaseOrderScreens implements ScreenProvider {
                         INTEGSYS + "POCancellation_ConfirmationControllerCar_SP", INTEGSYS + "POCancellation_ConfirmationControllerLP_Food", INTEGSYS + "POCancellation_ConfirmationControllerMC_SP", INTEGSYS + "POCancellation_ConfirmationControllerMonarch_Food")
                         .withActions(ScreenAction.of("UPDATE", "Update"),
                                 ScreenAction.of("CONFIRM", "Confirm"),
-                                ScreenAction.of("VOID", "Void")),
+                                ScreenAction.of("VOID", "Void"),
+                                ScreenAction.of("PRINT", "Print")),
                 //the units' PO cancellation (integsys POCancellation_EntryControllerAppliance / Car / MC / MP, one screen);
                 //SP Car, SP MC, LP and Monarch Food's copies matched the General screens above
                 ScreenEntry.of(POCancellation_EntryControllerAppliance.class,
@@ -194,13 +195,21 @@ public class PurchaseOrderScreens implements ScreenProvider {
                         INTEGSYS + "POCancellation_ConfirmationControllerAppliance", INTEGSYS + "POCancellation_ConfirmationControllerCar", INTEGSYS + "POCancellation_ConfirmationControllerMC", INTEGSYS + "POCancellation_ConfirmationControllerMP")
                         .withActions(ScreenAction.of("UPDATE", "Update"),
                                 ScreenAction.of("CONFIRM", "Confirm"),
-                                ScreenAction.of("VOID", "Void")),
+                                ScreenAction.of("VOID", "Void"),
+                                ScreenAction.of("PRINT", "Print")),
                 ScreenEntry.of(POCancellation_HistoryControllerAppliance.class,
                         VIEWS + "POCancellation_HistoryAppliance.fxml",
-                        INTEGSYS + "POCancellation_HistoryControllerAppliance", INTEGSYS + "POCancellation_HistoryControllerCar", INTEGSYS + "POCancellation_HistoryControllerMC", INTEGSYS + "POCancellation_HistoryControllerMP"),
+                        INTEGSYS + "POCancellation_HistoryControllerAppliance", INTEGSYS + "POCancellation_HistoryControllerCar", INTEGSYS + "POCancellation_HistoryControllerMC", INTEGSYS + "POCancellation_HistoryControllerMP")
+                        .withActions(ScreenAction.of("PRINT", "Print")),
                 ScreenEntry.of(POCancellation_HistoryController.class,
                         VIEWS + "POCancellation_History.fxml",
                         INTEGSYS + "POCancellation_HistoryController",
-                        INTEGSYS + "POCancellation_HistoryControllerCar_SP", INTEGSYS + "POCancellation_HistoryControllerLP_Food", INTEGSYS + "POCancellation_HistoryControllerMC_SP", INTEGSYS + "POCancellation_HistoryControllerMonarch_Food"));
+                        INTEGSYS + "POCancellation_HistoryControllerCar_SP", INTEGSYS + "POCancellation_HistoryControllerLP_Food", INTEGSYS + "POCancellation_HistoryControllerMC_SP", INTEGSYS + "POCancellation_HistoryControllerMonarch_Food")
+                        .withActions(ScreenAction.of("PRINT", "Print")),
+                //WI-0024 slice 4: the PO cancellation reports (Others > Reports; menu WI-0024-01-report-menu.sql)
+                ScreenEntry.of(POCancellationReportController.class,
+                        VIEWS + "POCancellationReport.fxml",
+                        INTEGSYS + "POCancellationReportController")
+                        .withActions(ScreenAction.of("PRINT", "Print")));
     }
 }

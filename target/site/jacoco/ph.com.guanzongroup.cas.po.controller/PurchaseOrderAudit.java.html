@@ -53,7 +53,7 @@ public class PurchaseOrderAudit {
 <span class="nc bnc" id="L53" title="All 2 branches missed.">            while (loRS.next()) {</span>
 <span class="nc" id="L54">                laApprovers.add(loRS.getString(&quot;sApprover&quot;));</span>
             }
-<span class="nc" id="L56">        } finally {</span>
+        } finally {
 <span class="nc" id="L57">            MiscUtil.close(loRS);</span>
         }
 <span class="nc" id="L59">        return laApprovers;</span>
@@ -152,8 +152,8 @@ public class PurchaseOrderAudit {
                     //user ids longer than 10 characters are stored encrypted
 <span class="fc bfc" id="L153" title="All 2 branches covered.">                    laIds.add(lsUser.length() &gt; 10 ? poGRider.Decrypt(lsUser) : lsUser);</span>
                 }
-            }
-<span class="fc" id="L156">        } finally {</span>
+<span class="fc" id="L155">            }</span>
+        } finally {
 <span class="fc" id="L157">            MiscUtil.close(loRS);</span>
         }
 <span class="fc" id="L159">        return laIds;</span>
@@ -176,7 +176,7 @@ public class PurchaseOrderAudit {
 <span class="nc bnc" id="L176" title="All 2 branches missed.">                    laResult[1] = ldModified == null ? &quot;&quot; : ldModified.format(DATE_TIME);</span>
                 }
             }
-<span class="nc" id="L179">        } finally {</span>
+        } finally {
 <span class="nc" id="L180">            MiscUtil.close(loRS);</span>
         }
 <span class="nc" id="L182">        return laResult;</span>
