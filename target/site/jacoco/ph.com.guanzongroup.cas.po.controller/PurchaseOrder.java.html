@@ -1406,7 +1406,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc bfc" id="L1406" title="All 4 branches covered.">            if (!isSuccess(loUser) &amp;&amp; !isSelfApproval(loUser)) {</span>
 <span class="fc" id="L1407">                return loUser; //the check itself failed</span>
             }
-<span class="fc bfc" id="L1409" title="All 2 branches covered.">            loJSON = isSuccess(loUser) ? loCheck.authTrans(lsAuthType, poGRider.getUserID()) : loUser;</span>
+<span class="fc bfc" id="L1409" title="All 2 branches covered.">            loJSON = isSuccess(loUser) ? MatrixAuth.authorize(poGRider, loCheck, lsAuthType, poGRider.getUserID()) : loUser;</span>
 <span class="fc bfc" id="L1410" title="All 2 branches covered.">            if (!&quot;success&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
 <span class="fc bfc" id="L1411" title="All 2 branches covered.">                if (!isSuccess(loUser)) {</span>
 <span class="fc" id="L1412">                    prompt().warning((String) loUser.get(&quot;message&quot;), &quot;Authorization Required&quot;);</span>
@@ -1424,7 +1424,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 <span class="fc bfc" id="L1424" title="All 2 branches covered.">                if (!isSuccess(loJSON)) {</span>
 <span class="fc" id="L1425">                    return loJSON;</span>
                 }
-<span class="fc" id="L1427">                loJSON = loCheck.authTrans(lsAuthType, lsApproverID);</span>
+<span class="fc" id="L1427">                loJSON = MatrixAuth.authorize(poGRider, loCheck, lsAuthType, lsApproverID);</span>
 <span class="fc bfc" id="L1428" title="All 2 branches covered.">                if (!&quot;success&quot;.equalsIgnoreCase((String) loJSON.get(&quot;result&quot;))) {</span>
 <span class="fc" id="L1429">                    return loJSON;</span>
                 }

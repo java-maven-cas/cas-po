@@ -409,7 +409,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L409">                        JSONObject loJson = (JSONObject) loMatrix.get(0);</span>
 
                         //check if current user is authorized to approved this transaction
-<span class="nc" id="L412">                        poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L412">                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
 
                         //If not authorized/request system approval
 <span class="nc bnc" id="L415" title="All 2 branches missed.">                        if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
@@ -421,7 +421,7 @@ import org.json.simple.parser.ParseException;
                             //check if approving officer is authorized
 <span class="nc" id="L422">                            String lsUserIDxx = poJSON.get(&quot;sUserIDxx&quot;).toString();</span>
                             //check if current user is authorized to approved this transaction
-<span class="nc" id="L424">                            poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L424">                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), lsUserIDxx);</span>
                             //user is not authorized
 <span class="nc bnc" id="L426" title="All 2 branches missed.">                            if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L427">                                return poJSON;</span>
@@ -777,7 +777,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L777">                        JSONObject loJson = (JSONObject) loMatrix.get(0);</span>
 
                         //check if current user is authorized to approved this transaction
-<span class="nc" id="L780">                        poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L780">                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
 
                         //If not authorized/request system approval
 <span class="nc bnc" id="L783" title="All 2 branches missed.">                        if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
@@ -789,7 +789,7 @@ import org.json.simple.parser.ParseException;
                             //check if approving officer is authorized
 <span class="nc" id="L790">                            String lsUserIDxx = poJSON.get(&quot;sUserIDxx&quot;).toString();</span>
                             //check if current user is authorized to approved this transaction
-<span class="nc" id="L792">                            poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L792">                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), lsUserIDxx);</span>
                             //user is not authorized
 <span class="nc bnc" id="L794" title="All 2 branches missed.">                            if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L795">                                return poJSON;</span>
@@ -921,7 +921,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L921">                        JSONObject loJson = (JSONObject) loMatrix.get(0);</span>
 
                         //check if current user is authorized to approved this transaction
-<span class="nc" id="L924">                        poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L924">                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
 
                         //If not authorized/request system approval
 <span class="nc bnc" id="L927" title="All 2 branches missed.">                        if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
@@ -933,7 +933,7 @@ import org.json.simple.parser.ParseException;
                             //check if approving officer is authorized
 <span class="nc" id="L934">                            String lsUserIDxx = poJSON.get(&quot;sUserIDxx&quot;).toString();</span>
                             //check if current user is authorized to approved this transaction
-<span class="nc" id="L936">                            poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L936">                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), lsUserIDxx);</span>
                             //user is not authorized
 <span class="nc bnc" id="L938" title="All 2 branches missed.">                            if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L939">                                return poJSON;</span>
@@ -1072,7 +1072,7 @@ import org.json.simple.parser.ParseException;
 <span class="nc" id="L1072">                        JSONObject loJson = (JSONObject) loMatrix.get(0);</span>
 
                         //check if current user is authorized to approved this transaction
-<span class="nc" id="L1075">                        poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L1075">                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
 
                         //If not authorized/request system approval
 <span class="nc bnc" id="L1078" title="All 2 branches missed.">                        if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
@@ -1084,7 +1084,7 @@ import org.json.simple.parser.ParseException;
                             //check if approving officer is authorized
 <span class="nc" id="L1085">                            String lsUserIDxx = poJSON.get(&quot;sUserIDxx&quot;).toString();</span>
                             //check if current user is authorized to approved this transaction
-<span class="nc" id="L1087">                            poJSON = check.authTrans((String) loJson.get(&quot;sAuthType&quot;), poGRider.getUserID());</span>
+<span class="nc" id="L1087">                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get(&quot;sAuthType&quot;), lsUserIDxx);</span>
                             //user is not authorized
 <span class="nc bnc" id="L1089" title="All 2 branches missed.">                            if (!&quot;success&quot;.equalsIgnoreCase((String) poJSON.get(&quot;result&quot;))) {</span>
 <span class="nc" id="L1090">                                return poJSON;</span>

@@ -145,6 +145,7 @@ ph\com\guanzongroup\cas\po\ui\PurchaseOrderMP_EntryController$1.class
 ph\com\guanzongroup\cas\po\ui\utility\SearchFields.class
 ph\com\guanzongroup\cas\po\ui\PurchaseOrderIndustryScreens$HistoryFood.class
 ph\com\guanzongroup\cas\po\ui\PurchaseOrderIndustryScreens$EntryUnits.class
+ph\com\guanzongroup\cas\po\controller\MatrixAuth.class
 ph\com\guanzongroup\cas\po\services\POModels.class
 ph\com\guanzongroup\cas\po\model\ModelReferences.class
 ph\com\guanzongroup\cas\po\controller\POCancellationReports$SummaryLine.class
