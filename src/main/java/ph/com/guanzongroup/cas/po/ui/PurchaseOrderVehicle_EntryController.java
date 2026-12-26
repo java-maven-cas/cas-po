@@ -846,7 +846,9 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                     break;
             }
             if (lsButton.equals("btnRetrieve") || lsButton.equals("btnAddAttachment") || lsButton.equals("btnRemoveAttachment")
-                    || lsButton.equals("btnArrowRight") || lsButton.equals("btnArrowLeft") || lsButton.equals("btnRetrieve") || lsButton.equals("btnHistory")) {
+                    || lsButton.equals("btnArrowRight") || lsButton.equals("btnArrowLeft") || lsButton.equals("btnRetrieve") || lsButton.equals("btnHistory")
+                    //Cancel of an unsaved PO: leave the screen cleared; reloading would show the discarded PO again (PO user test MC-33)
+                    || (lsButton.equals("btnCancel") && pnEditMode == EditMode.UNKNOWN)) {
             } else {
                 loadRecordMaster();
                 loadTableDetail();
@@ -1791,7 +1793,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
         dpExpectedDlvrDate.setValue(null);
         taRemarks.setText("");
         psOldDate = "";
-        CustomCommonUtil.setSelected(false, chkbAdvancePayment);
+        CustomCommonUtil.setSelected(false, chkbAdvancePayment, chkbPreOwned); //Pre-Owned cleared too (PO user test MC-33)
         CustomCommonUtil.setText("", tfTransactionNo,
                 tfDestination, tfReferenceNo, tfTerm);
         CustomCommonUtil.setText("0.0000", tfTotalAmount, tfAdvancePAmount, tfAdvancePRate,

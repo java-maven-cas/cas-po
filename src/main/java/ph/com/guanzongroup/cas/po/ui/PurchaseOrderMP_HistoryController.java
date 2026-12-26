@@ -735,9 +735,10 @@ public class PurchaseOrderMP_HistoryController implements Initializable, ScreenI
                                     loadRecordMaster();
                                     loadRecordDetail();
                                     loadTableDetail();
-                                    loadTableAttachment(); //as Browse (PO user test MC-29)
+                                    loadTableDetailFromMain(); //loads the attachments, as Browse (PO user test MC-28)
                                     tfSearchReferenceNo.clear();
                                     pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode); //buttons of the opened PO, as Browse (PO user test MC-28)
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), "Search Information", null);
                                 }
@@ -753,9 +754,10 @@ public class PurchaseOrderMP_HistoryController implements Initializable, ScreenI
                                     loadRecordMaster();
                                     loadRecordDetail();
                                     loadTableDetail();
-                                    loadTableAttachment(); //as Browse (PO user test MC-29)
+                                    loadTableDetailFromMain(); //loads the attachments, as Browse (PO user test MC-28)
                                     tfSearchTransNo.clear();
                                     pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode); //buttons of the opened PO, as Browse (PO user test MC-28)
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), "Search Information", null);
                                 }

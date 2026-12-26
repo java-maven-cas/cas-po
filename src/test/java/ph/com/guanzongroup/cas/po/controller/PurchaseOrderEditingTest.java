@@ -301,6 +301,29 @@ public class PurchaseOrderEditingTest extends ControllerTestBase {
     }
 
     @Test
+    public void anOpenedPOCountsItsSavedAttachments() throws Exception {
+        //PO user test MC-30: Confirm right after Save, when OpenTransaction emptied the list
+        when(stub.attachments.getActiveCount()).thenReturn(0);
+        when(stub.attachments.countSaved(TRANS_NO)).thenReturn(2);
+
+        po.mode(EditMode.READY);
+        when(stub.attachments.isLoaded()).thenReturn(false);
+        assertEquals(2, po.activeAttachmentCount());
+
+        //loaded, or being edited: the list on screen counts
+        when(stub.attachments.isLoaded()).thenReturn(true);
+        assertEquals(0, po.activeAttachmentCount());
+        when(stub.attachments.isLoaded()).thenReturn(false);
+        po.mode(EditMode.UPDATE);
+        assertEquals(0, po.activeAttachmentCount());
+
+        //the database cannot be read: the list count (the rule then refuses)
+        po.mode(EditMode.READY);
+        when(stub.attachments.countSaved(TRANS_NO)).thenThrow(new SQLException("Connection lost"));
+        assertEquals(0, po.activeAttachmentCount());
+    }
+
+    @Test
     public void auditIsDelegated() throws Exception {
         when(stub.audit.getApprovers(TRANS_NO)).thenReturn(Arrays.asList("A", "B"));
         when(stub.audit.getSysUserName("U001")).thenReturn("JUAN");

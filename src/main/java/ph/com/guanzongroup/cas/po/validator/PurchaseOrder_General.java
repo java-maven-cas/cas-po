@@ -99,7 +99,27 @@ public class PurchaseOrder_General extends PurchaseOrderValidator {
                 && !PurchaseOrderStatus.VOID.equals(fsStatus)) {
             return false;
         }
+        //a typed reference that is not a project stays plain text (owner 2026-12-24; PO user test GN-15)
+        if (!isProject(poMaster.getReference())) {
+            return false;
+        }
         return !fbCheckUsage || getProjectUsageCount(poMaster.getReference()) <= 1;
+    }
+
+    /** Whether the code is a project (Project.sProjCode). */
+    protected boolean isProject(String fsProjectCode) throws SQLException {
+        String lsSQL = "SELECT COUNT(*) AS nCount"
+                + " FROM Project"
+                + " WHERE sProjCode = " + SQLUtil.toSQL(fsProjectCode);
+        ResultSet loRS = poGrider.executeQuery(lsSQL);
+        if (loRS == null) {
+            throw new SQLException("Unable to check the project.");
+        }
+        try {
+            return loRS.next() && loRS.getInt("nCount") > 0;
+        } finally {
+            loRS.close();
+        }
     }
 
     /** Number of Purchase Orders that reference the project. */

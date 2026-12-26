@@ -60,6 +60,8 @@ public class PurchaseOrderAttachments {
     private final GRiderCAS poGRider;
     private final String psSourceCode;
     private List<TransactionAttachment> paAttachments = new ArrayList<>();
+    /** True once load() has read the saved attachments; reset() clears it. */
+    private boolean pbLoaded = false;
 
     public PurchaseOrderAttachments(GRiderCAS foGRider, String fsSourceCode) {
         poGRider = foGRider;
@@ -81,6 +83,28 @@ public class PurchaseOrderAttachments {
     // =====================================================================
     public void reset() {
         paAttachments = new ArrayList<>();
+        pbLoaded = false;
+    }
+
+    /** Whether the saved attachments were loaded into the list (see {@link #load}). */
+    public boolean isLoaded() {
+        return pbLoaded;
+    }
+
+    /**
+     * Saved attachments of the transaction that are not removed (inactive),
+     * read from the database without downloading the files.
+     */
+    public int countSaved(String fsSourceNo) throws SQLException, GuanzonException {
+        int lnCount = 0;
+        for (Object loId : newAttachment().getAttachments(psSourceCode, fsSourceNo)) {
+            TransactionAttachment loAttachment = newAttachment();
+            if (isSuccess(loAttachment.openRecord((String) loId))
+                    && !RecordStatus.INACTIVE.equals(loAttachment.getModel().getRecordStatus())) {
+                lnCount++;
+            }
+        }
+        return lnCount;
     }
 
     public TransactionAttachment get(int fnRow) {
@@ -209,6 +233,7 @@ public class PurchaseOrderAttachments {
             }
         }
 
+        pbLoaded = true;
         if (!laFailed.isEmpty()) {
             return error("Unable to download: " + String.join(", ", laFailed));
         }

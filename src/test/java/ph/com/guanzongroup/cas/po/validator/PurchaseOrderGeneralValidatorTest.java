@@ -23,6 +23,12 @@ public class PurchaseOrderGeneralValidatorTest {
 
     /** General validator for the engineering department, logged in as fsDepartment. */
     private static PurchaseOrder_General validator(String fsDepartment, Model_PO_Master foMaster, Integer fnProjectUsage) {
+        return validator(fsDepartment, foMaster, fnProjectUsage, true);
+    }
+
+    /** As above; fbIsProject: whether the reference is a project. */
+    private static PurchaseOrder_General validator(String fsDepartment, Model_PO_Master foMaster, Integer fnProjectUsage,
+            boolean fbIsProject) {
         ResultSet loUsage = fnProjectUsage == null ? null : FakeResultSet.of(row("nCount", fnProjectUsage));
         GRiderCAS loDriver = driver(fsDepartment, loUsage);
 
@@ -30,6 +36,11 @@ public class PurchaseOrderGeneralValidatorTest {
             @Override
             protected String getProjectTitleDepartment() {
                 return ENGINEERING;
+            }
+
+            @Override
+            protected boolean isProject(String fsProjectCode) {
+                return fbIsProject;
             }
         };
         loValidator.setApplicationDriver(loDriver);
@@ -69,6 +80,23 @@ public class PurchaseOrderGeneralValidatorTest {
                 validator(ENGINEERING, master().build(), 1).isProjectTitleUpdateRequired(PurchaseOrderStatus.CANCELLED, true));
         assertFalse("used by another PO too",
                 validator(ENGINEERING, master().build(), 2).isProjectTitleUpdateRequired(PurchaseOrderStatus.CANCELLED, true));
+    }
+
+    @Test
+    public void projectTitle_aTypedReferenceThatIsNotAProjectStaysText() throws Exception {
+        //owner 2026-12-24 (PO user test GN-15): saved as plain text, no project is tagged
+        PurchaseOrder_General loValidator = validator(ENGINEERING, master().build(), 1, false);
+        assertFalse(loValidator.isProjectTitleUpdateRequired(PurchaseOrderStatus.OPEN, false));
+        assertFalse(loValidator.isProjectTitleUpdateRequired(PurchaseOrderStatus.CANCELLED, true));
+    }
+
+    @Test
+    public void isProject_readsTheCount() throws Exception {
+        PurchaseOrder_General loValidator = new PurchaseOrder_General();
+        loValidator.setApplicationDriver(driver(ENGINEERING, FakeResultSet.of(row("nCount", 1))));
+        assertTrue(loValidator.isProject("PRJ01"));
+        loValidator.setApplicationDriver(driver(ENGINEERING, FakeResultSet.of(row("nCount", 0))));
+        assertFalse(loValidator.isProject("ANY TEXT"));
     }
 
     @Test

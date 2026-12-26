@@ -255,6 +255,15 @@ public abstract class PurchaseOrder extends Transaction {
     public JSONObject ReturnTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         final String lsStatus = PurchaseOrderStatus.RETURNED;
 
+        //a return needs its reason, kept as the status remarks (PO-ISS-02; PO user test MC-19)
+        String lsReason = remarks == null ? "" : remarks.trim();
+        if (lsReason.isEmpty()) {
+            return result(errorJSON("Please enter the reason for the return."));
+        }
+        if (lsReason.length() > REASON_MAX) {
+            return result(errorJSON("The reason must not be longer than " + REASON_MAX + " characters."));
+        }
+
         if (getEditMode() != EditMode.READY) {
             return result(errorJSON("No transaction was loaded."));
         }
@@ -1138,9 +1147,29 @@ public abstract class PurchaseOrder extends Transaction {
         loRules.setMaster(Master());
         loRules.setDetail(new ArrayList<Object>(paDetail));
         loRules.setRemovedDetail(new ArrayList<Object>(paDetailRemoved));
-        loRules.setActiveAttachmentCount(Attachments().getActiveCount());
+        loRules.setActiveAttachmentCount(activeAttachmentCount());
         prepareRules(loRules);
         return loRules;
+    }
+
+    /**
+     * Attachments the rules count. While editing, the list on screen. When the
+     * PO was only opened (OpenTransaction empties the list) and its
+     * attachments were never loaded, the saved ones are counted from the
+     * database, so Confirm right after Save sees them (PO user test MC-30:
+     * "Transaction attachment cannot be empty." with an attachment saved).
+     * If the database cannot be read the list count is used and the error is
+     * logged; the attachment rule then refuses, never allows by mistake.
+     */
+    protected int activeAttachmentCount() {
+        if (getEditMode() == EditMode.READY && !Attachments().isLoaded()) {
+            try {
+                return Attachments().countSaved(Master().getTransactionNo());
+            } catch (SQLException | GuanzonException ex) {
+                Logger.getLogger(getClass().getName()).log(Level.SEVERE, "Unable to count the saved attachments", ex);
+            }
+        }
+        return Attachments().getActiveCount();
     }
 
     /** Validator for entry checks while editing (uses the current status). */

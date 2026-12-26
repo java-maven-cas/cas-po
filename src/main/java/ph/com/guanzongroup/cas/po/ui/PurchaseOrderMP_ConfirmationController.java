@@ -430,6 +430,9 @@ public class PurchaseOrderMP_ConfirmationController implements Initializable, Sc
                     pnEditMode = po().getEditMode();
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning((String) poJSON.get("message"), "Warning", null);
+                    } else {
+                        //open the attachments for editing, so a Remove is saved (as on New; PO user test MC-29 Confirm)
+                        po().loadAttachments();
                     }
                     clearDetailFields();
                     pnTblDetailRow = -1;
@@ -595,7 +598,12 @@ public class PurchaseOrderMP_ConfirmationController implements Initializable, Sc
                     break;
                 case "btnReturn":
                     if (ShowMessageFX.YesNo(null, psFormName, "Are you sure you want to return transaction?")) {
-                        poJSON = ScreenSignals.changed(po().ReturnTransaction(""));
+                        //a return needs its reason (PO-ISS-02; PO user test MC-19)
+                        String lsReturnReason = ShowMessageFX.InputText("Reason for the return:", psFormName, null);
+                        if (lsReturnReason == null || lsReturnReason.trim().isEmpty()) {
+                            return;
+                        }
+                        poJSON = ScreenSignals.changed(po().ReturnTransaction(lsReturnReason.trim()));
                         if (!"success".equals((String) poJSON.get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
                             break;

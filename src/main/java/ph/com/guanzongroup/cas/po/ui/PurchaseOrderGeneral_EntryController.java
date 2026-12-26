@@ -272,6 +272,8 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
             po().setTransactionStatus(PurchaseOrderStatus.OPEN + PurchaseOrderStatus.RETURNED);
             //no Brand field (spare parts): new lines must not be limited to the first line's brand
             po().setBrandOnNewLines(poProfile.searchesBrandModel());
+            //Reference No. is a project only where it searches projects (General); plain text elsewhere (PO user test MC-18)
+            po().setProjectReference(poProfile.hasProjectLookup());
             poJSON = po().InitTransaction();
             if (!"success".equals(poJSON.get("result"))) {
                 ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
@@ -857,7 +859,9 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                     break;
             }
             if (lsButton.equals("btnRetrieve") || lsButton.equals("btnAddAttachment") || lsButton.equals("btnRemoveAttachment")
-                    || lsButton.equals("btnArrowRight") || lsButton.equals("btnArrowLeft") || lsButton.equals("btnRetrieve") || lsButton.equals("btnHistory")) {
+                    || lsButton.equals("btnArrowRight") || lsButton.equals("btnArrowLeft") || lsButton.equals("btnRetrieve") || lsButton.equals("btnHistory")
+                    //Cancel of an unsaved PO: leave the screen cleared; reloading would show the discarded PO again (PO user test MC-33)
+                    || (lsButton.equals("btnCancel") && pnEditMode == EditMode.UNKNOWN)) {
             } else {
                 loadRecordMaster();
                 loadTableDetail();
@@ -1782,7 +1786,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
         dpExpectedDlvrDate.setValue(null);
         taRemarks.setText("");
         psOldDate = "";
-        CustomCommonUtil.setSelected(false, chkbAdvancePayment);
+        CustomCommonUtil.setSelected(false, chkbAdvancePayment, chkbPreOwned); //Pre-Owned cleared too (PO user test MC-33)
         CustomCommonUtil.setText("", tfTransactionNo,
                 tfDestination, tfReferenceNo, tfTerm);
         CustomCommonUtil.setText("0.0000", tfTotalAmount, tfAdvancePAmount, tfAdvancePRate,

@@ -111,6 +111,7 @@ public class PurchaseOrderGeneralControllerTest extends ControllerTestBase {
 
     @Test
     public void cancellingUntagsTheProject() throws Exception {
+        po.setProjectReference(true);
         when(master.getReference()).thenReturn("PRJ01");
         when(stub.validator.isProjectTitleUpdateRequired(PurchaseOrderStatus.CANCELLED, true)).thenReturn(true);
         Model_Project loProject = smart(Model_Project.class);
@@ -126,7 +127,25 @@ public class PurchaseOrderGeneralControllerTest extends ControllerTestBase {
     }
 
     @Test
+    public void aTypedReferenceIsNotAProjectOutsideTheGeneralScreens() throws Exception {
+        //PO user test MC-18: Reference No. is plain text unless the screen searches projects
+        assertFalse(po.isProjectReference());
+        when(master.getEditMode()).thenReturn(EditMode.ADDNEW);
+        when(master.getReference()).thenReturn("ANY TEXT");
+        when(stub.validator.isProjectTitleUpdateRequired(anyString(), anyBoolean())).thenReturn(true);
+        Model_Project loProject = smart(Model_Project.class);
+        try (MockedConstruction<ParamModels> loModels = project(loProject)) {
+            when(loProject.openRecord(any())).thenReturn(err("No record to load."));
+            assertEquals("success", result(po.willSave()));
+            assertEquals("success", result(po.saveOthers()));
+            assertEquals("success", result(po.CancelTransaction("")));
+            verify(loProject, never()).openRecord(any());
+        }
+    }
+
+    @Test
     public void projectErrorsStopTheChange() throws Exception {
+        po.setProjectReference(true);
         when(stub.validator.isProjectTitleUpdateRequired(anyString(), anyBoolean())).thenReturn(true);
         Model_Project loProject = smart(Model_Project.class);
         try (MockedConstruction<ParamModels> loModels = project(loProject)) {
@@ -188,6 +207,7 @@ public class PurchaseOrderGeneralControllerTest extends ControllerTestBase {
 
     @Test
     public void savingANewPOTagsTheProject() throws Exception {
+        po.setProjectReference(true);
         when(master.getEditMode()).thenReturn(EditMode.ADDNEW);
         when(stub.validator.isProjectTitleUpdateRequired(PurchaseOrderStatus.OPEN, false)).thenReturn(true);
         Model_Project loProject = smart(Model_Project.class);

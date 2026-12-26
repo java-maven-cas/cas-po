@@ -208,6 +208,14 @@ public class PurchaseOrderVehicle_ApprovalController implements Initializable, S
         //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
         ScreenShortcuts.tabOutOf(taRemarks);
         ScreenShortcuts.enterMovesOn(dpTransactionDate, dpExpectedDlvrDate);
+        //F10 approves, as F10 confirms on the Confirmation screens (PO user test MC-17)
+        ScreenShortcuts.on(AnchorMain)
+                .add(btnUpdate, "Shortcut+E")
+                .add(btnSave, "Shortcut+S")
+                .add(btnCancel, "Esc")
+                .add(btnApprove, "F10")
+                .add(btnPrint, "Shortcut+P")
+                .add(btnRetrieve, "Shortcut+R");
         try {
             //the industry's controller (Vehicle rules for 02 / 05 / 06); General when it has none
             poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper, psIndustryID);
@@ -375,7 +383,8 @@ public class PurchaseOrderVehicle_ApprovalController implements Initializable, S
                             break;
                         }
 
-                        ShowMessageFX.Warning("An SMS has been sent to the approving officer for transaction approval.\nThis PO will be automatically approved once the approving officer grants their approval.", psFormName, null);
+                        //the real result: approved, or still waiting for the approval matrix (PO user test MC-17)
+                        ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
 
                         if (!"success".equals((poJSON = poPurchasingController.PurchaseOrderGeneral().OpenTransaction(poPurchasingController.PurchaseOrderGeneral().Master().getTransactionNo())).get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
@@ -395,7 +404,9 @@ public class PurchaseOrderVehicle_ApprovalController implements Initializable, S
                         pnTblDetailRow = -1;
                         //this code below use to highlight tblpurchase
                         tblVwPurchaseOrder.refresh();
-                        main_data.get(pnTblMainRow).setIndex05(PurchaseOrderStatus.APPROVED);
+                        if (PurchaseOrderStatus.APPROVED.equals(poPurchasingController.PurchaseOrderGeneral().Master().getTransactionStatus())) {
+                            main_data.get(pnTblMainRow).setIndex05(PurchaseOrderStatus.APPROVED);
+                        }
                         pagination.toBack();
                     } else {
                         return;
@@ -522,7 +533,12 @@ public class PurchaseOrderVehicle_ApprovalController implements Initializable, S
                     break;
                 case "btnReturn":
                     if (ShowMessageFX.YesNo(null, psFormName, "Are you sure you want to return transaction?")) {
-                        poJSON = ScreenSignals.changed(poPurchasingController.PurchaseOrderGeneral().ReturnTransaction(""));
+                        //a return needs its reason (PO-ISS-02; PO user test MC-19)
+                        String lsReturnReason = ShowMessageFX.InputText("Reason for the return:", psFormName, null);
+                        if (lsReturnReason == null || lsReturnReason.trim().isEmpty()) {
+                            return;
+                        }
+                        poJSON = ScreenSignals.changed(poPurchasingController.PurchaseOrderGeneral().ReturnTransaction(lsReturnReason.trim()));
                         if (!"success".equals((String) poJSON.get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
                             break;
@@ -1071,8 +1087,9 @@ public class PurchaseOrderVehicle_ApprovalController implements Initializable, S
                     CustomCommonUtil.setManaged(true, btnPrint);
                     //Recheck the exact status
                     if(!poPurchasingController.PurchaseOrderGeneral().Master().getTransactionStatus().equals(poPurchasingController.PurchaseOrderGeneral().Master().getConvertedTransactionStatus())){
-                        CustomCommonUtil.setVisible(true, btnReturn, btnDisapprove);
-                        CustomCommonUtil.setManaged(true, btnReturn, btnDisapprove);
+                        //APPROVED+ waits for the approval matrix: it can be approved again once authorized (PO user test MC-17)
+                        CustomCommonUtil.setVisible(true, btnApprove, btnReturn, btnDisapprove);
+                        CustomCommonUtil.setManaged(true, btnApprove, btnReturn, btnDisapprove);
                     }
                     break;
                 case PurchaseOrderStatus.RETURNED:

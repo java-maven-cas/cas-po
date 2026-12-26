@@ -74,6 +74,13 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
     private Model_Project poProject;
     /** Set when a Cancel/Void prepared the project; saved inside the transaction. */
     private boolean pbProjectPrepared = false;
+    /**
+     * True only on the screens where Reference No. is a project picked by
+     * search (General). On every other screen Reference No. is plain text and
+     * must never be read as a project ID (PO user test MC-18: a typed
+     * reference gave "No record to load." on Save).
+     */
+    private boolean pbProjectReference = false;
 
     // =====================================================================
     // Main hooks
@@ -121,7 +128,8 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
             }
         }
 
-        if ((PurchaseOrderStatus.CANCELLED.equals(fsStatus) || PurchaseOrderStatus.VOID.equals(fsStatus))
+        if (pbProjectReference
+                && (PurchaseOrderStatus.CANCELLED.equals(fsStatus) || PurchaseOrderStatus.VOID.equals(fsStatus))
                 && generalRules(fsStatus).isProjectTitleUpdateRequired(fsStatus, true)) {
             loJSON = setProjectTitle(fsStatus);
             if (!isSuccess(loJSON)) {
@@ -215,13 +223,26 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
         }
 
         //engineering project title
-        if (generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
+        if (pbProjectReference && generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
             JSONObject loJSON = setProjectTitle(lsStatus);
             if (!isSuccess(loJSON)) {
                 return loJSON;
             }
         }
         return successJSON();
+    }
+
+    /**
+     * Whether Reference No. is a project ID on this screen (General screens
+     * only; see {@link #pbProjectReference}). Off by default.
+     */
+    public void setProjectReference(boolean fbProjectReference) {
+        pbProjectReference = fbProjectReference;
+    }
+
+    /** @see #setProjectReference */
+    public boolean isProjectReference() {
+        return pbProjectReference;
     }
 
     /** Source documents, and the project title when a new PO is saved (after the attachments). */
@@ -248,7 +269,7 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
                 return loJSON;
             }
         }
-        if (Master().getEditMode() == EditMode.ADDNEW
+        if (pbProjectReference && Master().getEditMode() == EditMode.ADDNEW
                 && generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
             loJSON = saveProjectTitle();
             if (!isSuccess(loJSON)) {

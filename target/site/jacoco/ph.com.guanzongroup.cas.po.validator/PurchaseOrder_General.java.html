@@ -99,28 +99,48 @@ import org.json.simple.JSONObject;
 <span class="fc bfc" id="L99" title="All 2 branches covered.">                &amp;&amp; !PurchaseOrderStatus.VOID.equals(fsStatus)) {</span>
 <span class="fc" id="L100">            return false;</span>
         }
-<span class="fc bfc" id="L102" title="All 4 branches covered.">        return !fbCheckUsage || getProjectUsageCount(poMaster.getReference()) &lt;= 1;</span>
+        //a typed reference that is not a project stays plain text (owner 2026-12-24; PO user test GN-15)
+<span class="fc bfc" id="L103" title="All 2 branches covered.">        if (!isProject(poMaster.getReference())) {</span>
+<span class="fc" id="L104">            return false;</span>
+        }
+<span class="fc bfc" id="L106" title="All 4 branches covered.">        return !fbCheckUsage || getProjectUsageCount(poMaster.getReference()) &lt;= 1;</span>
+    }
+
+    /** Whether the code is a project (Project.sProjCode). */
+    protected boolean isProject(String fsProjectCode) throws SQLException {
+<span class="fc" id="L111">        String lsSQL = &quot;SELECT COUNT(*) AS nCount&quot;</span>
+                + &quot; FROM Project&quot;
+<span class="fc" id="L113">                + &quot; WHERE sProjCode = &quot; + SQLUtil.toSQL(fsProjectCode);</span>
+<span class="fc" id="L114">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
+<span class="pc bpc" id="L115" title="1 of 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L116">            throw new SQLException(&quot;Unable to check the project.&quot;);</span>
+        }
+        try {
+<span class="pc bpc" id="L119" title="1 of 4 branches missed.">            return loRS.next() &amp;&amp; loRS.getInt(&quot;nCount&quot;) &gt; 0;</span>
+        } finally {
+<span class="fc" id="L121">            loRS.close();</span>
+        }
     }
 
     /** Number of Purchase Orders that reference the project. */
     public int getProjectUsageCount(String fsProjectCode) throws SQLException {
-<span class="fc" id="L107">        String lsSQL = &quot;SELECT COUNT(*) AS nCount&quot;</span>
+<span class="fc" id="L127">        String lsSQL = &quot;SELECT COUNT(*) AS nCount&quot;</span>
                 + &quot; FROM PO_Master&quot;
-<span class="fc" id="L109">                + &quot; WHERE sReferNox = &quot; + SQLUtil.toSQL(fsProjectCode);</span>
-<span class="fc" id="L110">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
-<span class="pc bpc" id="L111" title="1 of 2 branches missed.">        if (loRS == null) {</span>
-<span class="nc" id="L112">            throw new SQLException(&quot;Unable to check project usage.&quot;);</span>
+<span class="fc" id="L129">                + &quot; WHERE sReferNox = &quot; + SQLUtil.toSQL(fsProjectCode);</span>
+<span class="fc" id="L130">        ResultSet loRS = poGrider.executeQuery(lsSQL);</span>
+<span class="pc bpc" id="L131" title="1 of 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L132">            throw new SQLException(&quot;Unable to check project usage.&quot;);</span>
         }
         try {
-<span class="pc bpc" id="L115" title="1 of 2 branches missed.">            return loRS.next() ? loRS.getInt(&quot;nCount&quot;) : 0;</span>
+<span class="pc bpc" id="L135" title="1 of 2 branches missed.">            return loRS.next() ? loRS.getInt(&quot;nCount&quot;) : 0;</span>
         } finally {
-<span class="fc" id="L117">            loRS.close();</span>
+<span class="fc" id="L137">            loRS.close();</span>
         }
     }
 
     /** Department that tags project titles. Default: system property allowed.department. */
     protected String getProjectTitleDepartment() {
-<span class="nc" id="L123">        return System.getProperty(&quot;allowed.department&quot;);</span>
+<span class="nc" id="L143">        return System.getProperty(&quot;allowed.department&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

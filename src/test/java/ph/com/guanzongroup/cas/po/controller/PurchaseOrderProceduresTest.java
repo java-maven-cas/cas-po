@@ -369,9 +369,23 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
     }
 
     @Test
+    public void returnNeedsAReason() throws Exception {
+        //PO-ISS-02; PO user test MC-19
+        assertEquals("Please enter the reason for the return.", po.ReturnTransaction("").get("message"));
+        assertEquals("Please enter the reason for the return.", po.ReturnTransaction("   ").get("message"));
+        assertEquals("Please enter the reason for the return.", po.ReturnTransaction(null).get("message"));
+        StringBuilder loLong = new StringBuilder();
+        for (int lnCtr = 0; lnCtr < 129; lnCtr++) {
+            loLong.append("x");
+        }
+        assertEquals("The reason must not be longer than 128 characters.", po.ReturnTransaction(loLong.toString()).get("message"));
+        assertTrue(stub.statuses.isEmpty());
+    }
+
+    @Test
     public void returnStopsOnTheValidator() throws Exception {
         when(stub.validator.validate()).thenReturn(err("Cannot return"));
-        assertEquals("Cannot return", po.ReturnTransaction("").get("message"));
+        assertEquals("Cannot return", po.ReturnTransaction("fix it").get("message"));
     }
 
     @Test
@@ -380,24 +394,24 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
         when(prompt.getUserApproval(gr)).thenReturn(err("Cancelled"),
                 json("result", "success", "sUserIDxx", "E002", "nUserLevl", "1"),
                 json("result", "success", "sUserIDxx", "M001", "nUserLevl", "4"));
-        assertEquals("Cancelled", po.ReturnTransaction("").get("message"));
-        assertEquals("User is not an authorized approving officer..", po.ReturnTransaction("").get("message"));
-        assertEquals("success", result(po.ReturnTransaction("")));
+        assertEquals("Cancelled", po.ReturnTransaction("fix it").get("message"));
+        assertEquals("User is not an authorized approving officer..", po.ReturnTransaction("fix it").get("message"));
+        assertEquals("success", result(po.ReturnTransaction("fix it")));
         assertEquals("[9]", stub.statuses.toString());
     }
 
     @Test
     public void returnStopsWhenPreparingOrSavingFails() throws Exception {
         when(stub.sourceDocuments.prepare(anyString(), any())).thenReturn(err("Stock request changed"));
-        assertEquals("Stock request changed", po.ReturnTransaction("").get("message"));
+        assertEquals("Stock request changed", po.ReturnTransaction("fix it").get("message"));
 
         when(stub.sourceDocuments.prepare(anyString(), any())).thenReturn(ok());
         when(stub.sourceDocuments.save()).thenReturn(err("Save failed"));
-        assertEquals("Save failed", po.ReturnTransaction("").get("message"));
+        assertEquals("Save failed", po.ReturnTransaction("fix it").get("message"));
 
         when(stub.sourceDocuments.save()).thenReturn(ok());
         stub.statusResult = err("Write failed");
-        assertEquals("Write failed", po.ReturnTransaction("").get("message"));
+        assertEquals("Write failed", po.ReturnTransaction("fix it").get("message"));
     }
 
     @Test
@@ -452,7 +466,7 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
         assertEquals("success", result(loBase.defaultIndustryRecords()));
         assertEquals("Transaction confirmed successfully.", loBase.ConfirmTransaction("ok").get("message"));
         loBase.mode(EditMode.READY);
-        assertEquals("success", result(loBase.ReturnTransaction("")));
+        assertEquals("success", result(loBase.ReturnTransaction("fix it")));
         loBase.initSQL();
         assertEquals("SELECT * FROM PO_Master", loBase.sqlBrowse());
         assertEquals("[1, 9]", loBase.stub.statuses.toString());

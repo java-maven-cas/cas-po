@@ -263,6 +263,8 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
             po().setTransactionStatus(PurchaseOrderStatus.OPEN + PurchaseOrderStatus.RETURNED);
             //no Brand field (spare parts): new lines must not be limited to the first line's brand
             po().setBrandOnNewLines(poProfile.searchesBrandModel());
+            //Reference No. is a project only where it searches projects (General); plain text elsewhere (PO user test MC-18)
+            po().setProjectReference(poProfile.hasProjectLookup());
 
             poJSON = new JSONObject();
             po().setWithUI(true);
@@ -430,6 +432,9 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                     pnEditMode = po().getEditMode();
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning((String) poJSON.get("message"), "Warning", null);
+                    } else {
+                        //open the attachments for editing, so a Remove is saved (as on New; PO user test MC-29 Confirm)
+                        po().loadAttachments();
                     }
                     clearDetailFields();
                     pnTblDetailRow = -1;
@@ -595,7 +600,12 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                     break;
                 case "btnReturn":
                     if (ShowMessageFX.YesNo(null, psFormName, "Are you sure you want to return transaction?")) {
-                        poJSON = ScreenSignals.changed(po().ReturnTransaction(""));
+                        //a return needs its reason (PO-ISS-02; PO user test MC-19)
+                        String lsReturnReason = ShowMessageFX.InputText("Reason for the return:", psFormName, null);
+                        if (lsReturnReason == null || lsReturnReason.trim().isEmpty()) {
+                            return;
+                        }
+                        poJSON = ScreenSignals.changed(po().ReturnTransaction(lsReturnReason.trim()));
                         if (!"success".equals((String) poJSON.get("result"))) {
                             ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
                             break;
