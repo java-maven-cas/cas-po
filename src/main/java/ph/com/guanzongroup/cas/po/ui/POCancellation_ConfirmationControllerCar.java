@@ -1066,6 +1066,7 @@ public class POCancellation_ConfirmationControllerCar implements Initializable, 
 
     private void initButtonDisplay(int fnEditMode) {
         boolean lbShow = (fnEditMode == EditMode.ADDNEW || fnEditMode == EditMode.UPDATE);
+        boolean lbShow2 = (fnEditMode == EditMode.ADDNEW || fnEditMode == EditMode.UPDATE || fnEditMode == EditMode.READY);
 
         // Always show these buttons
         initButtonControls(true, "btnRetrieve", "btnHistory", "btnClose");
@@ -1079,7 +1080,7 @@ public class POCancellation_ConfirmationControllerCar implements Initializable, 
 
         //WI-0024 (PC-BR-032): the Attachments tab follows the loaded cancellation
         if (poAttachmentsPane != null) {
-            poAttachmentsPane.refresh(lbShow);
+            poAttachmentsPane.refresh(lbShow2);
         }
     }
 
