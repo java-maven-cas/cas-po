@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 
 /**
  * The one place that maps an industry to its Purchase Order controller.
@@ -21,14 +22,24 @@ import java.util.function.Supplier;
 public final class PurchaseOrderRegistry {
 
     /**
-     * Industry codes. TODO: set each to the code stored in sIndstCdx (the same
-     * codes PurchaseOrderValidatorFactory uses today). An empty code is not
-     * registered, so that industry uses the default (General) until it is set.
+     * Industry codes (sIndstCdx, live Industry table; see
+     * PurchaseOrderStatus.IndustryCode). An empty code is not registered, so
+     * that industry uses the default (General) until its controller is done.
+     * Mobile Phone is &quot;00&quot; in the live table (WI-0020 MP phase, 2026-12-11).
+     * Appliances stay a separate industry (owner 2026-12-11, PO-ISS-04), code
+     * 11 (PurchaseOrderStatus.IndustryCode.APPLIANCES, owner 2026-12-12). Its
+     * rules are not decided and PurchaseOrderAppliance is still a skeleton, so
+     * APPLIANCE stays empty: 11 uses General until the Appliance phase.
+     * Vehicle is three codes in the live table (Auto Group - Honda Cars 02,
+     * Nissan 05, Any 06), all with the same controller (owner 2026-12-11).
      */
     public static final class IndustryCode {
 
-        public static final String MOTORCYCLE = &quot;&quot;;
-        public static final String MOBILE_PHONE = &quot;&quot;;
+        public static final String MOTORCYCLE = PurchaseOrderStatus.IndustryCode.MOTORCYCLE;
+        public static final String MOBILE_PHONE = PurchaseOrderStatus.IndustryCode.MOBILEPHONE;
+        public static final String VEHICLE_HONDA = PurchaseOrderStatus.IndustryCode.AUTO_GROUP_HONDA;
+        public static final String VEHICLE_NISSAN = PurchaseOrderStatus.IndustryCode.AUTO_GROUP_NISSAN;
+        public static final String VEHICLE_ANY = PurchaseOrderStatus.IndustryCode.AUTO_GROUP_ANY;
         public static final String SPARE_PARTS = &quot;&quot;;
         public static final String APPLIANCE = &quot;&quot;;
 
@@ -37,43 +48,58 @@ public final class PurchaseOrderRegistry {
     }
 
     /** Controller for any industry not registered below. */
-<span class="nc" id="L40">    private static final Supplier&lt;PurchaseOrder&gt; DEFAULT = PurchaseOrderGeneral::new;</span>
+<span class="fc" id="L51">    private static final Supplier&lt;PurchaseOrder&gt; DEFAULT = PurchaseOrderGeneral::new;</span>
 
     private static final Map&lt;String, Supplier&lt;PurchaseOrder&gt;&gt; CONTROLLERS;
 
     static {
-<span class="nc" id="L45">        Map&lt;String, Supplier&lt;PurchaseOrder&gt;&gt; loMap = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L56">        Map&lt;String, Supplier&lt;PurchaseOrder&gt;&gt; loMap = new HashMap&lt;&gt;();</span>
         //Keep an industry commented out (it then uses General) until its
         //controller's TODOs are filled in.
-<span class="nc" id="L48">        register(loMap, IndustryCode.MOTORCYCLE, PurchaseOrderMC::new);</span>
-<span class="nc" id="L49">        register(loMap, IndustryCode.MOBILE_PHONE, PurchaseOrderMP::new);</span>
-<span class="nc" id="L50">        register(loMap, IndustryCode.SPARE_PARTS, PurchaseOrderSP::new);</span>
-<span class="nc" id="L51">        register(loMap, IndustryCode.APPLIANCE, PurchaseOrderAppliance::new);</span>
-<span class="nc" id="L52">        CONTROLLERS = Collections.unmodifiableMap(loMap);</span>
-<span class="nc" id="L53">    }</span>
+<span class="fc" id="L59">        register(loMap, IndustryCode.MOTORCYCLE, PurchaseOrderMC::new);</span>
+<span class="fc" id="L60">        register(loMap, IndustryCode.MOBILE_PHONE, PurchaseOrderMP::new);</span>
+<span class="fc" id="L61">        register(loMap, IndustryCode.VEHICLE_HONDA, PurchaseOrderVehicle::new);</span>
+<span class="fc" id="L62">        register(loMap, IndustryCode.VEHICLE_NISSAN, PurchaseOrderVehicle::new);</span>
+<span class="fc" id="L63">        register(loMap, IndustryCode.VEHICLE_ANY, PurchaseOrderVehicle::new);</span>
+<span class="fc" id="L64">        register(loMap, IndustryCode.SPARE_PARTS, PurchaseOrderSP::new);</span>
+<span class="fc" id="L65">        register(loMap, IndustryCode.APPLIANCE, PurchaseOrderAppliance::new);</span>
+<span class="fc" id="L66">        CONTROLLERS = Collections.unmodifiableMap(loMap);</span>
+<span class="fc" id="L67">    }</span>
 
     private PurchaseOrderRegistry() {
     }
 
     private static void register(Map&lt;String, Supplier&lt;PurchaseOrder&gt;&gt; foMap,
             String fsIndustryId, Supplier&lt;PurchaseOrder&gt; foController) {
-<span class="nc bnc" id="L60" title="All 4 branches missed.">        if (fsIndustryId == null || fsIndustryId.trim().isEmpty()) {</span>
-<span class="nc" id="L61">            return;</span>
+<span class="pc bpc" id="L74" title="1 of 4 branches missed.">        if (fsIndustryId == null || fsIndustryId.trim().isEmpty()) {</span>
+<span class="fc" id="L75">            return;</span>
         }
-<span class="nc bnc" id="L63" title="All 2 branches missed.">        if (foMap.put(fsIndustryId, foController) != null) {</span>
-<span class="nc" id="L64">            throw new IllegalStateException(&quot;Industry &quot; + fsIndustryId + &quot; is registered twice.&quot;);</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if (foMap.put(fsIndustryId, foController) != null) {</span>
+<span class="nc" id="L78">            throw new IllegalStateException(&quot;Industry &quot; + fsIndustryId + &quot; is registered twice.&quot;);</span>
         }
-<span class="nc" id="L66">    }</span>
+<span class="fc" id="L80">    }</span>
 
     /** New, uninitialized controller for the industry (General when not registered). */
     public static PurchaseOrder create(String fsIndustryId) {
-<span class="nc bnc" id="L70" title="All 2 branches missed.">        Supplier&lt;PurchaseOrder&gt; loController = fsIndustryId == null ? null : CONTROLLERS.get(fsIndustryId);</span>
-<span class="nc bnc" id="L71" title="All 2 branches missed.">        return (loController != null ? loController : DEFAULT).get();</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        Supplier&lt;PurchaseOrder&gt; loController = fsIndustryId == null ? null : CONTROLLERS.get(fsIndustryId);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">        return (loController != null ? loController : DEFAULT).get();</span>
+    }
+
+    /**
+     * Controller for the screens, which use the PurchaseOrderGeneral API: the
+     * industry's own controller when it extends PurchaseOrderGeneral (e.g.
+     * Motorcycle), otherwise General.
+     */
+    public static PurchaseOrderGeneral createGeneral(String fsIndustryId) {
+<span class="fc" id="L94">        PurchaseOrder loController = create(fsIndustryId);</span>
+<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        return loController instanceof PurchaseOrderGeneral</span>
+<span class="fc" id="L96">                ? (PurchaseOrderGeneral) loController</span>
+<span class="nc" id="L97">                : new PurchaseOrderGeneral();</span>
     }
 
     /** Whether the industry has its own controller. */
     public static boolean isRegistered(String fsIndustryId) {
-<span class="nc bnc" id="L76" title="All 4 branches missed.">        return fsIndustryId != null &amp;&amp; CONTROLLERS.containsKey(fsIndustryId);</span>
+<span class="fc bfc" id="L102" title="All 4 branches covered.">        return fsIndustryId != null &amp;&amp; CONTROLLERS.containsKey(fsIndustryId);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

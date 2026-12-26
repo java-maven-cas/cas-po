@@ -1,92 +1,37 @@
 package ph.com.guanzongroup.cas.po.controller;
 
-import java.sql.SQLException;
-import org.guanzon.appdriver.base.GuanzonException;
 import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 import ph.com.guanzongroup.cas.po.validator.PurchaseOrder_MP;
-import org.json.simple.JSONObject;
 
 /**
- * Purchase Order controller for the Mobile Phone industry.
+ * Purchase Order controller for the Mobile Phone industry (live Industry
+ * code 00).
  *
  * <p>
- * Extends {@link PurchaseOrder}, which already runs InitTransaction,
- * NewTransaction, OpenTransaction, UpdateTransaction, SaveTransaction,
- * ConfirmTransaction, ApproveTransaction and CancelTransaction (including the
- * authorization matrix and the inventory ledger). Fill in the TODOs with the
- * Mobile Phone-specific steps, or override a whole procedure when Mobile Phone works
- * differently. Rules belong in {@link PurchaseOrder_MP}.</p>
+ * Works like General Inventory ({@link PurchaseOrderGeneral}: same procedures,
+ * search, printing and approval), as Motorcycle does, with the Mobile Phone
+ * rules of {@link PurchaseOrder_MP} added (WI-0020 MP phase, owner decisions
+ * 2026-12-11). Appliances stay a separate industry (owner 2026-12-11,
+ * PO-ISS-04) and do not use this controller.</p>
  *
  * <p>
- * Reusable helpers (see PurchaseOrderGeneral.create... for how to build them):
- * PurchaseOrderSearch, PurchaseOrderSourceDocuments,
- * PurchaseOrderAttachments, PurchaseOrderAudit, PurchaseOrderPrinter.</p>
+ * Replaces the earlier unused scaffold, which extended {@link PurchaseOrder}
+ * with empty steps; it was never registered.</p>
  */
-public class PurchaseOrderMP extends PurchaseOrder {
+public class PurchaseOrderMP extends PurchaseOrderGeneral {
 
-    // =====================================================================
-    // Required
-    // =====================================================================
     @Override
     protected PurchaseOrderValidator createValidator() {
         return new PurchaseOrder_MP();
     }
 
+    /**
+     * Mobile Phone: the user who prepared or confirmed the PO cannot approve
+     * it (owner 2026-12-11, as Motorcycle; PO-ISS-12, Internal Audit sign-off
+     * pending).
+     */
     @Override
-    public void initSQL() {
-        //TODO Mobile Phone browse SQL
-        SQL_BROWSE = "SELECT"
-                + "  a.sTransNox"
-                + ", a.dTransact"
-                + ", a.sReferNox"
-                + " FROM PO_Master a";
+    protected boolean isSelfApprovalAllowed() {
+        return false;
     }
-
-    // Saving: PurchaseOrder.willSave / saveOthers already prepare the rows,
-    // run the shared save rules and save the attachments.
-    @Override
-    protected JSONObject prepareIndustrySave() throws SQLException, CloneNotSupportedException, GuanzonException {
-        //TODO Mobile Phone-specific preparation before saving
-        return successJSON();
-    }
-
-    @Override
-    protected JSONObject saveIndustryRecords() throws SQLException, CloneNotSupportedException, GuanzonException {
-        //TODO Mobile Phone records saved together with the PO; a non-success result rolls back
-        return successJSON();
-    }
-
-    // =====================================================================
-    // Optional hooks (delete the ones you don't need)
-    // =====================================================================
-    @Override
-    protected void resetOthers() {
-        //TODO clear Mobile Phone objects of the previous PO (called by New / Open)
-    }
-
-    @Override
-    protected void initOthers() {
-        //TODO Mobile Phone objects created by InitTransaction
-    }
-
-    @Override
-    protected JSONObject prepareStatusChange(String fsStatus)
-            throws SQLException, GuanzonException, CloneNotSupportedException {
-        //TODO Mobile Phone work before the status-change transaction (CONFIRMED, APPROVED, CANCELLED)
-        return successJSON();
-    }
-
-    @Override
-    protected JSONObject processStatusChange(String fsStatus, String fsRemarks) throws Exception {
-        //TODO Mobile Phone work inside the status-change transaction; a non-success result rolls back
-        return successJSON();
-    }
-
-    // Override a whole procedure when Mobile Phone differs, e.g.:
-    // @Override
-    // public JSONObject ConfirmTransaction(String remarks) throws ParseException, SQLException, CloneNotSupportedException, GuanzonException {
-    //     JSONObject loJSON = super.ConfirmTransaction(remarks);
-    //     ...
-    //     return loJSON;
-    // }
 }

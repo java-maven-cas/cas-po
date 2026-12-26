@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POModels.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.services</a> &gt; <span class="el_source">POModels.java</span></div><h1>POModels.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.services;
+
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Detail;
+import ph.com.guanzongroup.cas.po.model.Model_PO_Cancellation_Master;
+
+/**
+ * PO Cancellation models (cas-purchasing's POModels). Each call gives a new
+ * model; the old factory kept one per factory.
+ */
+public class POModels {
+
+    private final GRiderCAS poGRider;
+
+<span class="nc" id="L15">    public POModels(GRiderCAS applicationDriver) {</span>
+<span class="nc" id="L16">        this.poGRider = applicationDriver;</span>
+<span class="nc" id="L17">    }</span>
+
+    public Model_PO_Cancellation_Master POCancellationMaster() {
+<span class="nc bnc" id="L20" title="All 2 branches missed.">        if (poGRider == null) {</span>
+<span class="nc" id="L21">            return null;</span>
+        }
+<span class="nc" id="L23">        Model_PO_Cancellation_Master loModel = new Model_PO_Cancellation_Master();</span>
+<span class="nc" id="L24">        loModel.setApplicationDriver(poGRider);</span>
+<span class="nc" id="L25">        loModel.setXML(&quot;Model_PO_Cancellation_Master&quot;);</span>
+<span class="nc" id="L26">        loModel.setTableName(&quot;PO_Cancellation_Master&quot;);</span>
+<span class="nc" id="L27">        loModel.initialize();</span>
+<span class="nc" id="L28">        return loModel;</span>
+    }
+
+    public Model_PO_Cancellation_Detail POCancellationDetail() {
+<span class="nc bnc" id="L32" title="All 2 branches missed.">        if (poGRider == null) {</span>
+<span class="nc" id="L33">            return null;</span>
+        }
+<span class="nc" id="L35">        Model_PO_Cancellation_Detail loModel = new Model_PO_Cancellation_Detail();</span>
+<span class="nc" id="L36">        loModel.setApplicationDriver(poGRider);</span>
+<span class="nc" id="L37">        loModel.setXML(&quot;Model_PO_Cancellation_Detail&quot;);</span>
+<span class="nc" id="L38">        loModel.setTableName(&quot;PO_Cancellation_Detail&quot;);</span>
+<span class="nc" id="L39">        loModel.initialize();</span>
+<span class="nc" id="L40">        return loModel;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

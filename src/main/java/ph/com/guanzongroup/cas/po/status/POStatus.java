@@ -21,6 +21,7 @@ public enum POStatus {
     VOID(PurchaseOrderStatus.VOID, "VOID"),
     APPROVED(PurchaseOrderStatus.APPROVED, "APPROVED"),
     POSTED(PurchaseOrderStatus.POSTED, "POSTED"),
+    PAID(PurchaseOrderStatus.PAID, "PAID"),
     RETURNED(PurchaseOrderStatus.RETURNED, "RETURNED");
 
     private final String psCode;

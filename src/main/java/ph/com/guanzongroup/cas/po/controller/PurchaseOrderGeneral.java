@@ -8,17 +8,17 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.sql.rowset.CachedRowSet;
-import org.guanzon.appdriver.agent.services.Model;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.appdriver.constant.UserRight;
-import org.guanzon.cas.inv.warehouse.model.Model_Inv_Stock_Request_Master;
-import org.guanzon.cas.inv.warehouse.services.InvWarehouseControllers;
-import org.guanzon.cas.parameter.model.Model_Project;
-import org.guanzon.cas.parameter.services.ParamModels;
+import ph.com.guanzongroup.appdriver.agent.services.Model;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.appdriver.constant.UserRight;
+import ph.com.guanzongroup.cas.invx.whse.model.Model_Inv_Stock_Request_Master;
+import ph.com.guanzongroup.cas.invx.whse.services.InvWarehouseControllers;
+import ph.com.guanzongroup.cas.param.model.Model_Project;
+import ph.com.guanzongroup.cas.param.services.ParamModels;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.services.PurchaseOrderModels;
 import ph.com.guanzongroup.cas.poqt.services.QuotationControllers;
@@ -29,7 +29,7 @@ import ph.com.guanzongroup.cas.po.validator.PurchaseOrder_General;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.ParseException;
-import ph.com.guanzongroup.cas.cashflow.services.CashflowControllers;
+import ph.com.guanzongroup.cas.fund.services.FundControllers;
 
 /**
  * Purchase Order controller for General Inventory.
@@ -74,6 +74,13 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
     private Model_Project poProject;
     /** Set when a Cancel/Void prepared the project; saved inside the transaction. */
     private boolean pbProjectPrepared = false;
+    /**
+     * True only on the screens where Reference No. is a project picked by
+     * search (General). On every other screen Reference No. is plain text and
+     * must never be read as a project ID (PO user test MC-18: a typed
+     * reference gave "No record to load." on Save).
+     */
+    private boolean pbProjectReference = false;
 
     // =====================================================================
     // Main hooks
@@ -121,7 +128,8 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
             }
         }
 
-        if ((PurchaseOrderStatus.CANCELLED.equals(fsStatus) || PurchaseOrderStatus.VOID.equals(fsStatus))
+        if (pbProjectReference
+                && (PurchaseOrderStatus.CANCELLED.equals(fsStatus) || PurchaseOrderStatus.VOID.equals(fsStatus))
                 && generalRules(fsStatus).isProjectTitleUpdateRequired(fsStatus, true)) {
             loJSON = setProjectTitle(fsStatus);
             if (!isSuccess(loJSON)) {
@@ -215,13 +223,26 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
         }
 
         //engineering project title
-        if (generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
+        if (pbProjectReference && generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
             JSONObject loJSON = setProjectTitle(lsStatus);
             if (!isSuccess(loJSON)) {
                 return loJSON;
             }
         }
         return successJSON();
+    }
+
+    /**
+     * Whether Reference No. is a project ID on this screen (General screens
+     * only; see {@link #pbProjectReference}). Off by default.
+     */
+    public void setProjectReference(boolean fbProjectReference) {
+        pbProjectReference = fbProjectReference;
+    }
+
+    /** @see #setProjectReference */
+    public boolean isProjectReference() {
+        return pbProjectReference;
     }
 
     /** Source documents, and the project title when a new PO is saved (after the attachments). */
@@ -235,7 +256,20 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
 
         //the engineering project is tagged when a new PO is saved
         String lsStatus = Master().getTransactionStatus();
-        if (Master().getEditMode() == EditMode.ADDNEW
+
+        //WI-0023 (SQ-BR-027): an edited confirmed PO may change how much of a quotation is ordered
+        if (PurchaseOrderStatus.CONFIRMED.equals(lsStatus)) {
+            try {
+                loJSON = SourceDocuments().updateQuotationStatus(lsStatus);
+            } catch (ParseException ex) {
+                loJSON = errorJSON(ex.getMessage());
+            }
+            if (!isSuccess(loJSON)) {
+                poGRider.rollbackTrans();
+                return loJSON;
+            }
+        }
+        if (pbProjectReference && Master().getEditMode() == EditMode.ADDNEW
                 && generalRules(lsStatus).isProjectTitleUpdateRequired(lsStatus, false)) {
             loJSON = saveProjectTitle();
             if (!isSuccess(loJSON)) {
@@ -647,7 +681,7 @@ public class PurchaseOrderGeneral extends PurchaseOrder {
     }
 
     protected PurchaseOrderAdvancePayment createAdvancePayment() {
-        return new PurchaseOrderAdvancePayment(this, poGRider, () -> new CashflowControllers(poGRider, logwrapr));
+        return new PurchaseOrderAdvancePayment(this, poGRider, () -> new FundControllers(poGRider, logwrapr));
     }
 
     public PurchaseOrderAdvancePayment AdvancePayment() {

@@ -23,6 +23,8 @@ public class ModelPurchaseOrderDetail {
     public StringProperty index08;
     public StringProperty index09;
     public StringProperty index10;
+    /** Bundle / promo information (MP screens, PO-BR-030); empty elsewhere. */
+    public StringProperty index11 = new SimpleStringProperty("");
 
     public ModelPurchaseOrderDetail(String index01,
             String index02,
@@ -45,6 +47,14 @@ public class ModelPurchaseOrderDetail {
         this.index08 = new SimpleStringProperty(index08);
         this.index09 = new SimpleStringProperty(index09);
         this.index10 = new SimpleStringProperty(index10);
+    }
+
+    /** Row with the bundle / promo information (MP screens). */
+    public ModelPurchaseOrderDetail(String index01, String index02, String index03, String index04,
+            String index05, String index06, String index07, String index08, String index09,
+            String index10, String index11) {
+        this(index01, index02, index03, index04, index05, index06, index07, index08, index09, index10);
+        this.index11.set(index11);
     }
 
     public String getIndex01() {
@@ -125,5 +135,13 @@ public class ModelPurchaseOrderDetail {
 
     public void setIndex10(String index10) {
         this.index10.set(index10);
+    }
+
+    public String getIndex11() {
+        return index11.get();
+    }
+
+    public void setIndex11(String index11) {
+        this.index11.set(index11);
     }
 }

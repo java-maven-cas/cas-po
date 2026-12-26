@@ -7,7 +7,7 @@ import static ph.com.guanzongroup.cas.po.validator.FakeResultSet.row;
 import static ph.com.guanzongroup.cas.po.validator.PurchaseOrderTestData.driver;
 import static ph.com.guanzongroup.cas.po.validator.PurchaseOrderTestData.master;
 
-import org.guanzon.cas.inv.warehouse.model.Model_Inv_Stock_Request_Detail;
+import ph.com.guanzongroup.cas.invx.whse.model.Model_Inv_Stock_Request_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;

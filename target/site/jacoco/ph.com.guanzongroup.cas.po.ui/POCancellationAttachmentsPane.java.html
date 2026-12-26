@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationAttachmentsPane.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.ui</a> &gt; <span class="el_source">POCancellationAttachmentsPane.java</span></div><h1>POCancellationAttachmentsPane.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.ui;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.sql.SQLException;
+import java.util.function.Supplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.StackPane;
+import javafx.stage.FileChooser;
+import javafx.stage.Window;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.json.simple.JSONObject;
+import ph.com.guanzongroup.appdriver.agent.ShowMessageFX;
+import ph.com.guanzongroup.appdriver.agent.systables.Model_Transaction_Attachment;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.cas.po.controller.POCancellation;
+import ph.com.guanzongroup.cas.po.ui.model.ModelPOAttachment;
+import ph.com.guanzongroup.cas.po.ui.utility.JFXUtil;
+
+/**
+ * WI-0024 (rules section 8, PC-BR-032): the Attachments tab of the six PO
+ * Cancellation screens, the list (30%) and the preview (70%). Taken from the
+ * quotation request's tab (cas-poqt RequestAttachmentsPane, WI-0022), which
+ * is tied to that request.
+ *
+ * &lt;p&gt;
+ * Every screen shows and downloads the files. Add, Remove and the type work
+ * only while an open cancellation is being edited (New or Update); the
+ * controller refuses them otherwise too.&lt;/p&gt;
+ *
+ * &lt;p&gt;
+ * Each screen calls {@link #refresh(boolean)} when its buttons are set: the
+ * list is read again (and missing files downloaded) only when another
+ * cancellation or edit mode is loaded, so unsaved additions are kept.&lt;/p&gt;
+ */
+final class POCancellationAttachmentsPane {
+
+    /** PDFs above this many pages are refused (as on the PO and quotation screens). */
+    private static final int MAX_PDF_PAGES = 20;
+    private static final String NO_FOLDER = &quot;The attachment folder (sys.default.path.temp.attachments) is not set.&quot;;
+
+    private final String psModule;
+    private final Supplier&lt;POCancellation&gt; poController;
+    private final TableView&lt;ModelPOAttachment&gt; poTable;
+    private final TextField poNo;
+    private final ComboBox&lt;String&gt; poType;
+    private final StackPane poPreview;
+    private final ImageView poImage;
+    private final Button poAdd, poRemove, poDownload, poLeft, poRight;
+
+<span class="nc" id="L70">    private final ObservableList&lt;ModelPOAttachment&gt; paData = FXCollections.observableArrayList();</span>
+<span class="nc" id="L71">    private double pnWidth = 0;</span>
+<span class="nc" id="L72">    private double pnHeight = 0;</span>
+<span class="nc" id="L73">    private String psLoadedKey = null;</span>
+<span class="nc" id="L74">    private boolean pbEditing = false;</span>
+<span class="nc" id="L75">    private boolean pbFilling = false;</span>
+
+    @SuppressWarnings(&quot;unchecked&quot;)
+    POCancellationAttachmentsPane(String fsModule, Supplier&lt;POCancellation&gt; foController,
+            TableView&lt;?&gt; foTable, TableColumn&lt;?, ?&gt; foNoColumn, TableColumn&lt;?, ?&gt; foFileColumn,
+            TextField foNo, ComboBox&lt;?&gt; foType, StackPane foPreview, ImageView foImage,
+<span class="nc" id="L81">            Button foAdd, Button foRemove, Button foDownload, Button foLeft, Button foRight) {</span>
+<span class="nc" id="L82">        psModule = fsModule;</span>
+<span class="nc" id="L83">        poController = foController;</span>
+<span class="nc" id="L84">        poTable = (TableView&lt;ModelPOAttachment&gt;) foTable;</span>
+<span class="nc" id="L85">        poNo = foNo;</span>
+<span class="nc" id="L86">        poType = (ComboBox&lt;String&gt;) foType;</span>
+<span class="nc" id="L87">        poPreview = foPreview;</span>
+<span class="nc" id="L88">        poImage = foImage;</span>
+<span class="nc" id="L89">        poAdd = foAdd;</span>
+<span class="nc" id="L90">        poRemove = foRemove;</span>
+<span class="nc" id="L91">        poDownload = foDownload;</span>
+<span class="nc" id="L92">        poLeft = foLeft;</span>
+<span class="nc" id="L93">        poRight = foRight;</span>
+
+<span class="nc" id="L95">        ((TableColumn&lt;ModelPOAttachment, String&gt;) foNoColumn).setCellValueFactory(loCell -&gt; loCell.getValue().index01);</span>
+<span class="nc" id="L96">        ((TableColumn&lt;ModelPOAttachment, String&gt;) foFileColumn).setCellValueFactory(loCell -&gt; loCell.getValue().index02);</span>
+<span class="nc" id="L97">        JFXUtil.setColumnCenter(foNoColumn);</span>
+<span class="nc" id="L98">        JFXUtil.setColumnLeft(foFileColumn);</span>
+<span class="nc" id="L99">        JFXUtil.setColumnsIndexAndDisableReordering(poTable);</span>
+<span class="nc" id="L100">        poTable.setItems(paData);</span>
+<span class="nc" id="L101">        poTable.getSelectionModel().selectedIndexProperty().addListener((obs, oldRow, newRow) -&gt; {</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">            if (!pbFilling) {</span>
+<span class="nc" id="L103">                showSelected();</span>
+            }
+<span class="nc" id="L105">        });</span>
+
+<span class="nc" id="L107">        poType.setItems(ModelPOAttachment.documentType);</span>
+<span class="nc" id="L108">        poType.setOnAction(event -&gt; changeType());</span>
+<span class="nc" id="L109">        JFXUtil.initComboBoxCellDesignColor(&quot;#FF8201&quot;, poType);</span>
+
+<span class="nc" id="L111">        poPreview.widthProperty().addListener((obs, oldWidth, newWidth) -&gt; pnWidth = newWidth.doubleValue());</span>
+<span class="nc" id="L112">        poPreview.heightProperty().addListener((obs, oldHeight, newHeight) -&gt; pnHeight = newHeight.doubleValue());</span>
+
+<span class="nc" id="L114">        poAdd.setTooltip(new Tooltip(&quot;Add a file (open cancellation only)&quot;));</span>
+<span class="nc" id="L115">        poAdd.setOnAction(event -&gt; add());</span>
+<span class="nc" id="L116">        poRemove.setTooltip(new Tooltip(&quot;Remove the selected file (open cancellation only)&quot;));</span>
+<span class="nc" id="L117">        poRemove.setOnAction(event -&gt; remove());</span>
+<span class="nc" id="L118">        poDownload.setTooltip(new Tooltip(&quot;Save a copy of the selected file&quot;));</span>
+<span class="nc" id="L119">        poDownload.setOnAction(event -&gt; download());</span>
+<span class="nc" id="L120">        poLeft.setOnAction(event -&gt; move(-1));</span>
+<span class="nc" id="L121">        poRight.setOnAction(event -&gt; move(1));</span>
+<span class="nc" id="L122">        render();</span>
+<span class="nc" id="L123">    }</span>
+
+    /**
+     * Shows the loaded cancellation's attachments; reads them again when
+     * another cancellation or edit mode is loaded.
+     *
+     * @param fbEditing whether the screen is editing (New / Update)
+     */
+    void refresh(boolean fbEditing) {
+<span class="nc" id="L132">        pbEditing = fbEditing;</span>
+<span class="nc" id="L133">        POCancellation loController = poController.get();</span>
+<span class="nc bnc" id="L134" title="All 2 branches missed.">        if (loController == null) {</span>
+<span class="nc" id="L135">            return;</span>
+        }
+<span class="nc" id="L137">        String lsKey = loController.getMaster().getTransactionNo() + &quot;|&quot; + loController.getEditMode();</span>
+<span class="nc bnc" id="L138" title="All 2 branches missed.">        if (!lsKey.equals(psLoadedKey)) {</span>
+<span class="nc" id="L139">            psLoadedKey = lsKey;</span>
+            try {
+<span class="nc" id="L141">                JSONObject loJSON = loController.loadAttachments();</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                if (!&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L143">                    ShowMessageFX.Warning(null, psModule, (String) loJSON.get(&quot;message&quot;));</span>
+                }
+<span class="nc" id="L145">            } catch (SQLException | GuanzonException | RuntimeException ex) {</span>
+<span class="nc" id="L146">                Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L147">                ShowMessageFX.Error(null, psModule, MiscUtil.getException(ex));</span>
+<span class="nc" id="L148">            }</span>
+        }
+<span class="nc" id="L150">        render();</span>
+<span class="nc" id="L151">    }</span>
+
+    /** Forgets the loaded cancellation (a new controller object was made). */
+    void clear() {
+<span class="nc" id="L155">        psLoadedKey = null;</span>
+<span class="nc" id="L156">        pbEditing = false;</span>
+<span class="nc" id="L157">        paData.clear();</span>
+<span class="nc" id="L158">        showFile(null);</span>
+<span class="nc" id="L159">    }</span>
+
+    private boolean canChange() {
+<span class="nc" id="L162">        POCancellation loController = poController.get();</span>
+<span class="nc bnc" id="L163" title="All 6 branches missed.">        return pbEditing &amp;&amp; loController != null &amp;&amp; &quot;success&quot;.equals(loController.checkAttachmentChange().get(&quot;result&quot;));</span>
+    }
+
+    /** Fills the list with the active rows and keeps the selection. */
+    private void render() {
+<span class="nc" id="L168">        int lnSelected = poTable.getSelectionModel().getSelectedIndex();</span>
+<span class="nc" id="L169">        pbFilling = true;</span>
+<span class="nc" id="L170">        paData.clear();</span>
+<span class="nc" id="L171">        POCancellation loController = poController.get();</span>
+<span class="nc" id="L172">        int lnCount = 0;</span>
+<span class="nc bnc" id="L173" title="All 4 branches missed.">        for (int lnCtr = 0; loController != null &amp;&amp; lnCtr &lt; loController.getTransactionAttachmentCount(); lnCtr++) {</span>
+<span class="nc" id="L174">            Model_Transaction_Attachment loModel = loController.TransactionAttachmentList(lnCtr).getModel();</span>
+<span class="nc bnc" id="L175" title="All 2 branches missed.">            if (RecordStatus.INACTIVE.equals(loModel.getRecordStatus())) {</span>
+<span class="nc" id="L176">                continue;</span>
+            }
+<span class="nc" id="L178">            lnCount++;</span>
+<span class="nc" id="L179">            paData.add(new ModelPOAttachment(String.valueOf(lnCount), String.valueOf(loModel.getFileName()), String.valueOf(lnCtr)));</span>
+        }
+<span class="nc bnc" id="L181" title="All 2 branches missed.">        if (!paData.isEmpty()) {</span>
+<span class="nc" id="L182">            JFXUtil.selectAndFocusRow(poTable, Math.max(0, Math.min(lnSelected, paData.size() - 1)));</span>
+        }
+<span class="nc" id="L184">        pbFilling = false;</span>
+
+<span class="nc" id="L186">        boolean lbChange = canChange();</span>
+<span class="nc bnc" id="L187" title="All 4 branches missed.">        JFXUtil.setDisabled(!lbChange || paData.isEmpty(), poType);</span>
+<span class="nc bnc" id="L188" title="All 2 branches missed.">        poAdd.setDisable(!lbChange);</span>
+<span class="nc bnc" id="L189" title="All 4 branches missed.">        poRemove.setDisable(!lbChange || paData.isEmpty());</span>
+<span class="nc" id="L190">        poDownload.setDisable(paData.isEmpty());</span>
+<span class="nc" id="L191">        showSelected();</span>
+<span class="nc" id="L192">    }</span>
+
+    /** The controller row of the selected line, or -1. */
+    private int selectedRow() {
+<span class="nc" id="L196">        int lnIndex = poTable.getSelectionModel().getSelectedIndex();</span>
+<span class="nc bnc" id="L197" title="All 4 branches missed.">        if (lnIndex &lt; 0 || lnIndex &gt;= paData.size()) {</span>
+<span class="nc" id="L198">            return -1;</span>
+        }
+<span class="nc" id="L200">        return Integer.parseInt(paData.get(lnIndex).getIndex03());</span>
+    }
+
+    private void showSelected() {
+<span class="nc" id="L204">        int lnRow = selectedRow();</span>
+<span class="nc bnc" id="L205" title="All 2 branches missed.">        if (lnRow &lt; 0) {</span>
+<span class="nc" id="L206">            poNo.clear();</span>
+<span class="nc" id="L207">            pbFilling = true;</span>
+<span class="nc" id="L208">            poType.getSelectionModel().clearSelection();</span>
+<span class="nc" id="L209">            pbFilling = false;</span>
+<span class="nc" id="L210">            showFile(null);</span>
+<span class="nc" id="L211">            return;</span>
+        }
+<span class="nc" id="L213">        Model_Transaction_Attachment loModel = poController.get().TransactionAttachmentList(lnRow).getModel();</span>
+<span class="nc" id="L214">        poNo.setText(paData.get(poTable.getSelectionModel().getSelectedIndex()).getIndex01());</span>
+<span class="nc" id="L215">        pbFilling = true;</span>
+<span class="nc" id="L216">        poType.getSelectionModel().select(typeIndex(loModel.getDocumentType(), poType.getItems().size()));</span>
+<span class="nc" id="L217">        pbFilling = false;</span>
+<span class="nc bnc" id="L218" title="All 2 branches missed.">        showFile(attachmentFolder() == null ? null : new File(attachmentFolder(), String.valueOf(loModel.getFileName())));</span>
+<span class="nc" id="L219">    }</span>
+
+    /** The list index of a type code (&quot;0000&quot; + index); 0 (Other) when unknown. */
+    static int typeIndex(String fsType, int fnTypes) {
+        try {
+<span class="pc bpc" id="L224" title="1 of 4 branches missed.">            int lnType = fsType == null || fsType.trim().isEmpty() ? 0 : Integer.parseInt(fsType.trim());</span>
+<span class="pc bpc" id="L225" title="1 of 4 branches missed.">            return lnType &gt;= 0 &amp;&amp; lnType &lt; fnTypes ? lnType : 0;</span>
+<span class="fc" id="L226">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L227">            Logger.getLogger(POCancellationAttachmentsPane.class.getName()).log(Level.WARNING, &quot;Unknown document type &quot; + fsType, ex);</span>
+<span class="fc" id="L228">            return 0;</span>
+        }
+    }
+
+    /** The type code of a list index (NOTE: &quot;000&quot; + index, as on the PO and quotation screens). */
+    static String typeCode(int fnIndex) {
+<span class="fc" id="L234">        return &quot;000&quot; + fnIndex;</span>
+    }
+
+    /** Shows an image or a PDF in the preview; an empty preview for no file. */
+    private void showFile(File foFile) {
+<span class="nc" id="L239">        JFXUtil.resetImageBounds(poImage, poPreview);</span>
+<span class="nc bnc" id="L240" title="All 4 branches missed.">        if (foFile == null || !foFile.exists()) {</span>
+<span class="nc" id="L241">            poImage.setImage(null);</span>
+<span class="nc" id="L242">            arrows();</span>
+<span class="nc" id="L243">            return;</span>
+        }
+<span class="nc bnc" id="L245" title="All 2 branches missed.">        if (foFile.getName().toLowerCase().endsWith(&quot;.pdf&quot;)) {</span>
+<span class="nc" id="L246">            JFXUtil.PDFViewConfig(foFile.getPath(), poPreview, poLeft, poRight, pnWidth, pnHeight);</span>
+<span class="nc" id="L247">            return;</span>
+        }
+<span class="nc" id="L249">        Image loImage = new Image(foFile.toURI().toString());</span>
+<span class="nc" id="L250">        poImage.setImage(loImage);</span>
+<span class="nc bnc" id="L251" title="All 4 branches missed.">        if (pnWidth &gt; 0 &amp;&amp; pnHeight &gt; 0) {</span>
+<span class="nc" id="L252">            JFXUtil.adjustImageSize(loImage, poImage, pnWidth, pnHeight);</span>
+        }
+<span class="nc" id="L254">        arrows();</span>
+<span class="nc" id="L255">    }</span>
+
+    /** The image and the arrows back in the preview (a PDF replaces them). */
+    private void arrows() {
+<span class="nc" id="L259">        poPreview.getChildren().setAll(poImage, poLeft, poRight);</span>
+<span class="nc" id="L260">        StackPane.setAlignment(poLeft, Pos.CENTER_LEFT);</span>
+<span class="nc" id="L261">        StackPane.setAlignment(poRight, Pos.CENTER_RIGHT);</span>
+<span class="nc" id="L262">        StackPane.setMargin(poLeft, new Insets(0, 0, 0, 10));</span>
+<span class="nc" id="L263">        StackPane.setMargin(poRight, new Insets(0, 10, 0, 0));</span>
+<span class="nc" id="L264">    }</span>
+
+    private void move(int fnStep) {
+<span class="nc" id="L267">        int lnIndex = poTable.getSelectionModel().getSelectedIndex() + fnStep;</span>
+<span class="nc bnc" id="L268" title="All 4 branches missed.">        if (lnIndex &gt;= 0 &amp;&amp; lnIndex &lt; paData.size()) {</span>
+<span class="nc" id="L269">            JFXUtil.selectAndFocusRow(poTable, lnIndex);</span>
+        }
+<span class="nc" id="L271">    }</span>
+
+    private void changeType() {
+<span class="nc bnc" id="L274" title="All 2 branches missed.">        if (pbFilling) {</span>
+<span class="nc" id="L275">            return;</span>
+        }
+<span class="nc" id="L277">        int lnRow = selectedRow();</span>
+<span class="nc" id="L278">        int lnType = poType.getSelectionModel().getSelectedIndex();</span>
+<span class="nc bnc" id="L279" title="All 4 branches missed.">        if (lnRow &lt; 0 || lnType &lt; 0) {</span>
+<span class="nc" id="L280">            return;</span>
+        }
+<span class="nc" id="L282">        JSONObject loJSON = poController.get().setAttachmentType(lnRow, typeCode(lnType));</span>
+<span class="nc bnc" id="L283" title="All 2 branches missed.">        if (!&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L284">            ShowMessageFX.Warning(null, psModule, (String) loJSON.get(&quot;message&quot;));</span>
+<span class="nc" id="L285">            showSelected();</span>
+        }
+<span class="nc" id="L287">    }</span>
+
+    private void add() {
+<span class="nc" id="L290">        JSONObject loJSON = poController.get().checkAttachmentChange();</span>
+<span class="nc bnc" id="L291" title="All 4 branches missed.">        if (!pbEditing || !&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
+<span class="nc bnc" id="L292" title="All 2 branches missed.">            ShowMessageFX.Warning(null, psModule, pbEditing ? (String) loJSON.get(&quot;message&quot;) : POCANCEL_NOT_EDITING);</span>
+<span class="nc" id="L293">            return;</span>
+        }
+<span class="nc bnc" id="L295" title="All 2 branches missed.">        if (attachmentFolder() == null) {</span>
+<span class="nc" id="L296">            ShowMessageFX.Error(null, psModule, NO_FOLDER);</span>
+<span class="nc" id="L297">            return;</span>
+        }
+<span class="nc" id="L299">        FileChooser loChooser = new FileChooser();</span>
+<span class="nc" id="L300">        loChooser.setTitle(&quot;Choose Attachment&quot;);</span>
+<span class="nc" id="L301">        loChooser.getExtensionFilters().add(</span>
+                new FileChooser.ExtensionFilter(&quot;Image or PDF Files&quot;, &quot;*.png&quot;, &quot;*.jpg&quot;, &quot;*.jpeg&quot;, &quot;*.gif&quot;, &quot;*.pdf&quot;));
+<span class="nc" id="L303">        File loFile = loChooser.showOpenDialog(window());</span>
+<span class="nc bnc" id="L304" title="All 2 branches missed.">        if (loFile == null) {</span>
+<span class="nc" id="L305">            return;</span>
+        }
+<span class="nc" id="L307">        String lsName = loFile.getName();</span>
+<span class="nc bnc" id="L308" title="All 2 branches missed.">        for (ModelPOAttachment loLine : paData) {</span>
+<span class="nc bnc" id="L309" title="All 2 branches missed.">            if (lsName.equals(loLine.getIndex02())) {</span>
+<span class="nc" id="L310">                ShowMessageFX.Warning(null, psModule, &quot;File name already exists.&quot;);</span>
+<span class="nc" id="L311">                return;</span>
+            }
+<span class="nc" id="L313">        }</span>
+        try {
+<span class="nc bnc" id="L315" title="All 2 branches missed.">            if (lsName.toLowerCase().endsWith(&quot;.pdf&quot;)) {</span>
+<span class="nc" id="L316">                try (PDDocument loPdf = PDDocument.load(loFile)) {</span>
+<span class="nc bnc" id="L317" title="All 2 branches missed.">                    if (loPdf.getNumberOfPages() &gt; MAX_PDF_PAGES) {</span>
+<span class="nc" id="L318">                        ShowMessageFX.Warning(null, psModule, &quot;PDF exceeds maximum allowed pages.&quot;);</span>
+<span class="nc" id="L319">                        return;</span>
+                    }
+<span class="nc bnc" id="L321" title="All 2 branches missed.">                }</span>
+            }
+<span class="nc" id="L323">            Path loFolder = Paths.get(attachmentFolder());</span>
+<span class="nc" id="L324">            Files.createDirectories(loFolder);</span>
+<span class="nc" id="L325">            Files.copy(loFile.toPath(), loFolder.resolve(lsName), StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L326">            int lnRow = poController.get().addAttachment(lsName);</span>
+<span class="nc bnc" id="L327" title="All 2 branches missed.">            if (lnRow &lt; 0) {</span>
+<span class="nc" id="L328">                ShowMessageFX.Warning(null, psModule, &quot;Unable to add the attachment &quot; + lsName + &quot;.&quot;);</span>
+<span class="nc" id="L329">                return;</span>
+            }
+<span class="nc" id="L331">            render();</span>
+<span class="nc bnc" id="L332" title="All 2 branches missed.">            for (int lnCtr = 0; lnCtr &lt; paData.size(); lnCtr++) {</span>
+<span class="nc bnc" id="L333" title="All 2 branches missed.">                if (String.valueOf(lnRow).equals(paData.get(lnCtr).getIndex03())) {</span>
+<span class="nc" id="L334">                    JFXUtil.selectAndFocusRow(poTable, lnCtr);</span>
+                }
+            }
+<span class="nc" id="L337">        } catch (IOException | SQLException | GuanzonException | RuntimeException ex) {</span>
+<span class="nc" id="L338">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L339">            ShowMessageFX.Error(null, psModule, MiscUtil.getException(ex));</span>
+<span class="nc" id="L340">        }</span>
+<span class="nc" id="L341">    }</span>
+
+    private void remove() {
+<span class="nc" id="L344">        int lnRow = selectedRow();</span>
+<span class="nc bnc" id="L345" title="All 2 branches missed.">        if (lnRow &lt; 0) {</span>
+<span class="nc" id="L346">            return;</span>
+        }
+<span class="nc bnc" id="L348" title="All 2 branches missed.">        if (!ShowMessageFX.YesNo(null, psModule, &quot;Remove the selected attachment?&quot;)) {</span>
+<span class="nc" id="L349">            return;</span>
+        }
+<span class="nc" id="L351">        JSONObject loJSON = poController.get().removeAttachment(lnRow);</span>
+<span class="nc bnc" id="L352" title="All 2 branches missed.">        if (!&quot;success&quot;.equals(loJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L353">            ShowMessageFX.Warning(null, psModule, (String) loJSON.get(&quot;message&quot;));</span>
+<span class="nc" id="L354">            return;</span>
+        }
+<span class="nc" id="L356">        render();</span>
+<span class="nc" id="L357">    }</span>
+
+    /** Saves a copy of the selected file where the user picks. */
+    private void download() {
+<span class="nc" id="L361">        int lnRow = selectedRow();</span>
+<span class="nc bnc" id="L362" title="All 2 branches missed.">        if (lnRow &lt; 0) {</span>
+<span class="nc" id="L363">            return;</span>
+        }
+<span class="nc" id="L365">        String lsName = String.valueOf(poController.get().TransactionAttachmentList(lnRow).getModel().getFileName());</span>
+<span class="nc bnc" id="L366" title="All 2 branches missed.">        if (attachmentFolder() == null) {</span>
+<span class="nc" id="L367">            ShowMessageFX.Error(null, psModule, NO_FOLDER);</span>
+<span class="nc" id="L368">            return;</span>
+        }
+<span class="nc" id="L370">        File loSource = new File(attachmentFolder(), lsName);</span>
+<span class="nc bnc" id="L371" title="All 2 branches missed.">        if (!loSource.exists()) {</span>
+<span class="nc" id="L372">            ShowMessageFX.Warning(null, psModule, &quot;The file &quot; + lsName + &quot; is not available on this computer.&quot;);</span>
+<span class="nc" id="L373">            return;</span>
+        }
+<span class="nc" id="L375">        FileChooser loChooser = new FileChooser();</span>
+<span class="nc" id="L376">        loChooser.setTitle(&quot;Save Attachment&quot;);</span>
+<span class="nc" id="L377">        loChooser.setInitialFileName(lsName);</span>
+<span class="nc" id="L378">        File loTarget = loChooser.showSaveDialog(window());</span>
+<span class="nc bnc" id="L379" title="All 2 branches missed.">        if (loTarget == null) {</span>
+<span class="nc" id="L380">            return;</span>
+        }
+        try {
+<span class="nc" id="L383">            Files.copy(loSource.toPath(), loTarget.toPath(), StandardCopyOption.REPLACE_EXISTING);</span>
+<span class="nc" id="L384">            ShowMessageFX.Information(null, psModule, &quot;The attachment was saved to &quot; + loTarget + &quot;.&quot;);</span>
+<span class="nc" id="L385">        } catch (IOException ex) {</span>
+<span class="nc" id="L386">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L387">            ShowMessageFX.Error(null, psModule, MiscUtil.getException(ex));</span>
+<span class="nc" id="L388">        }</span>
+<span class="nc" id="L389">    }</span>
+
+    private static final String POCANCEL_NOT_EDITING = &quot;Click Update (or New) to add or remove attachments.&quot;;
+
+    private Window window() {
+<span class="nc bnc" id="L394" title="All 2 branches missed.">        return poTable.getScene() == null ? null : poTable.getScene().getWindow();</span>
+    }
+
+    /** The local attachment folder (sys.default.path.temp.attachments), or null when not set. */
+    private static String attachmentFolder() {
+<span class="nc" id="L399">        String lsFolder = System.getProperty(&quot;sys.default.path.temp.attachments&quot;);</span>
+<span class="nc bnc" id="L400" title="All 4 branches missed.">        return lsFolder == null || lsFolder.isEmpty() ? null : lsFolder;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

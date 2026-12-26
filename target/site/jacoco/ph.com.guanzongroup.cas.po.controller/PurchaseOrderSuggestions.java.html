@@ -6,19 +6,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.cas.client.account.AP_Client_Master;
-import org.guanzon.cas.client.services.ClientControllers;
-import org.guanzon.cas.inv.Inventory;
-import org.guanzon.cas.inv.services.InvControllers;
-import org.guanzon.cas.parameter.Branch;
-import org.guanzon.cas.parameter.Project;
-import org.guanzon.cas.parameter.Term;
-import org.guanzon.cas.parameter.services.ParamControllers;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.cas.clt.controller.AP_Client_Master;
+import ph.com.guanzongroup.cas.clt.services.ClientControllers;
+import ph.com.guanzongroup.cas.invx.Inventory;
+import ph.com.guanzongroup.cas.invx.services.InvControllers;
+import ph.com.guanzongroup.cas.param.controller.Branch;
+import ph.com.guanzongroup.cas.param.controller.Brand;
+import ph.com.guanzongroup.cas.param.controller.Project;
+import ph.com.guanzongroup.cas.param.controller.Term;
+import ph.com.guanzongroup.cas.param.services.ParamControllers;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.utility.Suggestion;
 
@@ -50,16 +51,16 @@ public class PurchaseOrderSuggestions {
     private final Supplier&lt;ClientControllers&gt; poClients;
 
     public PurchaseOrderSuggestions(PurchaseOrder foPO, Supplier&lt;GRiderCAS&gt; foGRider, Supplier&lt;ParamControllers&gt; foParams,
-<span class="fc" id="L53">            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {</span>
-<span class="fc" id="L54">        poPO = foPO;</span>
-<span class="fc" id="L55">        poGRider = foGRider;</span>
-<span class="fc" id="L56">        poParams = foParams;</span>
-<span class="fc" id="L57">        poInventory = foInventory;</span>
-<span class="fc" id="L58">        poClients = foClients;</span>
-<span class="fc" id="L59">    }</span>
+<span class="fc" id="L54">            Supplier&lt;InvControllers&gt; foInventory, Supplier&lt;ClientControllers&gt; foClients) {</span>
+<span class="fc" id="L55">        poPO = foPO;</span>
+<span class="fc" id="L56">        poGRider = foGRider;</span>
+<span class="fc" id="L57">        poParams = foParams;</span>
+<span class="fc" id="L58">        poInventory = foInventory;</span>
+<span class="fc" id="L59">        poClients = foClients;</span>
+<span class="fc" id="L60">    }</span>
 
     private Model_PO_Master master() {
-<span class="fc" id="L62">        return poPO.Master();</span>
+<span class="fc" id="L63">        return poPO.Master();</span>
     }
 
     // =====================================================================
@@ -67,50 +68,50 @@ public class PurchaseOrderSuggestions {
     // =====================================================================
     /** Active suppliers by client id (from the start) or name (anywhere). */
     public List&lt;Suggestion&gt; supplier(String fsText) throws SQLException, GuanzonException {
-<span class="fc bfc" id="L70" title="All 2 branches covered.">        if (isBlank(fsText)) {</span>
-<span class="fc" id="L71">            return Collections.emptyList();</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">        if (isBlank(fsText)) {</span>
+<span class="fc" id="L72">            return Collections.emptyList();</span>
         }
-<span class="fc" id="L73">        AP_Client_Master loSupplier = poClients.get().APClientMaster();</span>
-<span class="fc" id="L74">        loSupplier.setRecordStatus(RecordStatus.ACTIVE);</span>
-<span class="fc" id="L75">        String lsSQL = MiscUtil.addCondition(loSupplier.getSQ_Browse(),</span>
-<span class="fc" id="L76">                &quot;(a.sClientID LIKE &quot; + startsWith(fsText) + &quot; OR b.sCompnyNm LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
-<span class="fc" id="L77">        return read(lsSQL + &quot; ORDER BY b.sCompnyNm LIMIT &quot; + LIMIT, &quot;sClientID&quot;, &quot;sClientID&quot;, &quot;sCompnyNm&quot;, &quot;xAddressx&quot;);</span>
+<span class="fc" id="L74">        AP_Client_Master loSupplier = poClients.get().APClientMaster();</span>
+<span class="fc" id="L75">        loSupplier.setRecordStatus(RecordStatus.ACTIVE);</span>
+<span class="fc" id="L76">        String lsSQL = MiscUtil.addCondition(loSupplier.getSQ_Browse(),</span>
+<span class="fc" id="L77">                &quot;(a.sClientID LIKE &quot; + startsWith(fsText) + &quot; OR b.sCompnyNm LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
+<span class="fc" id="L78">        return read(lsSQL + &quot; ORDER BY b.sCompnyNm LIMIT &quot; + LIMIT, &quot;sClientID&quot;, &quot;sClientID&quot;, &quot;sCompnyNm&quot;, &quot;xAddressx&quot;);</span>
     }
 
     /** Active branches (destination) by code or name. */
     public List&lt;Suggestion&gt; destination(String fsText) throws SQLException, GuanzonException {
-<span class="nc bnc" id="L82" title="All 2 branches missed.">        if (isBlank(fsText)) {</span>
-<span class="nc" id="L83">            return Collections.emptyList();</span>
+<span class="nc bnc" id="L83" title="All 2 branches missed.">        if (isBlank(fsText)) {</span>
+<span class="nc" id="L84">            return Collections.emptyList();</span>
         }
-<span class="nc" id="L85">        Branch loBranch = poParams.get().Branch();</span>
-<span class="nc" id="L86">        loBranch.setRecordStatus(RecordStatus.ACTIVE);</span>
-<span class="nc" id="L87">        String lsSQL = MiscUtil.addCondition(loBranch.getSQ_Browse(),</span>
-<span class="nc" id="L88">                &quot;(sBranchCd LIKE &quot; + startsWith(fsText) + &quot; OR sBranchNm LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
-<span class="nc" id="L89">        return read(lsSQL + &quot; ORDER BY sBranchNm LIMIT &quot; + LIMIT, &quot;sBranchCd&quot;, &quot;sBranchCd&quot;, &quot;sBranchNm&quot;, null);</span>
+<span class="nc" id="L86">        Branch loBranch = poParams.get().Branch();</span>
+<span class="nc" id="L87">        loBranch.setRecordStatus(RecordStatus.ACTIVE);</span>
+<span class="nc" id="L88">        String lsSQL = MiscUtil.addCondition(loBranch.getSQ_Browse(),</span>
+<span class="nc" id="L89">                &quot;(sBranchCd LIKE &quot; + startsWith(fsText) + &quot; OR sBranchNm LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
+<span class="nc" id="L90">        return read(lsSQL + &quot; ORDER BY sBranchNm LIMIT &quot; + LIMIT, &quot;sBranchCd&quot;, &quot;sBranchCd&quot;, &quot;sBranchNm&quot;, null);</span>
     }
 
     /** Active terms by code or description. */
     public List&lt;Suggestion&gt; term(String fsText) throws SQLException, GuanzonException {
-<span class="nc bnc" id="L94" title="All 2 branches missed.">        if (isBlank(fsText)) {</span>
-<span class="nc" id="L95">            return Collections.emptyList();</span>
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        if (isBlank(fsText)) {</span>
+<span class="nc" id="L96">            return Collections.emptyList();</span>
         }
-<span class="nc" id="L97">        Term loTerm = poParams.get().Term();</span>
-<span class="nc" id="L98">        loTerm.setRecordStatus(&quot;1&quot;);</span>
-<span class="nc" id="L99">        String lsSQL = MiscUtil.addCondition(loTerm.getSQ_Browse(),</span>
-<span class="nc" id="L100">                &quot;(sTermCode LIKE &quot; + startsWith(fsText) + &quot; OR sDescript LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
-<span class="nc" id="L101">        return read(lsSQL + &quot; ORDER BY sDescript LIMIT &quot; + LIMIT, &quot;sTermCode&quot;, &quot;sTermCode&quot;, &quot;sDescript&quot;, null);</span>
+<span class="nc" id="L98">        Term loTerm = poParams.get().Term();</span>
+<span class="nc" id="L99">        loTerm.setRecordStatus(&quot;1&quot;);</span>
+<span class="nc" id="L100">        String lsSQL = MiscUtil.addCondition(loTerm.getSQ_Browse(),</span>
+<span class="nc" id="L101">                &quot;(sTermCode LIKE &quot; + startsWith(fsText) + &quot; OR sDescript LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
+<span class="nc" id="L102">        return read(lsSQL + &quot; ORDER BY sDescript LIMIT &quot; + LIMIT, &quot;sTermCode&quot;, &quot;sTermCode&quot;, &quot;sDescript&quot;, null);</span>
     }
 
     /** Active project titles by code or description (stored as the PO reference). */
     public List&lt;Suggestion&gt; project(String fsText) throws SQLException, GuanzonException {
-<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (isBlank(fsText)) {</span>
-<span class="nc" id="L107">            return Collections.emptyList();</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if (isBlank(fsText)) {</span>
+<span class="nc" id="L108">            return Collections.emptyList();</span>
         }
-<span class="nc" id="L109">        Project loProject = poParams.get().Project();</span>
-<span class="nc" id="L110">        loProject.setRecordStatus(&quot;1&quot;);</span>
-<span class="nc" id="L111">        String lsSQL = MiscUtil.addCondition(loProject.getSQ_Browse(),</span>
-<span class="nc" id="L112">                &quot;(sProjCode LIKE &quot; + startsWith(fsText) + &quot; OR sProjDesc LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
-<span class="nc" id="L113">        return read(lsSQL + &quot; ORDER BY sProjDesc LIMIT &quot; + LIMIT, &quot;sProjCode&quot;, &quot;sProjCode&quot;, &quot;sProjDesc&quot;, null);</span>
+<span class="nc" id="L110">        Project loProject = poParams.get().Project();</span>
+<span class="nc" id="L111">        loProject.setRecordStatus(&quot;1&quot;);</span>
+<span class="nc" id="L112">        String lsSQL = MiscUtil.addCondition(loProject.getSQ_Browse(),</span>
+<span class="nc" id="L113">                &quot;(sProjCode LIKE &quot; + startsWith(fsText) + &quot; OR sProjDesc LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
+<span class="nc" id="L114">        return read(lsSQL + &quot; ORDER BY sProjDesc LIMIT &quot; + LIMIT, &quot;sProjCode&quot;, &quot;sProjCode&quot;, &quot;sProjDesc&quot;, null);</span>
     }
 
     // =====================================================================
@@ -123,108 +124,178 @@ public class PurchaseOrderSuggestions {
      * @param fbByIndustry limit to the PO's industry (false for General Inventory)
      */
     public List&lt;Suggestion&gt; barcode(String fsText, int fnRow, boolean fbBySupplier, boolean fbByIndustry) throws SQLException, GuanzonException {
-<span class="fc" id="L126">        return items(fsText, fnRow, fbBySupplier, fbByIndustry, &quot;a.sBarCodex LIKE &quot; + startsWith(fsText), &quot;a.sBarCodex&quot;);</span>
+<span class="fc" id="L127">        return items(fsText, fnRow, fbBySupplier, fbByIndustry, &quot;a.sBarCodex LIKE &quot; + startsWith(fsText), &quot;a.sBarCodex&quot;);</span>
     }
 
     /** Active items whose description contains the text (same filters as {@link #barcode}). */
     public List&lt;Suggestion&gt; description(String fsText, int fnRow, boolean fbBySupplier, boolean fbByIndustry) throws SQLException, GuanzonException {
-<span class="fc" id="L131">        return items(fsText, fnRow, fbBySupplier, fbByIndustry, &quot;a.sDescript LIKE &quot; + contains(fsText), &quot;a.sDescript&quot;);</span>
+<span class="fc" id="L132">        return items(fsText, fnRow, fbBySupplier, fbByIndustry, &quot;a.sDescript LIKE &quot; + contains(fsText), &quot;a.sDescript&quot;);</span>
     }
 
     private List&lt;Suggestion&gt; items(String fsText, int fnRow, boolean fbBySupplier, boolean fbByIndustry,
             String fsMatch, String fsOrder) throws SQLException, GuanzonException {
-<span class="fc bfc" id="L136" title="All 6 branches covered.">        if (isBlank(fsText) || fnRow &lt; 0 || fnRow &gt;= poPO.getDetailCount()) {</span>
-<span class="fc" id="L137">            return Collections.emptyList();</span>
+<span class="fc bfc" id="L137" title="All 6 branches covered.">        if (isBlank(fsText) || fnRow &lt; 0 || fnRow &gt;= poPO.getDetailCount()) {</span>
+<span class="fc" id="L138">            return Collections.emptyList();</span>
         }
-<span class="fc" id="L139">        Inventory loInventory = poInventory.get().Inventory();</span>
-<span class="fc" id="L140">        loInventory.setRecordStatus(RecordStatus.ACTIVE);</span>
+<span class="fc" id="L140">        Inventory loInventory = poInventory.get().Inventory();</span>
+<span class="fc" id="L141">        loInventory.setRecordStatus(RecordStatus.ACTIVE);</span>
 
         //the same filters as PurchaseOrderSearch.inventory
-<span class="fc" id="L143">        String lsSQL = loInventory.getSQ_Browse();</span>
-<span class="fc" id="L144">        String lsSupplier = emptyToNull(master().getSupplierID());</span>
-<span class="pc bpc" id="L145" title="1 of 4 branches missed.">        if (fbBySupplier &amp;&amp; lsSupplier != null) {</span>
-<span class="fc" id="L146">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;g.sSupplier = &quot; + SQLUtil.toSQL(lsSupplier));</span>
+<span class="fc" id="L144">        String lsSQL = loInventory.getSQ_Browse();</span>
+<span class="fc" id="L145">        String lsSupplier = emptyToNull(master().getSupplierID());</span>
+<span class="pc bpc" id="L146" title="1 of 4 branches missed.">        if (fbBySupplier &amp;&amp; lsSupplier != null) {</span>
+<span class="fc" id="L147">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;g.sSupplier = &quot; + SQLUtil.toSQL(lsSupplier));</span>
         }
-<span class="fc" id="L148">        String lsBrand = emptyToNull(poPO.Detail(fnRow).getBrandId());</span>
-<span class="fc bfc" id="L149" title="All 2 branches covered.">        if (lsBrand != null) {</span>
-<span class="fc" id="L150">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sBrandIDx = &quot; + SQLUtil.toSQL(lsBrand));</span>
+<span class="fc" id="L149">        String lsBrand = emptyToNull(poPO.Detail(fnRow).getBrandId());</span>
+<span class="fc bfc" id="L150" title="All 2 branches covered.">        if (lsBrand != null) {</span>
+<span class="fc" id="L151">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sBrandIDx = &quot; + SQLUtil.toSQL(lsBrand));</span>
         }
-<span class="fc" id="L152">        String lsIndustry = emptyToNull(master().getIndustryID());</span>
-<span class="pc bpc" id="L153" title="1 of 4 branches missed.">        if (fbByIndustry &amp;&amp; lsIndustry != null) {</span>
-<span class="fc" id="L154">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sIndstCdx = &quot; + SQLUtil.toSQL(lsIndustry));</span>
+<span class="fc" id="L153">        String lsIndustry = emptyToNull(master().getIndustryID());</span>
+<span class="pc bpc" id="L154" title="1 of 4 branches missed.">        if (fbByIndustry &amp;&amp; lsIndustry != null) {</span>
+<span class="fc" id="L155">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sIndstCdx = &quot; + SQLUtil.toSQL(lsIndustry));</span>
         }
-<span class="fc" id="L156">        String lsCategory = master().getCategoryCode();</span>
-<span class="fc bfc" id="L157" title="All 2 branches covered.">        if (lsCategory != null) {</span>
-<span class="fc" id="L158">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sCategCd1 = &quot; + SQLUtil.toSQL(lsCategory));</span>
+<span class="fc" id="L157">        String lsCategory = master().getCategoryCode();</span>
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (lsCategory != null) {</span>
+<span class="fc" id="L159">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sCategCd1 = &quot; + SQLUtil.toSQL(lsCategory));</span>
         }
-<span class="fc" id="L160">        lsSQL = MiscUtil.addCondition(lsSQL, fsMatch)</span>
+<span class="fc" id="L161">        lsSQL = MiscUtil.addCondition(lsSQL, fsMatch)</span>
                 + &quot; GROUP BY a.sStockIDx ORDER BY &quot; + fsOrder + &quot; LIMIT &quot; + LIMIT;
 
-<span class="fc" id="L163">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L164">        ResultSet loRS = poGRider.get().executeQuery(lsSQL);</span>
+<span class="fc" id="L164">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L165">        ResultSet loRS = poGRider.get().executeQuery(lsSQL);</span>
         try {
-<span class="pc bpc" id="L166" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
-<span class="fc" id="L167">                laList.add(new Suggestion(loRS.getString(&quot;sStockIDx&quot;), loRS.getString(&quot;sBarCodex&quot;),</span>
-<span class="fc" id="L168">                        loRS.getString(&quot;sDescript&quot;), loRS.getString(&quot;xMeasurNm&quot;),</span>
-<span class="fc" id="L169">                        join(loRS.getString(&quot;xBrandNme&quot;), loRS.getString(&quot;xModelNme&quot;))));</span>
+<span class="pc bpc" id="L167" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
+<span class="fc" id="L168">                laList.add(new Suggestion(loRS.getString(&quot;sStockIDx&quot;), loRS.getString(&quot;sBarCodex&quot;),</span>
+<span class="fc" id="L169">                        loRS.getString(&quot;sDescript&quot;), loRS.getString(&quot;xMeasurNm&quot;),</span>
+<span class="fc" id="L170">                        join(loRS.getString(&quot;xBrandNme&quot;), loRS.getString(&quot;xModelNme&quot;))));</span>
             }
         } finally {
-<span class="fc" id="L172">            MiscUtil.close(loRS);</span>
+<span class="fc" id="L173">            MiscUtil.close(loRS);</span>
         }
-<span class="fc" id="L174">        return laList;</span>
+<span class="fc" id="L175">        return laList;</span>
+    }
+
+    // =====================================================================
+    // Units (MC): brand, model, variant and color of a row (owner 2026-12-10)
+    // =====================================================================
+    /** {@link #unit}: the model field (name anywhere, model code from the start). */
+    public static final int UNIT_MODEL = 1;
+
+    /** Active brands of the PO's industry by id (from the start) or name (anywhere), as SearchBrand. */
+    public List&lt;Suggestion&gt; brand(String fsText) throws SQLException, GuanzonException {
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (isBlank(fsText)) {</span>
+<span class="nc" id="L187">            return Collections.emptyList();</span>
+        }
+<span class="fc" id="L189">        Brand loBrand = poParams.get().Brand();</span>
+<span class="fc" id="L190">        loBrand.setRecordStatus(RecordStatus.ACTIVE);</span>
+<span class="fc" id="L191">        String lsSQL = MiscUtil.addCondition(loBrand.getSQ_Browse(),</span>
+<span class="fc" id="L192">                &quot;(a.sBrandIDx LIKE &quot; + startsWith(fsText) + &quot; OR a.sDescript LIKE &quot; + contains(fsText) + &quot;)&quot;);</span>
+<span class="fc" id="L193">        String lsIndustry = emptyToNull(master().getIndustryID());</span>
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">        if (lsIndustry != null) {</span>
+<span class="fc" id="L195">            lsSQL = MiscUtil.addCondition(lsSQL, &quot;a.sIndstCdx = &quot; + SQLUtil.toSQL(lsIndustry));</span>
+        }
+<span class="fc" id="L197">        return read(lsSQL + &quot; ORDER BY a.sDescript LIMIT &quot; + LIMIT, &quot;sBrandIDx&quot;, &quot;sBrandIDx&quot;, &quot;sDescript&quot;, null);</span>
+    }
+
+    /**
+     * Units of a row typed in the model, variant or color field. Model: the
+     * same list as SearchModel (the PO's supplier, the row's brand if any,
+     * industry, category, record statuses 1-3). Variant / Color: the same
+     * list as SearchVariant / SearchColor (the row's brand is needed).
+     *
+     * @param fnColumn {@link #UNIT_MODEL}, {@link PurchaseOrderSearch#UNIT_VARIANT} or {@link PurchaseOrderSearch#UNIT_COLOR}
+     */
+    public List&lt;Suggestion&gt; unit(String fsText, int fnRow, int fnColumn) throws SQLException, GuanzonException {
+<span class="pc bpc" id="L209" title="3 of 6 branches missed.">        if (isBlank(fsText) || fnRow &lt; 0 || fnRow &gt;= poPO.getDetailCount()) {</span>
+<span class="nc" id="L210">            return Collections.emptyList();</span>
+        }
+<span class="fc" id="L212">        Inventory loInventory = poInventory.get().Inventory();</span>
+        String lsSQL;
+        String lsMatch;
+<span class="fc bfc" id="L215" title="All 2 branches covered.">        if (fnColumn == UNIT_MODEL) {</span>
+<span class="fc" id="L216">            loInventory.setRecordStatus(&quot;123&quot;);</span>
+<span class="fc" id="L217">            lsSQL = PurchaseOrderSearch.unitQuery(loInventory.getSQ_Browse(), emptyToNull(master().getSupplierID()),</span>
+<span class="fc" id="L218">                    emptyToNull(poPO.Detail(fnRow).getBrandId()), emptyToNull(master().getIndustryID()),</span>
+<span class="fc" id="L219">                    emptyToNull(master().getCategoryCode()), null, null);</span>
+<span class="fc" id="L220">            lsMatch = &quot;(c.sDescript LIKE &quot; + contains(fsText) + &quot; OR c.sModelCde LIKE &quot; + startsWith(fsText) + &quot;)&quot;;</span>
+        } else {
+<span class="fc" id="L222">            lsSQL = poPO.Search().unitBrowse(loInventory, fnRow, true, fnColumn);</span>
+<span class="fc bfc" id="L223" title="All 2 branches covered.">            if (lsSQL == null) {</span>
+<span class="fc" id="L224">                return Collections.emptyList(); //no brand yet: Enter / F3 says so</span>
+            }
+<span class="fc bfc" id="L226" title="All 2 branches covered.">            lsMatch = fnColumn == PurchaseOrderSearch.UNIT_COLOR</span>
+<span class="fc" id="L227">                    ? &quot;d.sDescript LIKE &quot; + contains(fsText)</span>
+<span class="fc" id="L228">                    : &quot;TRIM(CONCAT(IFNULL(f.sDescript, ''), ' ', IFNULL(f.nYearMdlx, ''))) LIKE &quot; + contains(fsText);</span>
+        }
+        //unitQuery ends with GROUP BY: the match goes into the WHERE before it
+<span class="fc" id="L231">        lsSQL = MiscUtil.addCondition(lsSQL.substring(0, lsSQL.lastIndexOf(&quot; GROUP BY &quot;)), lsMatch)</span>
+                + &quot; GROUP BY a.sStockIDx ORDER BY xModelNme, xVrntName, xColorNme LIMIT &quot; + LIMIT;
+
+<span class="fc" id="L234">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L235">        ResultSet loRS = poGRider.get().executeQuery(lsSQL);</span>
+        try {
+<span class="pc bpc" id="L237" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
+<span class="fc" id="L238">                laList.add(new Suggestion(loRS.getString(&quot;sStockIDx&quot;), loRS.getString(&quot;xModelCde&quot;),</span>
+<span class="fc" id="L239">                        join(loRS.getString(&quot;xModelNme&quot;), loRS.getString(&quot;xVrntName&quot;), loRS.getString(&quot;xColorNme&quot;)),</span>
+<span class="fc" id="L240">                        loRS.getString(&quot;xBrandNme&quot;)));</span>
+            }
+        } finally {
+<span class="fc" id="L243">            MiscUtil.close(loRS);</span>
+        }
+<span class="fc" id="L245">        return laList;</span>
     }
 
     // =====================================================================
     // Helpers
     // =====================================================================
     private List&lt;Suggestion&gt; read(String fsSQL, String fsId, String fsCode, String fsName, String fsDetail) throws SQLException {
-<span class="fc" id="L181">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
-<span class="fc" id="L182">        ResultSet loRS = poGRider.get().executeQuery(fsSQL);</span>
+<span class="fc" id="L252">        List&lt;Suggestion&gt; laList = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L253">        ResultSet loRS = poGRider.get().executeQuery(fsSQL);</span>
         try {
-<span class="pc bpc" id="L184" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
-<span class="pc bpc" id="L185" title="1 of 2 branches missed.">                laList.add(new Suggestion(loRS.getString(fsId), loRS.getString(fsCode), loRS.getString(fsName),</span>
-<span class="fc" id="L186">                        fsDetail == null ? null : loRS.getString(fsDetail)));</span>
+<span class="pc bpc" id="L255" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
+<span class="fc" id="L256">                laList.add(new Suggestion(loRS.getString(fsId), loRS.getString(fsCode), loRS.getString(fsName),</span>
+<span class="fc bfc" id="L257" title="All 2 branches covered.">                        fsDetail == null ? null : loRS.getString(fsDetail)));</span>
             }
         } finally {
-<span class="fc" id="L189">            MiscUtil.close(loRS);</span>
+<span class="fc" id="L260">            MiscUtil.close(loRS);</span>
         }
-<span class="fc" id="L191">        return laList;</span>
+<span class="fc" id="L262">        return laList;</span>
     }
 
     /** LIKE 'text%' (quoted; a % or _ typed by the user matches itself). */
     static String startsWith(String fsText) {
-<span class="fc" id="L196">        return SQLUtil.toSQL(escapeLike(fsText.trim()) + &quot;%&quot;);</span>
+<span class="fc" id="L267">        return SQLUtil.toSQL(escapeLike(fsText.trim()) + &quot;%&quot;);</span>
     }
 
     /** LIKE '%text%'. */
     static String contains(String fsText) {
-<span class="fc" id="L201">        return SQLUtil.toSQL(&quot;%&quot; + escapeLike(fsText.trim()) + &quot;%&quot;);</span>
+<span class="fc" id="L272">        return SQLUtil.toSQL(&quot;%&quot; + escapeLike(fsText.trim()) + &quot;%&quot;);</span>
     }
 
     static String escapeLike(String fsText) {
-<span class="fc" id="L205">        return fsText.replace(&quot;%&quot;, &quot;\\%&quot;).replace(&quot;_&quot;, &quot;\\_&quot;);</span>
+<span class="fc" id="L276">        return fsText.replace(&quot;%&quot;, &quot;\\%&quot;).replace(&quot;_&quot;, &quot;\\_&quot;);</span>
     }
 
     /** Non-empty values joined with &quot; / &quot;. */
     static String join(String... faValues) {
-<span class="fc" id="L210">        StringBuilder loText = new StringBuilder();</span>
-<span class="fc bfc" id="L211" title="All 2 branches covered.">        for (String lsValue : faValues) {</span>
-<span class="fc bfc" id="L212" title="All 4 branches covered.">            if (lsValue != null &amp;&amp; !lsValue.trim().isEmpty()) {</span>
-<span class="fc bfc" id="L213" title="All 2 branches covered.">                if (loText.length() &gt; 0) {</span>
-<span class="fc" id="L214">                    loText.append(&quot; / &quot;);</span>
+<span class="fc" id="L281">        StringBuilder loText = new StringBuilder();</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        for (String lsValue : faValues) {</span>
+<span class="fc bfc" id="L283" title="All 4 branches covered.">            if (lsValue != null &amp;&amp; !lsValue.trim().isEmpty()) {</span>
+<span class="fc bfc" id="L284" title="All 2 branches covered.">                if (loText.length() &gt; 0) {</span>
+<span class="fc" id="L285">                    loText.append(&quot; / &quot;);</span>
                 }
-<span class="fc" id="L216">                loText.append(lsValue.trim());</span>
+<span class="fc" id="L287">                loText.append(lsValue.trim());</span>
             }
         }
-<span class="fc" id="L219">        return loText.toString();</span>
+<span class="fc" id="L290">        return loText.toString();</span>
     }
 
     private static boolean isBlank(String fsText) {
-<span class="pc bpc" id="L223" title="1 of 4 branches missed.">        return fsText == null || fsText.trim().isEmpty();</span>
+<span class="pc bpc" id="L294" title="1 of 4 branches missed.">        return fsText == null || fsText.trim().isEmpty();</span>
     }
 
     private static String emptyToNull(String fsValue) {
-<span class="pc bpc" id="L227" title="1 of 4 branches missed.">        return fsValue == null || fsValue.isEmpty() ? null : fsValue;</span>
+<span class="pc bpc" id="L298" title="1 of 4 branches missed.">        return fsValue == null || fsValue.isEmpty() ? null : fsValue;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -24,10 +24,10 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import org.guanzon.appdriver.agent.systables.TransactionAttachment;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.appdriver.constant.UserRight;
+import ph.com.guanzongroup.appdriver.agent.systables.TransactionAttachment;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.appdriver.constant.UserRight;
 import org.json.simple.JSONObject;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -152,6 +152,67 @@ public class PurchaseOrderEditingTest extends ControllerTestBase {
         verify(stub.attachments).prepareForSave(TRANS_NO, "M001");
     }
 
+    /** Saved row with its saved entry number. */
+    private static Model_PO_Detail saved(String fsStockId, int fnEntryNo) {
+        Model_PO_Detail loRow = line(fsStockId, 1, 10);
+        when(loRow.getEntryNo()).thenReturn(fnEntryNo);
+        return loRow;
+    }
+
+    private static Model_PO_Detail added(String fsStockId) {
+        Model_PO_Detail loRow = line(fsStockId, 1, 10);
+        when(loRow.getEditMode()).thenReturn(EditMode.ADDNEW);
+        return loRow;
+    }
+
+    /** PO user test MC-30: delete a row, then add one, in Update gave a duplicate key. */
+    @Test
+    public void update_deleteThenAdd_rewritesTheSavedLines() throws Exception {
+        po.mode(EditMode.UPDATE);
+        when(master.getEditMode()).thenReturn(EditMode.UPDATE);
+        Model_PO_Detail loKept = saved("S2", 2);
+        Model_PO_Detail loNew = added("S4");
+        po.rows(loKept, loNew);
+        po.removed().add(saved("S1", 1));
+        when(gr.executeQuery(anyString(), anyString(), any(), any(), any())).thenReturn(2L);
+
+        po.prepareDetailsForSave();
+        assertEquals("success", result(po.rewriteDetailsIfReshaped()));
+        verify(gr).executeQuery(eq("DELETE FROM PO_Detail WHERE sTransNox = '" + TRANS_NO + "'"),
+                eq("PO_Detail"), any(), any(), eq(""));
+        verify(loKept).setEditMode(EditMode.ADDNEW);
+        verify(loNew).setEditMode(EditMode.ADDNEW);
+        verify(loKept).setEntryNo(1);
+        verify(loNew).setEntryNo(2);
+
+        po.saveComplete(); //the flag is cleared after the save
+        assertEquals("success", result(po.rewriteDetailsIfReshaped()));
+        verify(gr).executeQuery(anyString(), anyString(), any(), any(), any());
+    }
+
+    @Test
+    public void update_appendOnly_keepsTheSavedLines() throws Exception {
+        po.mode(EditMode.UPDATE);
+        when(master.getEditMode()).thenReturn(EditMode.UPDATE);
+        po.rows(saved("S1", 1), saved("S2", 2), added("S3"));
+
+        po.prepareDetailsForSave();
+        assertEquals("success", result(po.rewriteDetailsIfReshaped()));
+        verify(gr, never()).executeQuery(anyString(), anyString(), any(), any(), any());
+    }
+
+    @Test
+    public void update_droppedEmptySavedRow_rewritesTheSavedLines() throws Exception {
+        po.mode(EditMode.UPDATE);
+        when(master.getEditMode()).thenReturn(EditMode.UPDATE);
+        Model_PO_Detail loEmptied = line("S1", 0, 10); //saved row whose quantity was cleared
+        po.rows(loEmptied, saved("S2", 2));
+        when(gr.executeQuery(anyString(), anyString(), any(), any(), any())).thenReturn(0L);
+
+        po.prepareDetailsForSave();
+        assertEquals("Unable to replace the saved purchase order lines.", po.rewriteDetailsIfReshaped().get("message"));
+    }
+
     @Test
     public void encoderEditingAConfirmedPONeedsAnOfficer() throws Exception {
         po.mode(EditMode.UPDATE);
@@ -240,6 +301,29 @@ public class PurchaseOrderEditingTest extends ControllerTestBase {
     }
 
     @Test
+    public void anOpenedPOCountsItsSavedAttachments() throws Exception {
+        //PO user test MC-30: Confirm right after Save, when OpenTransaction emptied the list
+        when(stub.attachments.getActiveCount()).thenReturn(0);
+        when(stub.attachments.countSaved(TRANS_NO)).thenReturn(2);
+
+        po.mode(EditMode.READY);
+        when(stub.attachments.isLoaded()).thenReturn(false);
+        assertEquals(2, po.activeAttachmentCount());
+
+        //loaded, or being edited: the list on screen counts
+        when(stub.attachments.isLoaded()).thenReturn(true);
+        assertEquals(0, po.activeAttachmentCount());
+        when(stub.attachments.isLoaded()).thenReturn(false);
+        po.mode(EditMode.UPDATE);
+        assertEquals(0, po.activeAttachmentCount());
+
+        //the database cannot be read: the list count (the rule then refuses)
+        po.mode(EditMode.READY);
+        when(stub.attachments.countSaved(TRANS_NO)).thenThrow(new SQLException("Connection lost"));
+        assertEquals(0, po.activeAttachmentCount());
+    }
+
+    @Test
     public void auditIsDelegated() throws Exception {
         when(stub.audit.getApprovers(TRANS_NO)).thenReturn(Arrays.asList("A", "B"));
         when(stub.audit.getSysUserName("U001")).thenReturn("JUAN");
@@ -304,6 +388,10 @@ public class PurchaseOrderEditingTest extends ControllerTestBase {
         verify(s).department("x", false);
         po.SearchBrand("x", false, 0);
         verify(s).brand("x", false, 0);
+        po.SearchVariant("v", 1, true);
+        verify(s).unit("v", 1, true, PurchaseOrderSearch.UNIT_VARIANT);
+        po.SearchColor("c", 2, false);
+        verify(s).unit("c", 2, false, PurchaseOrderSearch.UNIT_COLOR);
         po.SelectSupplier("C001");
         verify(s).pickSupplier("C001");
         po.SelectTerm("T1");

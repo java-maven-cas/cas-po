@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationReportController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.ui</a> &gt; <span class="el_source">POCancellationReportController.java</span></div><h1>POCancellationReportController.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.ui;
+
+import java.net.URL;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.AnchorPane;
+import javafx.util.StringConverter;
+import javax.swing.SwingUtilities;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.view.JasperViewer;
+import ph.com.guanzongroup.appdriver.agent.ShowMessageFX;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenAccess;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenFooter;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenInterface;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.cas.po.controller.POCancellationReports;
+import ph.com.guanzongroup.cas.po.ui.utility.ScreenShortcuts;
+
+/**
+ * WI-0024 slice 4 (PC-BR-031, PC-FR-019): the PO cancellation reports
+ * (register, cancelled lines, summaries by PO, supplier, branch, industry and
+ * category), shown in the report viewer.
+ *
+ * &lt;p&gt;
+ * Access scope (as the quotation reports): a menu of an industry other than
+ * the main or general one shows only its industry and category and the user's
+ * branch; those filters are then locked and exact.&lt;/p&gt;
+ */
+<span class="nc" id="L49">public class POCancellationReportController implements Initializable, ScreenInterface {</span>
+
+    static final String REGISTER = &quot;Register&quot;;
+    static final String LINES = &quot;Cancelled lines (confirmed)&quot;;
+    static final String BY = &quot;Summary by &quot;;
+<span class="fc" id="L54">    static final String[] CHOICES = {REGISTER, LINES, BY + &quot;PO&quot;, BY + &quot;supplier&quot;, BY + &quot;branch&quot;, BY + &quot;industry&quot;,</span>
+        BY + &quot;category&quot;};
+
+<span class="nc" id="L57">    private final String pxeModuleName = &quot;PO Cancellation Reports&quot;;</span>
+    private GRiderCAS oApp;
+    private Runnable poOnClose;
+<span class="nc" id="L60">    private String psIndustryId = &quot;&quot;;</span>
+<span class="nc" id="L61">    private String psCompanyId = &quot;&quot;;</span>
+<span class="nc" id="L62">    private String psCategoryId = &quot;&quot;;</span>
+    private boolean pbScopeLocked;
+
+    @FXML
+    private AnchorPane AnchorMain, apBrowse;
+    @FXML
+    private ComboBox&lt;String&gt; cmbReport;
+    @FXML
+    private DatePicker dpDateFrom, dpDateTo;
+    @FXML
+    private TextField tfSearchIndustry, tfSearchCategory, tfSearchBranch, tfSearchSupplier, tfSearchOrderNo;
+    @FXML
+    private Label lblSource, lblDescription;
+    @FXML
+    private Button btnPrint, btnClose;
+
+    @Override
+    public void setGRider(GRiderCAS foValue) {
+<span class="nc" id="L80">        oApp = foValue;</span>
+<span class="nc" id="L81">    }</span>
+
+    @Override
+    public void setIndustryID(String fsValue) {
+<span class="nc bnc" id="L85" title="All 2 branches missed.">        psIndustryId = fsValue == null ? &quot;&quot; : fsValue;</span>
+<span class="nc" id="L86">    }</span>
+
+    @Override
+    public void setCompanyID(String fsValue) {
+<span class="nc bnc" id="L90" title="All 2 branches missed.">        psCompanyId = fsValue == null ? &quot;&quot; : fsValue;</span>
+<span class="nc" id="L91">    }</span>
+
+    @Override
+    public void setCategoryID(String fsValue) {
+<span class="nc bnc" id="L95" title="All 2 branches missed.">        psCategoryId = fsValue == null ? &quot;&quot; : fsValue;</span>
+<span class="nc" id="L96">    }</span>
+
+    @Override
+    public void setOnClose(Runnable foOnClose) {
+<span class="nc" id="L100">        poOnClose = foOnClose;</span>
+<span class="nc" id="L101">    }</span>
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+<span class="nc" id="L105">        cmbReport.setItems(FXCollections.observableArrayList(CHOICES));</span>
+<span class="nc" id="L106">        cmbReport.valueProperty().addListener((obs, oldValue, newValue) -&gt; lblDescription.setText(description(newValue)));</span>
+<span class="nc" id="L107">        cmbReport.getSelectionModel().select(REGISTER);</span>
+<span class="nc" id="L108">        dateFormat(dpDateFrom, dpDateTo);</span>
+<span class="nc" id="L109">        ScreenShortcuts.on(AnchorMain).add(btnPrint, &quot;Shortcut+P&quot;);</span>
+
+<span class="nc" id="L111">        Platform.runLater(() -&gt; {</span>
+            try {
+<span class="nc" id="L113">                LocalDate ldToday = toLocalDate(oApp.getServerDate());</span>
+<span class="nc" id="L114">                dpDateFrom.setValue(ldToday.withDayOfMonth(1));</span>
+<span class="nc" id="L115">                dpDateTo.setValue(ldToday);</span>
+<span class="nc" id="L116">                ScreenFooter.showCompany(lblSource, oApp, psCompanyId);</span>
+<span class="nc bnc" id="L117" title="All 2 branches missed.">                if (isScoped(psIndustryId)) {</span>
+<span class="nc" id="L118">                    pbScopeLocked = true;</span>
+<span class="nc" id="L119">                    tfSearchIndustry.setText(lookup(&quot;SELECT sDescript FROM Industry WHERE sIndstCdx = &quot; + SQLUtil.toSQL(psIndustryId)));</span>
+<span class="nc" id="L120">                    tfSearchCategory.setText(lookup(&quot;SELECT sDescript FROM Category WHERE sCategrCd = &quot; + SQLUtil.toSQL(psCategoryId)));</span>
+<span class="nc" id="L121">                    tfSearchBranch.setText(oApp.getBranchName());</span>
+<span class="nc" id="L122">                    tfSearchIndustry.setDisable(true);</span>
+<span class="nc" id="L123">                    tfSearchCategory.setDisable(true);</span>
+<span class="nc" id="L124">                    tfSearchBranch.setDisable(true);</span>
+                }
+<span class="nc" id="L126">            } catch (SQLException ex) {</span>
+<span class="nc" id="L127">                Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L128">                ShowMessageFX.Error(null, pxeModuleName, MiscUtil.getException(ex));</span>
+<span class="nc" id="L129">            }</span>
+<span class="nc" id="L130">        });</span>
+
+        //user access: hide the buttons of the actions this user may not use (keys as in PurchaseOrderScreens)
+<span class="nc" id="L133">        ScreenAccess.of(oApp, this)</span>
+<span class="nc" id="L134">                .action(&quot;PRINT&quot;, btnPrint)</span>
+<span class="nc" id="L135">                .apply();</span>
+<span class="nc" id="L136">    }</span>
+
+    /** As the quotation reports: the main and general industries see every industry. */
+    static boolean isScoped(String fsIndustryId) {
+<span class="fc bfc" id="L140" title="All 2 branches covered.">        return !fsIndustryId.equals(System.getProperty(&quot;sys.main.industry&quot;))</span>
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                &amp;&amp; !fsIndustryId.equals(System.getProperty(&quot;sys.general.industry&quot;));</span>
+    }
+
+    /** The summary grouping of a choice; null for the register and the lines. */
+    static POCancellationReports.GroupBy groupOf(String fsChoice) {
+<span class="fc bfc" id="L146" title="All 4 branches covered.">        if (fsChoice == null || !fsChoice.startsWith(BY)) {</span>
+<span class="fc" id="L147">            return null;</span>
+        }
+<span class="fc" id="L149">        String lsGroup = fsChoice.substring(BY.length()).toUpperCase();</span>
+<span class="fc" id="L150">        return POCancellationReports.GroupBy.valueOf(lsGroup);</span>
+    }
+
+    static String description(String fsChoice) {
+<span class="pc bpc" id="L154" title="1 of 2 branches missed.">        if (LINES.equals(fsChoice)) {</span>
+<span class="nc" id="L155">            return &quot;The lines of confirmed cancellations of the period: PO, item, cancelled quantity, the PO line's&quot;</span>
+                    + &quot; price and the amount.&quot;;
+        }
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        if (groupOf(fsChoice) != null) {</span>
+<span class="fc" id="L159">            return &quot;The cancelled quantity and amount of confirmed cancellations of the period, per &quot;</span>
+<span class="fc" id="L160">                    + groupOf(fsChoice).getHeading().toLowerCase().replace(&quot;po no&quot;, &quot;PO&quot;) + &quot;, with the total.&quot;;</span>
+        }
+<span class="nc" id="L162">        return &quot;One row per cancellation of the period, every status, with its total and reason.&quot;;</span>
+    }
+
+    @FXML
+    private void cmdButton_Click(ActionEvent event) {
+<span class="nc" id="L167">        String lsButton = ((Button) event.getSource()).getId();</span>
+<span class="nc bnc" id="L168" title="All 3 branches missed.">        switch (lsButton) {</span>
+            case &quot;btnPrint&quot;:
+<span class="nc" id="L170">                showReport();</span>
+<span class="nc" id="L171">                break;</span>
+            case &quot;btnClose&quot;:
+<span class="nc bnc" id="L173" title="All 2 branches missed.">                if (ShowMessageFX.YesNo(null, &quot;Close Tab&quot;, &quot;Are you sure you want to close this Tab?&quot;)) {</span>
+<span class="nc bnc" id="L174" title="All 2 branches missed.">                    if (poOnClose != null) {</span>
+<span class="nc" id="L175">                        poOnClose.run();</span>
+<span class="nc bnc" id="L176" title="All 2 branches missed.">                    } else if (AnchorMain.getScene() != null) {</span>
+<span class="nc" id="L177">                        ((javafx.stage.Stage) AnchorMain.getScene().getWindow()).close();</span>
+                    }
+                }
+                break;
+            default:
+<span class="nc" id="L182">                ShowMessageFX.Warning(null, pxeModuleName, &quot;Button with name &quot; + lsButton + &quot; not registered.&quot;);</span>
+                break;
+        }
+<span class="nc" id="L185">    }</span>
+
+    private void showReport() {
+<span class="nc bnc" id="L188" title="All 4 branches missed.">        if (dpDateFrom.getValue() == null || dpDateTo.getValue() == null) {</span>
+<span class="nc" id="L189">            ShowMessageFX.Warning(null, pxeModuleName, &quot;Please set the date range.&quot;);</span>
+<span class="nc" id="L190">            return;</span>
+        }
+<span class="nc bnc" id="L192" title="All 2 branches missed.">        if (dpDateFrom.getValue().isAfter(dpDateTo.getValue())) {</span>
+<span class="nc" id="L193">            ShowMessageFX.Warning(null, pxeModuleName, &quot;The 'From' date cannot be after the 'To' date.&quot;);</span>
+<span class="nc" id="L194">            return;</span>
+        }
+<span class="nc" id="L196">        String lsFrom = dpDateFrom.getValue().toString();</span>
+<span class="nc" id="L197">        String lsTo = dpDateTo.getValue().toString();</span>
+<span class="nc" id="L198">        POCancellationReports.Filter loFilter = new POCancellationReports.Filter(lsFrom, lsTo)</span>
+<span class="nc" id="L199">                .supplier(tfSearchSupplier.getText())</span>
+<span class="nc" id="L200">                .orderNo(tfSearchOrderNo.getText());</span>
+<span class="nc bnc" id="L201" title="All 2 branches missed.">        if (pbScopeLocked) {</span>
+<span class="nc" id="L202">            loFilter.scope(psIndustryId, psCategoryId, oApp.getBranchCode());</span>
+        } else {
+<span class="nc" id="L204">            loFilter.names(tfSearchIndustry.getText(), tfSearchCategory.getText(), tfSearchBranch.getText());</span>
+        }
+<span class="nc" id="L206">        String lsChoice = cmbReport.getValue();</span>
+<span class="nc" id="L207">        String lsCompany = lblSource.getText();</span>
+<span class="nc" id="L208">        String lsSubtitle = subtitle(lsFrom, lsTo);</span>
+        try {
+            JasperPrint loPrint;
+            int lnRows;
+<span class="nc" id="L212">            POCancellationReports.GroupBy loGroup = groupOf(lsChoice);</span>
+<span class="nc bnc" id="L213" title="All 2 branches missed.">            if (loGroup != null) {</span>
+<span class="nc" id="L214">                List&lt;POCancellationReports.SummaryLine&gt; laRows = POCancellationReports.summary(oApp, loFilter, loGroup);</span>
+<span class="nc" id="L215">                lnRows = laRows.size();</span>
+<span class="nc" id="L216">                loPrint = POCancellationReports.fillSummary(lsCompany, lsSubtitle, loGroup, laRows);</span>
+<span class="nc bnc" id="L217" title="All 2 branches missed.">            } else if (LINES.equals(lsChoice)) {</span>
+<span class="nc" id="L218">                List&lt;POCancellationReports.CancelledLine&gt; laRows = POCancellationReports.cancelledLines(oApp, loFilter);</span>
+<span class="nc" id="L219">                lnRows = laRows.size();</span>
+<span class="nc" id="L220">                loPrint = POCancellationReports.fillCancelledLines(lsCompany, lsSubtitle, laRows);</span>
+<span class="nc" id="L221">            } else {</span>
+<span class="nc" id="L222">                List&lt;POCancellationReports.RegisterLine&gt; laRows = POCancellationReports.register(oApp, loFilter);</span>
+<span class="nc" id="L223">                lnRows = laRows.size();</span>
+<span class="nc" id="L224">                loPrint = POCancellationReports.fillRegister(lsCompany, lsSubtitle, laRows);</span>
+            }
+<span class="nc bnc" id="L226" title="All 2 branches missed.">            if (lnRows == 0) {</span>
+<span class="nc" id="L227">                ShowMessageFX.Information(null, pxeModuleName, &quot;No record found.&quot;);</span>
+<span class="nc" id="L228">                return;</span>
+            }
+<span class="nc" id="L230">            SwingUtilities.invokeLater(() -&gt; JasperViewer.viewReport(loPrint, false));</span>
+<span class="nc" id="L231">        } catch (SQLException | JRException ex) {</span>
+<span class="nc" id="L232">            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);</span>
+<span class="nc" id="L233">            ShowMessageFX.Error(null, pxeModuleName, MiscUtil.getException(ex));</span>
+<span class="nc" id="L234">        }</span>
+<span class="nc" id="L235">    }</span>
+
+    private String subtitle(String fsFrom, String fsTo) {
+<span class="nc" id="L238">        DateTimeFormatter loOut = DateTimeFormatter.ofPattern(&quot;MMMM d, yyyy&quot;);</span>
+<span class="nc" id="L239">        StringBuilder loText = new StringBuilder(&quot;Cancellations dated &quot;)</span>
+<span class="nc" id="L240">                .append(LocalDate.parse(fsFrom).format(loOut)).append(&quot; - &quot;)</span>
+<span class="nc" id="L241">                .append(LocalDate.parse(fsTo).format(loOut));</span>
+<span class="nc" id="L242">        filter(loText, &quot;Industry&quot;, tfSearchIndustry.getText());</span>
+<span class="nc" id="L243">        filter(loText, &quot;Category&quot;, tfSearchCategory.getText());</span>
+<span class="nc" id="L244">        filter(loText, &quot;Branch&quot;, tfSearchBranch.getText());</span>
+<span class="nc" id="L245">        filter(loText, &quot;Supplier&quot;, tfSearchSupplier.getText());</span>
+<span class="nc" id="L246">        filter(loText, &quot;PO No&quot;, tfSearchOrderNo.getText());</span>
+<span class="nc" id="L247">        return loText.toString();</span>
+    }
+
+    private static void filter(StringBuilder foText, String fsName, String fsValue) {
+<span class="nc bnc" id="L251" title="All 4 branches missed.">        if (fsValue != null &amp;&amp; !fsValue.trim().isEmpty()) {</span>
+<span class="nc" id="L252">            foText.append(&quot;; &quot;).append(fsName).append(&quot;: &quot;).append(fsValue.trim());</span>
+        }
+<span class="nc" id="L254">    }</span>
+
+    private String lookup(String fsSQL) throws SQLException {
+<span class="nc" id="L257">        ResultSet loRS = oApp.executeQuery(fsSQL);</span>
+<span class="nc bnc" id="L258" title="All 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L259">            throw new SQLException(&quot;Unable to load the report filters.&quot;);</span>
+        }
+        try {
+<span class="nc bnc" id="L262" title="All 2 branches missed.">            return loRS.next() ? loRS.getString(1) : &quot;&quot;;</span>
+        } finally {
+<span class="nc" id="L264">            MiscUtil.close(loRS);</span>
+        }
+    }
+
+    private static void dateFormat(DatePicker... faPickers) {
+<span class="nc" id="L269">        DateTimeFormatter loFormat = DateTimeFormatter.ofPattern(&quot;MM/dd/yyyy&quot;);</span>
+<span class="nc bnc" id="L270" title="All 2 branches missed.">        for (DatePicker loPicker : faPickers) {</span>
+<span class="nc" id="L271">            loPicker.setConverter(new StringConverter&lt;LocalDate&gt;() {</span>
+                @Override
+                public String toString(LocalDate fdValue) {
+<span class="nc bnc" id="L274" title="All 2 branches missed.">                    return fdValue == null ? &quot;&quot; : loFormat.format(fdValue);</span>
+                }
+
+                @Override
+                public LocalDate fromString(String fsValue) {
+<span class="nc bnc" id="L279" title="All 4 branches missed.">                    return fsValue == null || fsValue.trim().isEmpty() ? null : LocalDate.parse(fsValue.trim(), loFormat);</span>
+                }
+            });
+        }
+<span class="nc" id="L283">    }</span>
+
+    private static LocalDate toLocalDate(java.util.Date fdValue) {
+<span class="nc bnc" id="L286" title="All 2 branches missed.">        if (fdValue instanceof java.sql.Date) {</span>
+<span class="nc" id="L287">            return ((java.sql.Date) fdValue).toLocalDate();</span>
+        }
+<span class="nc" id="L289">        return fdValue.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

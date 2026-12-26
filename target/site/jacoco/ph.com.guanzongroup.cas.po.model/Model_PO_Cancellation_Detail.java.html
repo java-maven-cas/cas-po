@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Model_PO_Cancellation_Detail.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.model</a> &gt; <span class="el_source">Model_PO_Cancellation_Detail.java</span></div><h1>Model_PO_Cancellation_Detail.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.model;
+
+import java.sql.SQLException;
+import java.util.Date;
+import ph.com.guanzongroup.appdriver.agent.services.Model;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.cas.invx.model.Model_Inv_Master;
+import ph.com.guanzongroup.cas.invx.model.Model_Inventory;
+import ph.com.guanzongroup.cas.invx.services.InvModels;
+import ph.com.guanzongroup.cas.po.services.PurchaseOrderModels;
+import org.json.simple.JSONObject;
+
+/**
+ *
+ * @author maynevval 08-09-2025
+ */
+<span class="nc" id="L19">public class Model_PO_Cancellation_Detail extends Model {</span>
+
+    //poPurchaseOrder/poInventory/poInventoryMaster are intentionally NOT constructed in
+    //initialize() - see their accessors below, which build them lazily on first access so
+    //opening this record never touches those tables.
+    Model_PO_Detail poPurchaseOrder;
+    Model_Inventory poInventory;
+    Model_Inv_Master poInventoryMaster;
+
+    @Override
+    public void initialize() {
+        try {
+<span class="nc" id="L31">            poEntity = MiscUtil.xml2ResultSet(System.getProperty(&quot;sys.default.path.metadata&quot;) + XML, getTable());</span>
+
+<span class="nc" id="L33">            poEntity.last();</span>
+<span class="nc" id="L34">            poEntity.moveToInsertRow();</span>
+
+<span class="nc" id="L36">            MiscUtil.initRowSet(poEntity);</span>
+
+<span class="nc" id="L38">            poEntity.insertRow();</span>
+<span class="nc" id="L39">            poEntity.moveToCurrentRow();</span>
+
+<span class="nc" id="L41">            poEntity.absolute(1);</span>
+
+<span class="nc" id="L43">            poEntity.updateObject(&quot;nEntryNox&quot;, 1);</span>
+<span class="nc" id="L44">            poEntity.updateNull(&quot;sOrderNox&quot;);</span>
+<span class="nc" id="L45">            poEntity.updateDouble(&quot;nQuantity&quot;, 0.00d);</span>
+<span class="nc" id="L46">            poEntity.updateDouble(&quot;nUnitPrce&quot;, 0.00d);</span>
+<span class="nc" id="L47">            poEntity.updateObject(&quot;dModified&quot;, poGRider.getServerDate());</span>
+
+<span class="nc" id="L49">            ID = poEntity.getMetaData().getColumnLabel(1);</span>
+<span class="nc" id="L50">            ID2 = poEntity.getMetaData().getColumnLabel(2);</span>
+
+<span class="nc" id="L52">            pnEditMode = EditMode.UNKNOWN;</span>
+<span class="nc" id="L53">        } catch (SQLException e) {</span>
+<span class="nc" id="L54">            logwrapr.severe(e.getMessage());</span>
+<span class="nc" id="L55">            System.exit(1);</span>
+<span class="nc" id="L56">        }</span>
+<span class="nc" id="L57">    }</span>
+    //Getter &amp; Setter 
+    //sTransNox
+    //nEntryNox*
+    //sOrderNox*
+    //sStockIDx*
+    //nQuantity*
+    //nUnitPrce*
+    //dModified*
+
+    //sTransNox
+    public JSONObject setTransactionNo(String transactionNo) {
+<span class="nc" id="L69">        return setValue(&quot;sTransNox&quot;, transactionNo);</span>
+    }
+
+    public String getTransactionNo() {
+<span class="nc" id="L73">        return (String) getValue(&quot;sTransNox&quot;);</span>
+    }
+
+    //nEntryNox
+    public JSONObject setEntryNo(int entryNo) {
+<span class="nc" id="L78">        return setValue(&quot;nEntryNox&quot;, entryNo);</span>
+    }
+
+    public int getEntryNo() {
+<span class="nc" id="L82">        return (int) getValue(&quot;nEntryNox&quot;);</span>
+    }
+
+    //sOrderNox
+    public JSONObject setOrderNo(String orderNo) {
+<span class="nc" id="L87">        return setValue(&quot;sOrderNox&quot;, orderNo);</span>
+    }
+
+    public String getOrderNo() {
+<span class="nc" id="L91">        return (String) getValue(&quot;sOrderNox&quot;);</span>
+    }
+
+    //sStockIDx
+    public JSONObject setStockId(String stockId) {
+<span class="nc" id="L96">        return setValue(&quot;sStockIDx&quot;, stockId);</span>
+    }
+
+    public String getStockId() {
+<span class="nc" id="L100">        return (String) getValue(&quot;sStockIDx&quot;);</span>
+    }
+
+    //nQuantity
+    public JSONObject setQuantity(Double quantity) {
+<span class="nc" id="L105">        return setValue(&quot;nQuantity&quot;, quantity);</span>
+    }
+
+    public Double getQuantity() {
+<span class="nc" id="L109">        return Double.valueOf(getValue(&quot;nQuantity&quot;).toString());</span>
+    }
+
+    //nUnitPrce
+    public JSONObject setUnitPrice(Double unitPrice) {
+<span class="nc" id="L114">        return setValue(&quot;nUnitPrce&quot;, unitPrice);</span>
+    }
+
+    public Double getUnitPrice() {
+<span class="nc" id="L118">        return Double.valueOf(getValue(&quot;nUnitPrce&quot;).toString());</span>
+    }
+
+    //dModified
+    public JSONObject setModifiedDate(Date modifiedDate) {
+<span class="nc" id="L123">        return setValue(&quot;dModified&quot;, modifiedDate);</span>
+    }
+
+    public Date getModifiedDate() {
+<span class="nc" id="L127">        return (Date) getValue(&quot;dModified&quot;);</span>
+    }
+
+    @Override
+    public String getNextCode() {
+<span class="nc" id="L132">        return &quot;&quot;;</span>
+    }
+
+    public Model_Inventory Inventory() throws GuanzonException, SQLException {
+<span class="nc bnc" id="L136" title="All 2 branches missed.">        if (poInventory == null) {</span>
+<span class="nc" id="L137">            poInventory = new InvModels(poGRider).Inventory();</span>
+        }
+        
+<span class="nc bnc" id="L140" title="All 2 branches missed.">        String id = (String) (getValue(&quot;sStockIDx&quot;) == null ? &quot;&quot; : getValue(&quot;sStockIDx&quot;));</span>
+
+<span class="nc bnc" id="L142" title="All 2 branches missed.">        if (!&quot;&quot;.equals(id)) {</span>
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            if (poInventory.getEditMode() == EditMode.READY</span>
+<span class="nc bnc" id="L144" title="All 2 branches missed.">                    &amp;&amp; poInventory.getStockId().equals(id)) {</span>
+<span class="nc" id="L145">                return poInventory;</span>
+            } else {
+
+<span class="nc" id="L148">                poJSON = poInventory.openRecord(id);</span>
+<span class="nc bnc" id="L149" title="All 2 branches missed.">                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L150">                    return poInventory;</span>
+                } else {
+<span class="nc" id="L152">                    poInventory.initialize();</span>
+<span class="nc" id="L153">                    return poInventory;</span>
+                }
+
+            }
+        } else {
+<span class="nc" id="L158">            poInventory.initialize();</span>
+<span class="nc" id="L159">            return poInventory;</span>
+        }
+    }
+
+    public Model_Inv_Master InventoryMaster() throws GuanzonException, SQLException {
+<span class="nc bnc" id="L164" title="All 2 branches missed.">        if (poInventoryMaster == null) {</span>
+<span class="nc" id="L165">            poInventoryMaster = new InvModels(poGRider).InventoryMaster();</span>
+        }
+        
+<span class="nc bnc" id="L168" title="All 2 branches missed.">        String id = (String) (getValue(&quot;sStockIDx&quot;) == null ? &quot;&quot; : getValue(&quot;sStockIDx&quot;));</span>
+
+<span class="nc bnc" id="L170" title="All 2 branches missed.">        if (!&quot;&quot;.equals(id)) {</span>
+<span class="nc bnc" id="L171" title="All 2 branches missed.">            if (poInventoryMaster.getEditMode() == EditMode.READY</span>
+<span class="nc bnc" id="L172" title="All 2 branches missed.">                    &amp;&amp; poInventoryMaster.getStockId().equals(id)) {</span>
+<span class="nc" id="L173">                return poInventoryMaster;</span>
+            } else {
+<span class="nc" id="L175">                poJSON = poInventoryMaster.openRecord(id, poGRider.getBranchCode());</span>
+
+<span class="nc bnc" id="L177" title="All 2 branches missed.">                if (&quot;success&quot;.equals((String) poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L178">                    return poInventoryMaster;</span>
+                } else {
+<span class="nc" id="L180">                    poInventoryMaster.initialize();</span>
+<span class="nc" id="L181">                    return poInventoryMaster;</span>
+                }
+            }
+        } else {
+<span class="nc" id="L185">            poInventoryMaster.initialize();</span>
+<span class="nc" id="L186">            return poInventoryMaster;</span>
+        }
+    }
+
+    public Model_PO_Detail PurchaseOrderDetail() throws SQLException, GuanzonException {
+<span class="nc bnc" id="L191" title="All 2 branches missed.">        if (poPurchaseOrder == null) {</span>
+<span class="nc" id="L192">            poPurchaseOrder = new PurchaseOrderModels(poGRider).PurchaseOrderDetails();</span>
+        }
+        
+<span class="nc bnc" id="L195" title="All 4 branches missed.">        if (!&quot;&quot;.equals(getValue(&quot;sOrderNox&quot;)) &amp;&amp; !&quot;&quot;.equals(getValue(&quot;sStockIDx&quot;))) {</span>
+<span class="nc bnc" id="L196" title="All 2 branches missed.">            if (this.poPurchaseOrder.getEditMode() == 1 &amp;&amp; this.poPurchaseOrder</span>
+<span class="nc bnc" id="L197" title="All 2 branches missed.">                    .getTransactionNo().equals(getValue(&quot;sOrderNox&quot;))</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">                    &amp;&amp; this.poPurchaseOrder.getEditMode() == 1 &amp;&amp; this.poPurchaseOrder</span>
+<span class="nc bnc" id="L199" title="All 2 branches missed.">                    .getStockID().equals(getValue(&quot;sStockIDx&quot;))) {</span>
+<span class="nc" id="L200">                return this.poPurchaseOrder;</span>
+            }
+<span class="nc" id="L202">            this.poJSON = this.poPurchaseOrder.openRecordByReference((String) getValue(&quot;sOrderNox&quot;),</span>
+<span class="nc" id="L203">                    (String) getValue(&quot;sStockIDx&quot;));</span>
+<span class="nc bnc" id="L204" title="All 2 branches missed.">            if (&quot;success&quot;.equals(this.poJSON.get(&quot;result&quot;))) {</span>
+<span class="nc" id="L205">                return this.poPurchaseOrder;</span>
+            }
+<span class="nc" id="L207">            this.poPurchaseOrder.initialize();</span>
+<span class="nc" id="L208">            return this.poPurchaseOrder;</span>
+        }
+<span class="nc" id="L210">        poPurchaseOrder.initialize();</span>
+<span class="nc" id="L211">        return this.poPurchaseOrder;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

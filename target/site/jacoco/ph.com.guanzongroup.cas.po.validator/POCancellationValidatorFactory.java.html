@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationValidatorFactory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.validator</a> &gt; <span class="el_source">POCancellationValidatorFactory.java</span></div><h1>POCancellationValidatorFactory.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.validator;
+
+import ph.com.guanzongroup.appdriver.iface.GValidator;
+
+<span class="nc" id="L5">public class POCancellationValidatorFactory {</span>
+
+    public static GValidator make(String industryId) {
+<span class="fc bfc" id="L8" title="All 3 branches covered.">        switch (industryId) {</span>
+            case &quot;07&quot;: //Guanzon Services Office
+            case &quot;08&quot;: //Main Office
+            case &quot;09&quot;: //General Purchases
+            case &quot;10&quot;: //Engineering
+<span class="fc" id="L13">                return new POCancellation_General();</span>
+            case &quot;00&quot;: //Mobile Phone
+            case &quot;01&quot;: //Motorcycle
+            case &quot;02&quot;: //Vehicle
+            case &quot;05&quot;:
+            case &quot;06&quot;:
+            case &quot;03&quot;: //Monarch
+            case &quot;04&quot;: //Los Pedritos
+            case &quot;11&quot;: //Appliances
+<span class="fc" id="L22">                return new POCancellationValidator();</span>
+            default: //cas-purchasing returned null (NullPointerException later)
+<span class="fc" id="L24">                return new POCancellation_General();</span>
+        }
+        
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

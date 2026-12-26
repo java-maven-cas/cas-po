@@ -9,15 +9,16 @@ import java.sql.SQLException;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
-import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
-import ph.com.guanzongroup.cas.cashflow.Payee;
-import ph.com.guanzongroup.cas.cashflow.services.CashflowControllers;
+import ph.com.guanzongroup.cas.po.hook.PaymentRequestWriter;
+import ph.com.guanzongroup.cas.po.hook.PaymentRequestWriters;
+import ph.com.guanzongroup.cas.fund.controller.Payee;
+import ph.com.guanzongroup.cas.fund.services.FundControllers;
 
 /**
  * Payment request (PRF) for a PO's advance payment, created when the PO is
@@ -28,6 +29,10 @@ import ph.com.guanzongroup.cas.cashflow.services.CashflowControllers;
  * <li>{@link #save()} saves it (with the PO's attachments) inside it.</li>
  * </ul>
  *
+ * The payment request itself is written by the registered
+ * {@link PaymentRequestWriter} (PaymentRequest is still in cas-cashflow; cas-app
+ * holds the bridge).
+ *
  * Advance = net total x rate% + fixed amount (4 decimals).
  */
 public class PurchaseOrderAdvancePayment {
@@ -37,15 +42,23 @@ public class PurchaseOrderAdvancePayment {
 
     private final PurchaseOrder poPO;
     private final GRiderCAS poGRider;
-    private final Supplier<CashflowControllers> poCashflow;
+    private final Supplier<FundControllers> poCashflow;
+    private final Supplier<PaymentRequestWriter> poWriter;
 
-    private CashflowControllers poPaymentRequest;
+    private PaymentRequestWriter.PreparedRequest poPaymentRequest;
     private String psPayeeId;
 
-    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier<CashflowControllers> foCashflow) {
+    /** The payee search uses cas-fund; the payment request, the registered {@link PaymentRequestWriter}. */
+    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier<FundControllers> foCashflow) {
+        this(foPO, foGRider, foCashflow, PaymentRequestWriters::registered);
+    }
+
+    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier<FundControllers> foCashflow,
+            Supplier<PaymentRequestWriter> foWriter) {
         poPO = foPO;
         poGRider = foGRider;
         poCashflow = foCashflow;
+        poWriter = foWriter;
     }
 
     /** Whether the PO asks for an advance payment with a rate or an amount. */
@@ -81,7 +94,13 @@ public class PurchaseOrderAdvancePayment {
         return psPayeeId;
     }
 
-    /** Builds the payment request when the PO needs one (nothing to do otherwise). */
+    /**
+     * Builds the payment request when the PO needs one (nothing to do
+     * otherwise), through the registered {@link PaymentRequestWriter} (cas-app's
+     * bridge to cas-cashflow). Same values as before: the PO's date, branch,
+     * remarks, industry, company, source, the supplier's payee, the advance as
+     * total and as the one detail line, status confirmed.
+     */
     public JSONObject prepare() {
         poPaymentRequest = null;
         if (!isRequired()) {
@@ -89,44 +108,29 @@ public class PurchaseOrderAdvancePayment {
         }
 
         try {
-            Model_PO_Master loMaster = poPO.Master();
-            CashflowControllers loCashflow = new CashflowControllers(poGRider, null);
-            loCashflow.PaymentRequest().InitTransaction();
-            loCashflow.PaymentRequest().NewTransaction();
+            PaymentRequestWriter loWriter = poWriter.get();
+            if (loWriter == null) {
+                return error("Unable to create the advance payment request: no payment request writer is registered"
+                        + " (cas-app's cashflow bridge is missing).");
+            }
 
+            Model_PO_Master loMaster = poPO.Master();
             searchPayee(loMaster.getSupplierID());
 
-            double lnAdvance = getAmount().doubleValue();
+            PaymentRequestWriter.AdvancePayment loPayment = new PaymentRequestWriter.AdvancePayment(
+                    loMaster.getTransactionDate(),
+                    loMaster.getDestinationID(),
+                    poGRider.isMainOffice() || poGRider.isWarehouse() ? poGRider.getDepartment() : null,
+                    loMaster.getRemarks(),
+                    loMaster.getIndustryID(),
+                    loMaster.getCompanyID(),
+                    poPO.getSourceCode(),
+                    loMaster.getTransactionNo(),
+                    psPayeeId,
+                    getAmount().doubleValue(),
+                    PurchaseOrderStatus.CONFIRMED);
 
-            loCashflow.PaymentRequest().Master().setTransactionDate(loMaster.getTransactionDate());
-            loCashflow.PaymentRequest().Master().setBranchCode(loMaster.getDestinationID());
-            if (poGRider.isMainOffice() || poGRider.isWarehouse()) {
-                loCashflow.PaymentRequest().Master().setDepartmentID(poGRider.getDepartment());
-            }
-            loCashflow.PaymentRequest().Master().setRemarks(loMaster.getRemarks());
-            loCashflow.PaymentRequest().Master().setIndustryID(loMaster.getIndustryID());
-            loCashflow.PaymentRequest().Master().setCompanyID(loMaster.getCompanyID());
-            loCashflow.PaymentRequest().Master().setSourceCode(poPO.getSourceCode());
-            loCashflow.PaymentRequest().Master().setSourceNo(loMaster.getTransactionNo());
-            loCashflow.PaymentRequest().Master().setPayeeID(psPayeeId);
-            loCashflow.PaymentRequest().Master().setEntryNo(1);
-            loCashflow.PaymentRequest().Master().setSeriesNo(loCashflow.PaymentRequest().getSeriesNoByBranch());
-            loCashflow.PaymentRequest().Master().setTranTotal(lnAdvance);
-            loCashflow.PaymentRequest().Master().setNetTotal(lnAdvance);
-            loCashflow.PaymentRequest().Master().setTransactionStatus(PurchaseOrderStatus.CONFIRMED);
-
-            loCashflow.PaymentRequest().Detail(0).setEntryNo(1);
-            loCashflow.PaymentRequest().Detail(0).setParticularID(PurchaseOrderStaticData.default_empty_string);
-            loCashflow.PaymentRequest().Detail(0).setAmount(lnAdvance);
-            loCashflow.PaymentRequest().Detail(0).setDiscount(PurchaseOrderStaticData.default_value_double);
-            loCashflow.PaymentRequest().Detail(0).setAddDiscount(PurchaseOrderStaticData.default_value_double);
-            loCashflow.PaymentRequest().Detail(0).setVatable(PurchaseOrderStaticData.default_value_string);
-            loCashflow.PaymentRequest().Detail(0).setWithHoldingTax(PurchaseOrderStaticData.default_value_double);
-            loCashflow.PaymentRequest().Detail(0).setPRFRemarks(loMaster.getRemarks());
-            loCashflow.PaymentRequest().Detail(0).isReverse(true);
-            loCashflow.PaymentRequest().AddDetail();
-
-            poPaymentRequest = loCashflow;
+            poPaymentRequest = loWriter.prepare(poGRider, loPayment);
             return success();
         } catch (Exception ex) {
             LOG.log(Level.SEVERE, "Unable to prepare the payment request", ex);
@@ -140,11 +144,9 @@ public class PurchaseOrderAdvancePayment {
             return success();
         }
         try {
-            poPaymentRequest.PaymentRequest().loadPOAttachment(poPO.Master().getTransactionNo());
-            poPaymentRequest.PaymentRequest().setWithParent(true);
-            JSONObject loJSON = poPaymentRequest.PaymentRequest().SaveTransaction();
-            if ("error".equals((String) loJSON.get("result"))) {
-                return loJSON;
+            JSONObject loJSON = poPaymentRequest.save();
+            if (loJSON == null || "error".equals((String) loJSON.get("result"))) {
+                return loJSON == null ? error("The payment request gave no result.") : loJSON;
             }
             return success();
         } catch (Exception ex) {

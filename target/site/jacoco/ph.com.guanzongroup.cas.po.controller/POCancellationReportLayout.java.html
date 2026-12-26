@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationReportLayout.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">POCancellationReportLayout.java</span></div><h1>POCancellationReportLayout.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.engine.design.JRDesignBand;
+import net.sf.jasperreports.engine.design.JRDesignExpression;
+import net.sf.jasperreports.engine.design.JRDesignField;
+import net.sf.jasperreports.engine.design.JRDesignParameter;
+import net.sf.jasperreports.engine.design.JRDesignSection;
+import net.sf.jasperreports.engine.design.JRDesignStaticText;
+import net.sf.jasperreports.engine.design.JRDesignTextField;
+import net.sf.jasperreports.engine.design.JasperDesign;
+import net.sf.jasperreports.engine.type.HorizontalTextAlignEnum;
+import net.sf.jasperreports.engine.type.OrientationEnum;
+import net.sf.jasperreports.engine.type.TextAdjustEnum;
+import net.sf.jasperreports.engine.type.WhenNoDataTypeEnum;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+
+/**
+ * WI-0024 slice 4: the layout helpers of the PO cancellation printout and
+ * reports (as the quotation reports of cas-poqt, whose helpers are not
+ * public). Layouts are built in code, so no report file has to be deployed.
+ */
+public final class POCancellationReportLayout {
+
+    private POCancellationReportLayout() {
+    }
+
+    /** A report column: bean property, heading, width (points), value type. */
+    public static final class Column {
+
+        final String property;
+        final String heading;
+        final int width;
+        final Class&lt;?&gt; type;
+
+<span class="fc" id="L49">        public Column(String fsProperty, String fsHeading, int fnWidth, Class&lt;?&gt; foType) {</span>
+<span class="fc" id="L50">            property = fsProperty;</span>
+<span class="fc" id="L51">            heading = fsHeading;</span>
+<span class="fc" id="L52">            width = fnWidth;</span>
+<span class="fc" id="L53">            type = foType;</span>
+<span class="fc" id="L54">        }</span>
+
+        public String getProperty() {
+<span class="fc" id="L57">            return property;</span>
+        }
+
+        public int getWidth() {
+<span class="fc" id="L61">            return width;</span>
+        }
+    }
+
+    /** Fills a tabular landscape A4 report: company, title, filters line, the columns, page numbers. */
+    public static JasperPrint fill(String fsTitle, String fsCompany, String fsSubtitle, Column[] faColumns, List&lt;?&gt; faRows)
+            throws JRException {
+<span class="fc" id="L68">        Map&lt;String, Object&gt; loParams = new HashMap&lt;&gt;();</span>
+<span class="fc" id="L69">        loParams.put(&quot;sCompanyName&quot;, text(fsCompany));</span>
+<span class="fc" id="L70">        loParams.put(&quot;sTitle&quot;, text(fsTitle));</span>
+<span class="fc" id="L71">        loParams.put(&quot;sSubtitle&quot;, text(fsSubtitle));</span>
+<span class="fc" id="L72">        return JasperFillManager.fillReport(JasperCompileManager.compileReport(design(faColumns)), loParams,</span>
+                new JRBeanCollectionDataSource(faRows));
+    }
+
+    static JasperDesign design(Column[] faColumns) throws JRException {
+<span class="fc" id="L77">        JasperDesign loDesign = new JasperDesign();</span>
+<span class="fc" id="L78">        loDesign.setName(&quot;POCancellationReport&quot;);</span>
+<span class="fc" id="L79">        loDesign.setOrientation(OrientationEnum.LANDSCAPE);</span>
+<span class="fc" id="L80">        loDesign.setPageWidth(842);</span>
+<span class="fc" id="L81">        loDesign.setPageHeight(595);</span>
+<span class="fc" id="L82">        loDesign.setLeftMargin(20);</span>
+<span class="fc" id="L83">        loDesign.setRightMargin(20);</span>
+<span class="fc" id="L84">        loDesign.setTopMargin(20);</span>
+<span class="fc" id="L85">        loDesign.setBottomMargin(20);</span>
+<span class="fc" id="L86">        loDesign.setColumnWidth(802);</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (String lsName : new String[]{&quot;sCompanyName&quot;, &quot;sTitle&quot;, &quot;sSubtitle&quot;}) {</span>
+<span class="fc" id="L88">            loDesign.addParameter(parameter(lsName, String.class));</span>
+        }
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        for (Column loColumn : faColumns) {</span>
+<span class="fc" id="L91">            JRDesignField loField = new JRDesignField();</span>
+<span class="fc" id="L92">            loField.setName(loColumn.property);</span>
+<span class="fc" id="L93">            loField.setValueClass(loColumn.type);</span>
+<span class="fc" id="L94">            loDesign.addField(loField);</span>
+        }
+
+<span class="fc" id="L97">        JRDesignBand loTitle = new JRDesignBand();</span>
+<span class="fc" id="L98">        loTitle.setHeight(54);</span>
+<span class="fc" id="L99">        loTitle.addElement(text(&quot;$P{sCompanyName}&quot;, 0, 0, 802, 16, 12, true, HorizontalTextAlignEnum.LEFT, null));</span>
+<span class="fc" id="L100">        loTitle.addElement(text(&quot;$P{sTitle}&quot;, 0, 17, 802, 16, 11, true, HorizontalTextAlignEnum.LEFT, null));</span>
+<span class="fc" id="L101">        loTitle.addElement(text(&quot;$P{sSubtitle}&quot;, 0, 34, 802, 14, 8, false, HorizontalTextAlignEnum.LEFT, null));</span>
+<span class="fc" id="L102">        loDesign.setTitle(loTitle);</span>
+
+<span class="fc" id="L104">        JRDesignBand loHeader = new JRDesignBand();</span>
+<span class="fc" id="L105">        loHeader.setHeight(16);</span>
+<span class="fc" id="L106">        JRDesignBand loDetail = new JRDesignBand();</span>
+<span class="fc" id="L107">        loDetail.setHeight(14);</span>
+<span class="fc" id="L108">        int lnX = 0;</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (Column loColumn : faColumns) {</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            HorizontalTextAlignEnum loAlign = Number.class.isAssignableFrom(loColumn.type)</span>
+<span class="fc" id="L111">                    ? HorizontalTextAlignEnum.RIGHT : HorizontalTextAlignEnum.LEFT;</span>
+<span class="fc" id="L112">            loHeader.addElement(label(loColumn.heading, lnX, 0, loColumn.width, 16, 8, true, loAlign));</span>
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            String lsPattern = Double.class.equals(loColumn.type) ? &quot;#,##0.00&quot; : null;</span>
+<span class="fc" id="L114">            loDetail.addElement(text(&quot;$F{&quot; + loColumn.property + &quot;}&quot;, lnX, 0, loColumn.width, 14, 8, false, loAlign, lsPattern));</span>
+<span class="fc" id="L115">            lnX += loColumn.width;</span>
+        }
+<span class="fc" id="L117">        loDesign.setColumnHeader(loHeader);</span>
+<span class="fc" id="L118">        ((JRDesignSection) loDesign.getDetailSection()).addBand(loDetail);</span>
+
+<span class="fc" id="L120">        JRDesignBand loFooter = new JRDesignBand();</span>
+<span class="fc" id="L121">        loFooter.setHeight(14);</span>
+<span class="fc" id="L122">        loFooter.addElement(text(&quot;\&quot;Page \&quot; + $V{PAGE_NUMBER}&quot;, 0, 0, 802, 14, 8, false, HorizontalTextAlignEnum.RIGHT, null));</span>
+<span class="fc" id="L123">        loDesign.setPageFooter(loFooter);</span>
+<span class="fc" id="L124">        loDesign.setWhenNoDataType(WhenNoDataTypeEnum.ALL_SECTIONS_NO_DETAIL);</span>
+<span class="fc" id="L125">        return loDesign;</span>
+    }
+
+    static JRDesignParameter parameter(String fsName, Class&lt;?&gt; foType) {
+<span class="fc" id="L129">        JRDesignParameter loParam = new JRDesignParameter();</span>
+<span class="fc" id="L130">        loParam.setName(fsName);</span>
+<span class="fc" id="L131">        loParam.setValueClass(foType);</span>
+<span class="fc" id="L132">        return loParam;</span>
+    }
+
+    static JRDesignStaticText label(String fsText, int fnX, int fnY, int fnWidth, int fnHeight, float fnFont,
+            boolean fbBold, HorizontalTextAlignEnum foAlign) {
+<span class="fc" id="L137">        JRDesignStaticText loLabel = new JRDesignStaticText();</span>
+<span class="fc" id="L138">        loLabel.setX(fnX);</span>
+<span class="fc" id="L139">        loLabel.setY(fnY);</span>
+<span class="fc" id="L140">        loLabel.setWidth(fnWidth);</span>
+<span class="fc" id="L141">        loLabel.setHeight(fnHeight);</span>
+<span class="fc" id="L142">        loLabel.setText(fsText);</span>
+<span class="fc" id="L143">        loLabel.setFontSize(fnFont);</span>
+<span class="fc" id="L144">        loLabel.setBold(fbBold);</span>
+<span class="fc" id="L145">        loLabel.setHorizontalTextAlign(foAlign);</span>
+<span class="fc" id="L146">        return loLabel;</span>
+    }
+
+    static JRDesignTextField text(String fsExpression, int fnX, int fnY, int fnWidth, int fnHeight,
+            float fnFont, boolean fbBold, HorizontalTextAlignEnum foAlign, String fsPattern) {
+<span class="fc" id="L151">        JRDesignTextField loText = new JRDesignTextField();</span>
+<span class="fc" id="L152">        loText.setX(fnX);</span>
+<span class="fc" id="L153">        loText.setY(fnY);</span>
+<span class="fc" id="L154">        loText.setWidth(fnWidth);</span>
+<span class="fc" id="L155">        loText.setHeight(fnHeight);</span>
+<span class="fc" id="L156">        loText.setExpression(new JRDesignExpression(fsExpression));</span>
+<span class="fc" id="L157">        loText.setFontSize(fnFont);</span>
+<span class="fc" id="L158">        loText.setBold(fbBold);</span>
+<span class="fc" id="L159">        loText.setHorizontalTextAlign(foAlign);</span>
+<span class="fc" id="L160">        loText.setTextAdjust(TextAdjustEnum.CUT_TEXT);</span>
+<span class="fc" id="L161">        loText.setBlankWhenNull(true);</span>
+<span class="fc bfc" id="L162" title="All 2 branches covered.">        if (fsPattern != null) {</span>
+<span class="fc" id="L163">            loText.setPattern(fsPattern);</span>
+        }
+<span class="fc" id="L165">        return loText;</span>
+    }
+
+    // =====================================================================
+    static ResultSet query(GRiderCAS foGRider, String fsSQL) throws SQLException {
+<span class="fc" id="L170">        ResultSet loRS = foGRider.executeQuery(fsSQL);</span>
+<span class="pc bpc" id="L171" title="1 of 2 branches missed.">        if (loRS == null) {</span>
+<span class="nc" id="L172">            throw new SQLException(&quot;Unable to load the report.&quot;);</span>
+        }
+<span class="fc" id="L174">        return loRS;</span>
+    }
+
+    /** MM/dd/yyyy; blank for no date or the database's &quot;no date&quot; (1900-01-01 and before). */
+    public static String date(Date fdValue) {
+<span class="fc" id="L179">        Date ldValue = realDate(fdValue);</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">        return ldValue == null ? &quot;&quot; : new SimpleDateFormat(&quot;MM/dd/yyyy&quot;).format(ldValue);</span>
+    }
+
+    static String dateTime(Date fdValue) {
+<span class="fc" id="L184">        Date ldValue = realDate(fdValue);</span>
+<span class="pc bpc" id="L185" title="1 of 2 branches missed.">        return ldValue == null ? &quot;&quot; : new SimpleDateFormat(&quot;MM/dd/yyyy hh:mm a&quot;, Locale.ENGLISH).format(ldValue);</span>
+    }
+
+    static Date realDate(Date fdValue) {
+<span class="fc bfc" id="L189" title="All 2 branches covered.">        if (fdValue == null) {</span>
+<span class="fc" id="L190">            return null;</span>
+        }
+<span class="fc bfc" id="L192" title="All 2 branches covered.">        return new SimpleDateFormat(&quot;yyyy&quot;).format(fdValue).compareTo(&quot;1900&quot;) &lt;= 0 ? null : fdValue;</span>
+    }
+
+    /** A user's name; the stored user is encrypted when longer than a user ID (as the quotation printout reads it). */
+    static String userName(GRiderCAS foGRider, String fsStored) throws SQLException {
+<span class="fc" id="L197">        String lsStored = text(fsStored);</span>
+<span class="fc bfc" id="L198" title="All 2 branches covered.">        if (lsStored.isEmpty()) {</span>
+<span class="fc" id="L199">            return &quot;&quot;;</span>
+        }
+<span class="fc bfc" id="L201" title="All 2 branches covered.">        String lsUserId = text(lsStored.length() &gt; 10 ? foGRider.Decrypt(lsStored) : lsStored);</span>
+<span class="fc" id="L202">        ResultSet loRS = query(foGRider, userSQL(lsUserId));</span>
+        try {
+<span class="pc bpc" id="L204" title="1 of 2 branches missed.">            return loRS.next() ? text(loRS.getString(&quot;sCompnyNm&quot;)) : &quot;&quot;;</span>
+        } finally {
+<span class="fc" id="L206">            MiscUtil.close(loRS);</span>
+        }
+    }
+
+    /** A user's name (as the quotation printout reads it). */
+    static String userSQL(String fsUserId) {
+<span class="fc" id="L212">        return &quot;SELECT b.sCompnyNm FROM xxxSysUser a&quot;</span>
+                + &quot; LEFT JOIN Client_Master b ON b.sClientID = a.sEmployNo&quot;
+<span class="fc" id="L214">                + &quot; WHERE a.sUserIDxx = &quot; + ph.com.guanzongroup.appdriver.base.SQLUtil.toSQL(fsUserId);</span>
+    }
+
+    static String text(String fsValue) {
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        return fsValue == null ? &quot;&quot; : fsValue.trim();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

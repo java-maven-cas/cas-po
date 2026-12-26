@@ -3,8 +3,8 @@ package ph.com.guanzongroup.cas.po.validator;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
 
@@ -27,6 +27,16 @@ public class PurchaseOrder_General extends PurchaseOrderValidator {
                 && money(poMaster.getDownPaymentRatesPercentage()).signum() <= 0
                 && money(poMaster.getDownPaymentRatesAmount()).signum() <= 0) {
             return error("You selected advance rate, but no Adv Rate and Adv Amount.");
+        }
+        //the advance was checked when typed; a later line or discount change
+        //may leave it above the amount (PO user test MC-34)
+        if (poMaster.getWithAdvPaym()) {
+            BigDecimal ldAfterDiscounts = getAmountAfterDiscounts();
+            BigDecimal ldTotalAdvance = percentOf(ldAfterDiscounts, money(poMaster.getDownPaymentRatesPercentage()))
+                    .add(money(poMaster.getDownPaymentRatesAmount()));
+            if (ldTotalAdvance.compareTo(ldAfterDiscounts) > 0) {
+                return error("Invalid Downpayment Total.");
+            }
         }
         return success();
     }
@@ -89,7 +99,27 @@ public class PurchaseOrder_General extends PurchaseOrderValidator {
                 && !PurchaseOrderStatus.VOID.equals(fsStatus)) {
             return false;
         }
+        //a typed reference that is not a project stays plain text (owner 2026-12-24; PO user test GN-15)
+        if (!isProject(poMaster.getReference())) {
+            return false;
+        }
         return !fbCheckUsage || getProjectUsageCount(poMaster.getReference()) <= 1;
+    }
+
+    /** Whether the code is a project (Project.sProjCode). */
+    protected boolean isProject(String fsProjectCode) throws SQLException {
+        String lsSQL = "SELECT COUNT(*) AS nCount"
+                + " FROM Project"
+                + " WHERE sProjCode = " + SQLUtil.toSQL(fsProjectCode);
+        ResultSet loRS = poGrider.executeQuery(lsSQL);
+        if (loRS == null) {
+            throw new SQLException("Unable to check the project.");
+        }
+        try {
+            return loRS.next() && loRS.getInt("nCount") > 0;
+        } finally {
+            loRS.close();
+        }
     }
 
     /** Number of Purchase Orders that reference the project. */

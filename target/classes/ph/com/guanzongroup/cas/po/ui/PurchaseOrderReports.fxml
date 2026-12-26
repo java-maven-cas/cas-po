@@ -1,0 +1,217 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?><?import java.net.URL?><?import javafx.geometry.Insets?><?import javafx.scene.control.Button?><?import javafx.scene.control.ComboBox?><?import javafx.scene.control.DatePicker?><?import javafx.scene.control.Label?><?import javafx.scene.control.Pagination?><?import javafx.scene.control.RadioButton?><?import javafx.scene.control.TableColumn?><?import javafx.scene.control.TableView?><?import javafx.scene.control.TextField?><?import javafx.scene.control.ToggleGroup?><?import javafx.scene.effect.Blend?><?import javafx.scene.layout.AnchorPane?><?import javafx.scene.layout.BorderPane?><?import javafx.scene.layout.ColumnConstraints?><?import javafx.scene.layout.GridPane?><?import javafx.scene.layout.HBox?><?import javafx.scene.layout.RowConstraints?><?import javafx.scene.layout.StackPane?><?import javafx.scene.text.Font?>
+<?import javafx.scene.layout.Region?><AnchorPane xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" id="AnchorPane" fx:id="AnchorMain" maxWidth="1.7976931348623157E308" minWidth="1487.0" prefHeight="789.0" prefWidth="1601.0">
+    <children>
+        <StackPane prefHeight="150.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+            <children>
+                <BorderPane>
+                    <top>
+                        <AnchorPane prefWidth="1042.0" BorderPane.alignment="CENTER" styleClass="screen-header">
+                            <children>
+                                <AnchorPane fx:id="apBrowse" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0" styleClass="screen-header">
+                           <children>
+                              <GridPane>
+                                <columnConstraints>
+                                  <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                  <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="8.0"/>
+                                    <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="8.0"/>
+                                    <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                    <ColumnConstraints hgrow="SOMETIMES" minWidth="8.0" prefWidth="100.0"/>
+                                </columnConstraints>
+                                <rowConstraints>
+                                  <RowConstraints minHeight="4.0" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                  <RowConstraints minHeight="4.0" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                    <RowConstraints minHeight="4.0" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                </rowConstraints>
+                                 <children>
+                                    <RadioButton fx:id="rbPresentation01" mnemonicParsing="false" text="Summary">
+                                       <padding>
+                                          <Insets left="6.0"/>
+                                       </padding>
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <toggleGroup>
+                                          <ToggleGroup fx:id="presentation"/>
+                                       </toggleGroup>
+                                    </RadioButton>
+                                    <RadioButton fx:id="rbPresentation02" mnemonicParsing="false" text="Detailed" toggleGroup="$presentation" GridPane.rowIndex="1">
+                                       <padding>
+                                          <Insets left="6.0"/>
+                                       </padding>
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                    </RadioButton>
+                                    <Label text="Category" GridPane.columnIndex="5">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <GridPane.margin>
+                                          <Insets right="5.0"/>
+                                       </GridPane.margin>
+                                    </Label>
+                                    <Label text="Branch" GridPane.columnIndex="1">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <padding>
+                                          <Insets right="5.0"/>
+                                       </padding>
+                                    </Label>
+                                    <Label text="Destination" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <padding>
+                                          <Insets right="5.0"/>
+                                       </padding>
+                                    </Label>
+                                    <TextField fx:id="tfCategory" promptText="Press F3 : Search" GridPane.columnIndex="6" GridPane.columnSpan="2"/>
+                                    <TextField fx:id="tfBranch" promptText="Press F3 : Search" GridPane.columnIndex="2" GridPane.columnSpan="2"/>
+                                    <TextField fx:id="tfDestination" promptText="Press F3 : Search" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="1"/>
+                                    <Label text="Date From" GridPane.columnIndex="9">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <padding>
+                                          <Insets right="5.0"/>
+                                       </padding>
+                                    </Label>
+                                    <Label text="Date Thru" GridPane.columnIndex="9" GridPane.rowIndex="1">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <padding>
+                                          <Insets right="5.0"/>
+                                       </padding>
+                                    </Label>
+                                    <Label text="Supplier" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <padding>
+                                          <Insets right="5.0"/>
+                                       </padding>
+                                    </Label>
+                                    <DatePicker fx:id="dpDateFrom" maxWidth="200.0" GridPane.columnIndex="10" GridPane.columnSpan="2"/>
+                                    <DatePicker fx:id="dpDateThru" maxWidth="200.0" GridPane.columnIndex="10" GridPane.columnSpan="2" GridPane.rowIndex="1"/>
+                                    <TextField fx:id="tfSupplier" promptText="Press F3 : Search" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="2"/>
+                                    <Label text="Status" GridPane.columnIndex="5" GridPane.rowIndex="1">
+                                       <font>
+                                          <Font name="System Bold" size="12.0"/>
+                                       </font>
+                                       <padding>
+                                          <Insets right="5.0"/>
+                                       </padding>
+                                    </Label>
+                                    <ComboBox fx:id="cmbStatus" maxHeight="-Infinity" maxWidth="200.0" minHeight="-Infinity" minWidth="-Infinity" GridPane.columnIndex="6" GridPane.columnSpan="2" GridPane.rowIndex="1"/>
+                                 </children>
+                              </GridPane>
+                           </children></AnchorPane>
+                            </children>
+                        </AnchorPane>
+                    </top>
+                    <bottom>
+                        <AnchorPane fx:id="apButton" maxHeight="1.7976931348623157E308" BorderPane.alignment="CENTER">
+                            <children>
+                                <HBox fx:id="hbButtons" alignment="CENTER_LEFT" prefHeight="80.0" spacing="8.0" styleClass="screen-footer" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                                    <children>
+                                        <Region HBox.hgrow="ALWAYS"/><Button fx:id="btnPrint" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Print">
+                                            <effect>
+                                                <Blend/>
+                                            </effect>
+                                            <graphic>
+                                                <FontAwesomeIconView glyphName="PRINT" size="20"/>
+                                            </graphic>
+                                        </Button>
+                                        <Button fx:id="btnRetrieve" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Retrieve">
+                                            <effect>
+                                                <Blend/>
+                                            </effect>
+                                            <graphic>
+                                                <FontAwesomeIconView glyphName="LIST_ALT" size="20"/>
+                                            </graphic>
+                                        </Button>
+                                        <Region styleClass="footer-divider"/><Button fx:id="btnClose" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Close">
+                                            <graphic>
+                                                <FontAwesomeIconView glyphName="POWER_OFF" size="20"/>
+                                            </graphic>
+                                            <effect>
+                                                <Blend/>
+                                            </effect>
+                                        </Button>
+                                    </children>
+                                    </HBox>
+                            </children>
+                        </AnchorPane>
+                    </bottom>
+                    <center>
+                        <AnchorPane prefWidth="1503.0" BorderPane.alignment="CENTER" styleClass="screen-body">
+                     <children>
+                        <HBox AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+                           <children>
+                              <AnchorPane>
+                                 <children>
+                                    <AnchorPane AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0" styleClass="screen-card">
+                                       <children>
+                                          <GridPane layoutX="6.0" layoutY="6.0" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
+                                             <columnConstraints>
+                                                <ColumnConstraints hgrow="SOMETIMES" minWidth="-Infinity"/>
+                                             </columnConstraints>
+                                             <rowConstraints>
+                                                <RowConstraints vgrow="SOMETIMES"/>
+                                                <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                             </rowConstraints>
+                                             <children>
+                                                <TableView fx:id="tblVwOrderDetails">
+                                                   <columns>
+                                                      <TableColumn fx:id="index01" maxWidth="40.0" minWidth="40.0" prefWidth="40.0" resizable="false" sortable="false" text="No."/>
+                                                      <TableColumn fx:id="index02" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" sortable="false" text="Column02"/>
+                                                      <TableColumn fx:id="index03" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" sortable="false" text="Column03"/>
+                                                      <TableColumn fx:id="index04" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" text="Column04"/>
+                                                      <TableColumn fx:id="index05" maxWidth="90.0" minWidth="90.0" prefWidth="90.0" resizable="false" sortable="false" text="Column05"/>
+                                                      <TableColumn fx:id="index06" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" sortable="false" text="Column06"/>
+                                                      <TableColumn fx:id="index07" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" text="Column07"/>
+                                                      <TableColumn fx:id="index08" maxWidth="80.0" minWidth="80.0" prefWidth="-1.0" resizable="false" sortable="false" text="Column08"/>
+                                                      <TableColumn fx:id="index09" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" text="Column09"/>
+                                                      <TableColumn fx:id="index10" maxWidth="100.0" minWidth="100.0" prefWidth="-1.0" resizable="false" sortable="false" text="Column10"/>
+                                                      <TableColumn fx:id="index11" maxWidth="90.0" minWidth="90.0" prefWidth="90.0" resizable="false" sortable="false" text="Column11"/>
+                                                      <TableColumn fx:id="index12" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" text="Column12"/>
+                                                      <TableColumn fx:id="index13" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" text="Column13"/>
+                                                      <TableColumn fx:id="index14" maxWidth="80.0" minWidth="80.0" resizable="false" sortable="false" text="Column14"/>
+                                                      <TableColumn fx:id="index15" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" text="Column15"/>
+                                                      <TableColumn fx:id="index16" maxWidth="130.0" minWidth="130.0" prefWidth="130.0" resizable="false" sortable="false" text="Column16"/>
+                                                   </columns>
+                                                   <columnResizePolicy>
+                                                      <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                                   </columnResizePolicy>
+                                                </TableView>
+                                                <Pagination fx:id="pagination" maxPageIndicatorCount="0" prefHeight="200.0" prefWidth="200.0" GridPane.rowIndex="1"/>
+                                             </children>
+                                          </GridPane>
+                                       </children>
+                                    </AnchorPane>
+                                 </children>
+                              </AnchorPane>
+                           </children>
+                        </HBox>
+                     </children>
+                        </AnchorPane>
+                    </center>
+                </BorderPane>
+            </children>
+        </StackPane>
+    </children>
+    <stylesheets>
+        <URL value="@../css/StyleSheet.css"/>
+        <URL value="@../css/Tables.css"/>
+    </stylesheets>
+</AnchorPane>

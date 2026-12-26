@@ -1,10 +1,10 @@
 package ph.com.guanzongroup.cas.po.controller;
 
 import java.sql.SQLException;
-import org.guanzon.appdriver.agent.ShowDialogFX;
-import org.guanzon.appdriver.agent.ShowMessageFX;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.agent.ShowDialogFX;
+import ph.com.guanzongroup.appdriver.agent.ShowMessageFX;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
 import org.json.simple.JSONObject;
 
 /** The desktop (JavaFX) dialogs: the default {@link UserPrompt}. */
@@ -29,5 +29,11 @@ public class FxUserPrompt implements UserPrompt {
     public JSONObject browse(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
             String fsColumns, String fsCriteria, int fnSort) throws SQLException, GuanzonException {
         return ShowDialogFX.Browse(foGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnSort);
+    }
+
+    @Override
+    public JSONObject search(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
+            String fsColumns, String fsCriteria, int fnColumn) {
+        return ShowDialogFX.Search(foGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);
     }
 }

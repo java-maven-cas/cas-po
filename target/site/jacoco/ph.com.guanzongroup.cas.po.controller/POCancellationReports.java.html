@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationReports.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">POCancellationReports.java</span></div><h1>POCancellationReports.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import static ph.com.guanzongroup.cas.po.controller.POCancellationReportLayout.text;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperPrint;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.cas.po.controller.POCancellationReportLayout.Column;
+import ph.com.guanzongroup.cas.po.status.POCancellationStatus;
+
+/**
+ * WI-0024 slice 4 (rules section 8; PC-BR-031, PC-FR-019): the PO
+ * cancellation reports.
+ * &lt;ul&gt;
+ * &lt;li&gt;Register: one row per cancellation of the period, every status.&lt;/li&gt;
+ * &lt;li&gt;Cancelled lines: the lines of Confirmed cancellations.&lt;/li&gt;
+ * &lt;li&gt;Summary by PO, supplier, branch, industry or category: the cancelled
+ * quantity and amount of Confirmed cancellations.&lt;/li&gt;
+ * &lt;/ul&gt;
+ *
+ * &lt;p&gt;
+ * The amount is quantity times the PO line's price as saved on the
+ * cancellation line (no VAT or discount is applied). The date range is on the
+ * cancellation date. The access scope is the report screen's, as the
+ * quotation reports: an exact industry, category and branch when the menu is
+ * not the main or general industry.&lt;/p&gt;
+ */
+public final class POCancellationReports {
+
+    private POCancellationReports() {
+    }
+
+    /** How the summary groups the cancelled lines. */
+<span class="fc" id="L43">    public enum GroupBy {</span>
+<span class="fc" id="L44">        PO(&quot;PO No&quot;, &quot;b.sOrderNox&quot;),</span>
+<span class="fc" id="L45">        SUPPLIER(&quot;Supplier&quot;, &quot;IFNULL(c.sCompnyNm, '')&quot;),</span>
+<span class="fc" id="L46">        BRANCH(&quot;Branch&quot;, &quot;IFNULL(g.sBranchNm, '')&quot;),</span>
+<span class="fc" id="L47">        INDUSTRY(&quot;Industry&quot;, &quot;IFNULL(d.sDescript, '')&quot;),</span>
+<span class="fc" id="L48">        CATEGORY(&quot;Category&quot;, &quot;IFNULL(j.sDescript, '')&quot;);</span>
+
+        final String heading;
+        final String column;
+
+<span class="fc" id="L53">        GroupBy(String fsHeading, String fsColumn) {</span>
+<span class="fc" id="L54">            heading = fsHeading;</span>
+<span class="fc" id="L55">            column = fsColumn;</span>
+<span class="fc" id="L56">        }</span>
+
+        public String getHeading() {
+<span class="fc" id="L59">            return heading;</span>
+        }
+    }
+
+    /** The report screen's filters; an empty value: any. */
+    public static final class Filter {
+
+        final String dateFrom;
+        final String dateTo;
+<span class="fc" id="L68">        String industryCode = &quot;&quot;;</span>
+<span class="fc" id="L69">        String categoryCode = &quot;&quot;;</span>
+<span class="fc" id="L70">        String branchCode = &quot;&quot;;</span>
+<span class="fc" id="L71">        String industry = &quot;&quot;;</span>
+<span class="fc" id="L72">        String category = &quot;&quot;;</span>
+<span class="fc" id="L73">        String branch = &quot;&quot;;</span>
+<span class="fc" id="L74">        String supplier = &quot;&quot;;</span>
+<span class="fc" id="L75">        String orderNo = &quot;&quot;;</span>
+
+        /**
+         * @param fsDateFrom yyyy-MM-dd
+         * @param fsDateTo yyyy-MM-dd
+         */
+<span class="fc" id="L81">        public Filter(String fsDateFrom, String fsDateTo) {</span>
+<span class="fc" id="L82">            dateFrom = fsDateFrom;</span>
+<span class="fc" id="L83">            dateTo = fsDateTo;</span>
+<span class="fc" id="L84">        }</span>
+
+        /** The menu's industry and category and the user's branch (exact codes). */
+        public Filter scope(String fsIndustryCode, String fsCategoryCode, String fsBranchCode) {
+<span class="fc" id="L88">            industryCode = nvl(fsIndustryCode);</span>
+<span class="fc" id="L89">            categoryCode = nvl(fsCategoryCode);</span>
+<span class="fc" id="L90">            branchCode = nvl(fsBranchCode);</span>
+<span class="fc" id="L91">            return this;</span>
+        }
+
+        /** Name filters (contains); used when the screen is not scoped. */
+        public Filter names(String fsIndustry, String fsCategory, String fsBranch) {
+<span class="fc" id="L96">            industry = nvl(fsIndustry);</span>
+<span class="fc" id="L97">            category = nvl(fsCategory);</span>
+<span class="fc" id="L98">            branch = nvl(fsBranch);</span>
+<span class="fc" id="L99">            return this;</span>
+        }
+
+        public Filter supplier(String fsSupplier) {
+<span class="fc" id="L103">            supplier = nvl(fsSupplier);</span>
+<span class="fc" id="L104">            return this;</span>
+        }
+
+        /** PO number (contains). */
+        public Filter orderNo(String fsOrderNo) {
+<span class="fc" id="L109">            orderNo = nvl(fsOrderNo);</span>
+<span class="fc" id="L110">            return this;</span>
+        }
+
+        String condition() {
+<span class="fc" id="L114">            return &quot;a.dTransact BETWEEN &quot; + SQLUtil.toSQL(dateFrom) + &quot; AND &quot; + SQLUtil.toSQL(dateTo)</span>
+<span class="fc" id="L115">                    + equal(&quot;a.sIndstCdx&quot;, industryCode)</span>
+<span class="fc" id="L116">                    + equal(&quot;a.sCategrCd&quot;, categoryCode)</span>
+<span class="fc" id="L117">                    + equal(&quot;a.sBranchCd&quot;, branchCode)</span>
+<span class="fc" id="L118">                    + like(&quot;d.sDescript&quot;, industry)</span>
+<span class="fc" id="L119">                    + like(&quot;j.sDescript&quot;, category)</span>
+<span class="fc" id="L120">                    + like(&quot;g.sBranchNm&quot;, branch)</span>
+<span class="fc" id="L121">                    + like(&quot;c.sCompnyNm&quot;, supplier)</span>
+<span class="fc" id="L122">                    + like(&quot;a.sSourceNo&quot;, orderNo);</span>
+        }
+
+        private static String equal(String fsColumn, String fsValue) {
+<span class="pc bpc" id="L126" title="1 of 4 branches missed.">            return fsValue == null || fsValue.trim().isEmpty()</span>
+<span class="fc" id="L127">                    ? &quot;&quot; : &quot; AND &quot; + fsColumn + &quot; = &quot; + SQLUtil.toSQL(fsValue.trim());</span>
+        }
+
+        private static String like(String fsColumn, String fsValue) {
+<span class="pc bpc" id="L131" title="1 of 4 branches missed.">            return fsValue == null || fsValue.trim().isEmpty()</span>
+<span class="fc" id="L132">                    ? &quot;&quot; : &quot; AND &quot; + fsColumn + &quot; LIKE &quot; + SQLUtil.toSQL(&quot;%&quot; + fsValue.trim() + &quot;%&quot;);</span>
+        }
+    }
+
+    // =====================================================================
+    // Rows (bean properties are the report columns)
+    // =====================================================================
+    /** One cancellation. */
+<span class="fc" id="L140">    public static final class RegisterLine {</span>
+
+<span class="fc" id="L142">        String transactionNo = &quot;&quot;;</span>
+        Date transactionDate;
+<span class="fc" id="L144">        String orderNo = &quot;&quot;;</span>
+<span class="fc" id="L145">        String branch = &quot;&quot;;</span>
+<span class="fc" id="L146">        String industry = &quot;&quot;;</span>
+<span class="fc" id="L147">        String category = &quot;&quot;;</span>
+<span class="fc" id="L148">        String supplier = &quot;&quot;;</span>
+        int lines;
+        double total;
+<span class="fc" id="L151">        String status = &quot;&quot;;</span>
+<span class="fc" id="L152">        String remarks = &quot;&quot;;</span>
+
+        public String getTransactionNo() {
+<span class="fc" id="L155">            return transactionNo;</span>
+        }
+
+        public String getTransactionDate() {
+<span class="fc" id="L159">            return POCancellationReportLayout.date(transactionDate);</span>
+        }
+
+        public String getOrderNo() {
+<span class="fc" id="L163">            return orderNo;</span>
+        }
+
+        public String getBranch() {
+<span class="fc" id="L167">            return branch;</span>
+        }
+
+        public String getIndustry() {
+<span class="fc" id="L171">            return industry;</span>
+        }
+
+        public String getCategory() {
+<span class="fc" id="L175">            return category;</span>
+        }
+
+        public String getSupplier() {
+<span class="fc" id="L179">            return supplier;</span>
+        }
+
+        public Integer getLines() {
+<span class="fc" id="L183">            return lines;</span>
+        }
+
+        public Double getTotal() {
+<span class="fc" id="L187">            return total;</span>
+        }
+
+        public String getStatus() {
+<span class="fc" id="L191">            return status;</span>
+        }
+
+        public String getRemarks() {
+<span class="fc" id="L195">            return remarks;</span>
+        }
+    }
+
+    /** One cancelled line. */
+<span class="fc" id="L200">    public static final class CancelledLine {</span>
+
+<span class="fc" id="L202">        String transactionNo = &quot;&quot;;</span>
+        Date transactionDate;
+<span class="fc" id="L204">        String orderNo = &quot;&quot;;</span>
+<span class="fc" id="L205">        String branch = &quot;&quot;;</span>
+<span class="fc" id="L206">        String supplier = &quot;&quot;;</span>
+<span class="fc" id="L207">        String barcode = &quot;&quot;;</span>
+<span class="fc" id="L208">        String item = &quot;&quot;;</span>
+        double quantity;
+        double unitPrice;
+
+        public String getTransactionNo() {
+<span class="fc" id="L213">            return transactionNo;</span>
+        }
+
+        public String getTransactionDate() {
+<span class="fc" id="L217">            return POCancellationReportLayout.date(transactionDate);</span>
+        }
+
+        public String getOrderNo() {
+<span class="fc" id="L221">            return orderNo;</span>
+        }
+
+        public String getBranch() {
+<span class="fc" id="L225">            return branch;</span>
+        }
+
+        public String getSupplier() {
+<span class="fc" id="L229">            return supplier;</span>
+        }
+
+        public String getBarcode() {
+<span class="fc" id="L233">            return barcode;</span>
+        }
+
+        public String getItem() {
+<span class="fc" id="L237">            return item;</span>
+        }
+
+        public Double getQuantity() {
+<span class="fc" id="L241">            return quantity;</span>
+        }
+
+        public Double getUnitPrice() {
+<span class="fc" id="L245">            return unitPrice;</span>
+        }
+
+        public Double getAmount() {
+<span class="fc" id="L249">            return quantity * unitPrice;</span>
+        }
+    }
+
+    /** One group of the summary. */
+<span class="fc" id="L254">    public static final class SummaryLine {</span>
+
+<span class="fc" id="L256">        String group = &quot;&quot;;</span>
+        int cancellations;
+        double quantity;
+        double amount;
+
+        public String getGroup() {
+<span class="fc" id="L262">            return group;</span>
+        }
+
+        public Integer getCancellations() {
+<span class="fc" id="L266">            return cancellations;</span>
+        }
+
+        public Double getQuantity() {
+<span class="fc" id="L270">            return quantity;</span>
+        }
+
+        public Double getAmount() {
+<span class="fc" id="L274">            return amount;</span>
+        }
+    }
+
+    // =====================================================================
+    // SQL
+    // =====================================================================
+    private static final String JOINS
+            = &quot; LEFT JOIN Client_Master c ON c.sClientID = a.sSupplier&quot;
+            + &quot; LEFT JOIN Industry d ON d.sIndstCdx = a.sIndstCdx&quot;
+            + &quot; LEFT JOIN Category j ON j.sCategrCd = a.sCategrCd&quot;
+            + &quot; LEFT JOIN Branch g ON g.sBranchCd = a.sBranchCd&quot;;
+
+    static String registerSQL(Filter foFilter) {
+<span class="fc" id="L288">        return &quot;SELECT a.sTransNox, a.dTransact, a.sSourceNo, a.nEntryNox, a.nTranTotl, a.cTranStat, a.sRemarksx,&quot;</span>
+                + &quot; IFNULL(c.sCompnyNm, '') xSupplier, IFNULL(d.sDescript, '') xIndustry,&quot;
+                + &quot; IFNULL(j.sDescript, '') xCategory, IFNULL(g.sBranchNm, '') xBranchNm&quot;
+                + &quot; FROM PO_Cancellation_Master a&quot; + JOINS
+<span class="fc" id="L292">                + &quot; WHERE &quot; + foFilter.condition()</span>
+                + &quot; ORDER BY a.dTransact, a.sTransNox&quot;;
+    }
+
+    /** The lines of Confirmed cancellations. */
+    static String linesSQL(Filter foFilter) {
+<span class="fc" id="L298">        return &quot;SELECT a.sTransNox, a.dTransact, b.nEntryNox, b.sOrderNox, b.nQuantity, b.nUnitPrce,&quot;</span>
+                + &quot; IFNULL(i.sBarCodex, '') xBarCodex, IFNULL(i.sDescript, '') xDescript,&quot;
+                + &quot; IFNULL(c.sCompnyNm, '') xSupplier, IFNULL(g.sBranchNm, '') xBranchNm&quot;
+                + &quot; FROM PO_Cancellation_Master a&quot;
+                + &quot; JOIN PO_Cancellation_Detail b ON b.sTransNox = a.sTransNox&quot;
+                + &quot; LEFT JOIN Inventory i ON i.sStockIDx = b.sStockIDx&quot;
+                + JOINS
+<span class="fc" id="L305">                + &quot; WHERE &quot; + foFilter.condition()</span>
+<span class="fc" id="L306">                + &quot; AND a.cTranStat = &quot; + SQLUtil.toSQL(POCancellationStatus.CONFIRMED)</span>
+                + &quot; ORDER BY a.dTransact, a.sTransNox, b.nEntryNox&quot;;
+    }
+
+    /** The cancelled quantity and amount of Confirmed cancellations per group. */
+    static String summarySQL(Filter foFilter, GroupBy foGroup) {
+<span class="fc" id="L312">        return &quot;SELECT &quot; + foGroup.column + &quot; xGroup, COUNT(DISTINCT a.sTransNox) nCancels,&quot;</span>
+                + &quot; SUM(b.nQuantity) nQuantity, SUM(b.nQuantity * b.nUnitPrce) nAmountxx&quot;
+                + &quot; FROM PO_Cancellation_Master a&quot;
+                + &quot; JOIN PO_Cancellation_Detail b ON b.sTransNox = a.sTransNox&quot;
+                + JOINS
+<span class="fc" id="L317">                + &quot; WHERE &quot; + foFilter.condition()</span>
+<span class="fc" id="L318">                + &quot; AND a.cTranStat = &quot; + SQLUtil.toSQL(POCancellationStatus.CONFIRMED)</span>
+                + &quot; GROUP BY &quot; + foGroup.column
+                + &quot; ORDER BY &quot; + foGroup.column;
+    }
+
+    // =====================================================================
+    // Loading
+    // =====================================================================
+    public static List&lt;RegisterLine&gt; register(GRiderCAS foGRider, Filter foFilter) throws SQLException {
+<span class="fc" id="L327">        List&lt;RegisterLine&gt; laRows = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L328">        ResultSet loRS = POCancellationReportLayout.query(foGRider, registerSQL(foFilter));</span>
+        try {
+<span class="fc bfc" id="L330" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L331">                RegisterLine loRow = new RegisterLine();</span>
+<span class="fc" id="L332">                loRow.transactionNo = text(loRS.getString(&quot;sTransNox&quot;));</span>
+<span class="fc" id="L333">                loRow.transactionDate = loRS.getDate(&quot;dTransact&quot;);</span>
+<span class="fc" id="L334">                loRow.orderNo = text(loRS.getString(&quot;sSourceNo&quot;));</span>
+<span class="fc" id="L335">                loRow.branch = text(loRS.getString(&quot;xBranchNm&quot;));</span>
+<span class="fc" id="L336">                loRow.industry = text(loRS.getString(&quot;xIndustry&quot;));</span>
+<span class="fc" id="L337">                loRow.category = text(loRS.getString(&quot;xCategory&quot;));</span>
+<span class="fc" id="L338">                loRow.supplier = text(loRS.getString(&quot;xSupplier&quot;));</span>
+<span class="fc" id="L339">                loRow.lines = loRS.getInt(&quot;nEntryNox&quot;);</span>
+<span class="fc" id="L340">                loRow.total = loRS.getDouble(&quot;nTranTotl&quot;);</span>
+<span class="fc" id="L341">                loRow.status = POCancellationPrint.statusName(loRS.getString(&quot;cTranStat&quot;));</span>
+<span class="fc" id="L342">                loRow.remarks = text(loRS.getString(&quot;sRemarksx&quot;));</span>
+<span class="fc" id="L343">                laRows.add(loRow);</span>
+<span class="fc" id="L344">            }</span>
+        } finally {
+<span class="fc" id="L346">            MiscUtil.close(loRS);</span>
+        }
+<span class="fc" id="L348">        return laRows;</span>
+    }
+
+    public static List&lt;CancelledLine&gt; cancelledLines(GRiderCAS foGRider, Filter foFilter) throws SQLException {
+<span class="fc" id="L352">        List&lt;CancelledLine&gt; laRows = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L353">        ResultSet loRS = POCancellationReportLayout.query(foGRider, linesSQL(foFilter));</span>
+        try {
+<span class="fc bfc" id="L355" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L356">                CancelledLine loRow = new CancelledLine();</span>
+<span class="fc" id="L357">                loRow.transactionNo = text(loRS.getString(&quot;sTransNox&quot;));</span>
+<span class="fc" id="L358">                loRow.transactionDate = loRS.getDate(&quot;dTransact&quot;);</span>
+<span class="fc" id="L359">                loRow.orderNo = text(loRS.getString(&quot;sOrderNox&quot;));</span>
+<span class="fc" id="L360">                loRow.branch = text(loRS.getString(&quot;xBranchNm&quot;));</span>
+<span class="fc" id="L361">                loRow.supplier = text(loRS.getString(&quot;xSupplier&quot;));</span>
+<span class="fc" id="L362">                loRow.barcode = text(loRS.getString(&quot;xBarCodex&quot;));</span>
+<span class="fc" id="L363">                loRow.item = text(loRS.getString(&quot;xDescript&quot;));</span>
+<span class="fc" id="L364">                loRow.quantity = loRS.getDouble(&quot;nQuantity&quot;);</span>
+<span class="fc" id="L365">                loRow.unitPrice = loRS.getDouble(&quot;nUnitPrce&quot;);</span>
+<span class="fc" id="L366">                laRows.add(loRow);</span>
+<span class="fc" id="L367">            }</span>
+        } finally {
+<span class="fc" id="L369">            MiscUtil.close(loRS);</span>
+        }
+<span class="fc" id="L371">        return laRows;</span>
+    }
+
+    public static List&lt;SummaryLine&gt; summary(GRiderCAS foGRider, Filter foFilter, GroupBy foGroup) throws SQLException {
+<span class="fc" id="L375">        Map&lt;String, SummaryLine&gt; laRows = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L376">        ResultSet loRS = POCancellationReportLayout.query(foGRider, summarySQL(foFilter, foGroup));</span>
+        try {
+<span class="fc bfc" id="L378" title="All 2 branches covered.">            while (loRS.next()) {</span>
+<span class="fc" id="L379">                SummaryLine loRow = new SummaryLine();</span>
+<span class="fc" id="L380">                loRow.group = text(loRS.getString(&quot;xGroup&quot;));</span>
+<span class="fc" id="L381">                loRow.cancellations = loRS.getInt(&quot;nCancels&quot;);</span>
+<span class="fc" id="L382">                loRow.quantity = loRS.getDouble(&quot;nQuantity&quot;);</span>
+<span class="fc" id="L383">                loRow.amount = loRS.getDouble(&quot;nAmountxx&quot;);</span>
+<span class="fc" id="L384">                laRows.put(loRow.group, loRow);</span>
+<span class="fc" id="L385">            }</span>
+        } finally {
+<span class="fc" id="L387">            MiscUtil.close(loRS);</span>
+        }
+<span class="fc" id="L389">        return new ArrayList&lt;&gt;(laRows.values());</span>
+    }
+
+    /** A total row for the summary (group &quot;Total&quot;). */
+    public static SummaryLine total(List&lt;SummaryLine&gt; faRows) {
+<span class="fc" id="L394">        SummaryLine loTotal = new SummaryLine();</span>
+<span class="fc" id="L395">        loTotal.group = &quot;Total&quot;;</span>
+<span class="fc bfc" id="L396" title="All 2 branches covered.">        for (SummaryLine loRow : faRows) {</span>
+<span class="fc" id="L397">            loTotal.cancellations += loRow.cancellations;</span>
+<span class="fc" id="L398">            loTotal.quantity += loRow.quantity;</span>
+<span class="fc" id="L399">            loTotal.amount += loRow.amount;</span>
+<span class="fc" id="L400">        }</span>
+<span class="fc" id="L401">        return loTotal;</span>
+    }
+
+    // =====================================================================
+    // Layouts
+    // =====================================================================
+<span class="fc" id="L407">    static final Column[] REGISTER_COLUMNS = {</span>
+        new Column(&quot;transactionNo&quot;, &quot;Cancellation No&quot;, 76, String.class),
+        new Column(&quot;transactionDate&quot;, &quot;Date&quot;, 52, String.class),
+        new Column(&quot;orderNo&quot;, &quot;PO No&quot;, 72, String.class),
+        new Column(&quot;branch&quot;, &quot;Branch&quot;, 90, String.class),
+        new Column(&quot;industry&quot;, &quot;Industry&quot;, 70, String.class),
+        new Column(&quot;category&quot;, &quot;Category&quot;, 70, String.class),
+        new Column(&quot;supplier&quot;, &quot;Supplier&quot;, 130, String.class),
+        new Column(&quot;lines&quot;, &quot;Lines&quot;, 30, Integer.class),
+        new Column(&quot;total&quot;, &quot;Total&quot;, 70, Double.class),
+        new Column(&quot;status&quot;, &quot;Status&quot;, 56, String.class),
+        new Column(&quot;remarks&quot;, &quot;Reason&quot;, 86, String.class)};
+
+<span class="fc" id="L420">    static final Column[] LINE_COLUMNS = {</span>
+        new Column(&quot;transactionNo&quot;, &quot;Cancellation No&quot;, 76, String.class),
+        new Column(&quot;transactionDate&quot;, &quot;Date&quot;, 52, String.class),
+        new Column(&quot;orderNo&quot;, &quot;PO No&quot;, 72, String.class),
+        new Column(&quot;branch&quot;, &quot;Branch&quot;, 90, String.class),
+        new Column(&quot;supplier&quot;, &quot;Supplier&quot;, 120, String.class),
+        new Column(&quot;barcode&quot;, &quot;Barcode&quot;, 80, String.class),
+        new Column(&quot;item&quot;, &quot;Item&quot;, 150, String.class),
+        new Column(&quot;quantity&quot;, &quot;Qty&quot;, 46, Double.class),
+        new Column(&quot;unitPrice&quot;, &quot;Unit Price&quot;, 56, Double.class),
+        new Column(&quot;amount&quot;, &quot;Amount&quot;, 60, Double.class)};
+
+    static Column[] summaryColumns(GroupBy foGroup) {
+<span class="fc" id="L433">        return new Column[]{</span>
+            new Column(&quot;group&quot;, foGroup.heading, 330, String.class),
+            new Column(&quot;cancellations&quot;, &quot;Cancellations&quot;, 90, Integer.class),
+            new Column(&quot;quantity&quot;, &quot;Cancelled Qty&quot;, 90, Double.class),
+            new Column(&quot;amount&quot;, &quot;Cancelled Amount&quot;, 110, Double.class)};
+    }
+
+    public static JasperPrint fillRegister(String fsCompany, String fsSubtitle, List&lt;RegisterLine&gt; faRows)
+            throws JRException {
+<span class="fc" id="L442">        return POCancellationReportLayout.fill(&quot;PO Cancellation Register&quot;, fsCompany, fsSubtitle, REGISTER_COLUMNS, faRows);</span>
+    }
+
+    public static JasperPrint fillCancelledLines(String fsCompany, String fsSubtitle, List&lt;CancelledLine&gt; faRows)
+            throws JRException {
+<span class="fc" id="L447">        return POCancellationReportLayout.fill(&quot;PO Cancelled Lines (confirmed)&quot;, fsCompany, fsSubtitle, LINE_COLUMNS, faRows);</span>
+    }
+
+    /** The summary with its total as the last row. */
+    public static JasperPrint fillSummary(String fsCompany, String fsSubtitle, GroupBy foGroup, List&lt;SummaryLine&gt; faRows)
+            throws JRException {
+<span class="fc" id="L453">        List&lt;SummaryLine&gt; laRows = new ArrayList&lt;&gt;(faRows);</span>
+<span class="fc" id="L454">        laRows.add(total(faRows));</span>
+<span class="fc" id="L455">        return POCancellationReportLayout.fill(&quot;PO Cancellation Summary by &quot; + foGroup.heading + &quot; (confirmed)&quot;,</span>
+<span class="fc" id="L456">                fsCompany, fsSubtitle, summaryColumns(foGroup), laRows);</span>
+    }
+
+    private static String nvl(String fsValue) {
+<span class="pc bpc" id="L460" title="1 of 2 branches missed.">        return fsValue == null ? &quot;&quot; : fsValue;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

@@ -47,6 +47,7 @@ final class FakeResultSet {
                             return loValue == null ? 0.0 : ((Number) loValue).doubleValue();
                         }
                         case "getObject":
+                        case "getDate":
                             return laRows.get(lnRow[0]).get((String) args[0]);
                         case "hashCode":
                             return System.identityHashCode(proxy);

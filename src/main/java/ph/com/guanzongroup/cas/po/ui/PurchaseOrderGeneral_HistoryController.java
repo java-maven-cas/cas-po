@@ -60,16 +60,20 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.rendering.PDFRenderer;
-import org.guanzon.appdriver.agent.ShowMessageFX;
-import org.guanzon.appdriver.base.CommonUtils;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.LogWrapper;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.DocumentType;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.appdriver.agent.ShowMessageFX;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenFooter;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenAccess;
+import ph.com.guanzongroup.appdriver.agent.screen.ScreenNavigator;
+import ph.com.guanzongroup.cas.po.controller.PurchaseOrderReceivingCheck;
+import ph.com.guanzongroup.appdriver.base.CommonUtils;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.LogWrapper;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.DocumentType;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrderGeneral;
 import ph.com.guanzongroup.cas.po.services.PurchaseOrderControllers;
@@ -119,7 +123,7 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
     @FXML
     private AnchorPane AnchorMain;
     @FXML
-    private Button btnBrowse, btnPrint, btnTransHistory, btnClose,btnHistApproval;
+    private Button btnBrowse, btnPrint, btnReceive, btnTransHistory, btnClose,btnHistApproval;
     @FXML
     private Label lblTransactionStatus, lblSource;
     @FXML
@@ -131,7 +135,11 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
     private TextField tfBarcode, tfDescription, tfBrand, tfModel, tfColor, tfCategory, tfInventoryType,
             tfMeasure, tfClass, tfAMC, tfROQ, tfRO, tfBO, tfQOH, tfCost, tfRequestQuantity, tfOrderQuantity;
     @FXML
-    private CheckBox chkbAdvancePayment;
+    private CheckBox chkbAdvancePayment, chkbPreOwned;
+    @FXML
+    private Label lblBarcode, lblDescription, lblBrand, lblModel, lblCategory, lblMeasure, lblVariant;
+    @FXML
+    private TextField tfVariant;
     @FXML
     private TextArea taRemarks;
     @FXML
@@ -209,10 +217,26 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
     /**
      * Initializes the controller class.
      */
+    /** What this industry's screen differs in (integsys had a copy per industry). */
+    private final PurchaseOrderProfile poProfile;
+
+    /** The General screen. */
+    public PurchaseOrderGeneral_HistoryController() {
+        this(PurchaseOrderProfile.GENERAL);
+    }
+
+    /** An industry's screen (see PurchaseOrderIndustryScreens). */
+    protected PurchaseOrderGeneral_HistoryController(PurchaseOrderProfile foProfile) {
+        poProfile = foProfile;
+    }
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        //Enter in Remarks and the date fields goes to the next field (owner 2026-12-10)
+        ScreenShortcuts.enterMovesOn(dpTransactionDate, dpExpectedDlvrDate);
         try {
-            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper);
+            //the industry's controller (e.g. Motorcycle rules); General when it has none
+            poPurchasingController = new PurchaseOrderControllers(poApp, logWrapper, psIndustryID);
             po().setTransactionStatus(
                     PurchaseOrderStatus.OPEN
                     + PurchaseOrderStatus.CONFIRMED
@@ -243,15 +267,15 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
     }
 
     private void loadRecordSearch() {
-        try {
-            lblSource.setText(po().Master().Company().getCompanyName());
-        } catch (GuanzonException | SQLException ex) {
-            Logger.getLogger(PurchaseOrderGeneral_HistoryController.class.getName()).log(Level.SEVERE, null, ex);
-        }
-
+        //footer: the company this screen works with (standard for every transaction screen)
+        ScreenFooter.showCompany(lblSource, poApp, psCompanyID);
     }
 
     private void initAll() {
+        PurchaseOrderProfileView.apply(poProfile, lblBarcode, tfBarcode, lblDescription, tfDescription,
+                lblBrand, tfBrand, lblModel, tfModel, lblCategory, tfCategory, lblMeasure, tfMeasure,
+                lblVariant, tfVariant, chkbPreOwned);
+        chkbPreOwned.setDisable(true); //shown only (integsys enabled it here but never saved it)
         initButtonsClickActions();
         initTextFieldKeyPressed();
         initScreenKeys();
@@ -264,6 +288,12 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
         tblVwOrderDetails.setOnMouseClicked(this::tblVwDetail_Clicked);
         pnEditMode = EditMode.UNKNOWN;
         initButtons(pnEditMode);
+        //user access: hide the buttons of the actions this user may not use
+        ScreenAccess.of(poApp, this)
+                .action("PRINT", btnPrint)
+                .action("RECEIVE", btnReceive)
+                .action("ATTACH", btnAddAttachment, btnRemoveAttachment)
+                .apply();
         tblAttachments.setOnMouseClicked(event -> {
             pnAttachment = tblAttachments.getSelectionModel().getSelectedIndex();
             if (pnAttachment >= 0) {
@@ -288,6 +318,7 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
             tfDiscountRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDiscount().doubleValue()));
             tfDiscountAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getAdditionalDiscount(), true));
             chkbAdvancePayment.setSelected(po().Master().getWithAdvPaym() == true);
+            chkbPreOwned.setSelected(po().Master().getPreOwned());
             tfAdvancePRate.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesPercentage().doubleValue()));
             tfAdvancePAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getDownPaymentRatesAmount(), true));
             tfTotalAmount.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Master().getTranTotal(), true));
@@ -317,6 +348,9 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                 tfCategory.setText(po().Detail(pnTblDetailRow).Inventory().Category().getDescription());
                 tfInventoryType.setText(po().Detail(pnTblDetailRow).Inventory().InventoryType().getDescription());
                 tfMeasure.setText(po().Detail(pnTblDetailRow).Inventory().Measure().getDescription());
+                if (poProfile.isUnits()) {
+                    tfVariant.setText(po().Detail(pnTblDetailRow).Inventory().Variant().getDescription());
+                }
                 tfClass.setText(po().Detail(pnTblDetailRow).InventoryMaster().getInventoryClassification());
                 tfAMC.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Detail(pnTblDetailRow).InventoryMaster().getAverageCost()));
                 tfROQ.setText("0");
@@ -340,7 +374,7 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                 tfQOH.setText(CustomCommonUtil.setDecimalValueToIntegerFormat(lnQOH));
                 tfCost.setText(CustomCommonUtil.setIntegerValueToDecimalFormat(po().Detail(pnTblDetailRow).getUnitPrice().doubleValue(), true));
                 tfRequestQuantity.setText(CustomCommonUtil.setDecimalValueToIntegerFormat(lnRequestQuantity));
-                tfOrderQuantity.setText(String.valueOf(po().Detail(pnTblDetailRow).getQuantity().intValue()));
+                tfOrderQuantity.setText(poProfile.formatQuantity(po().Detail(pnTblDetailRow).getQuantity().doubleValue()));
             }
         } catch (GuanzonException | SQLException ex) {
             Logger.getLogger(PurchaseOrderGeneral_HistoryController.class.getName()).log(Level.SEVERE, null, ex);
@@ -349,7 +383,7 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
 
     private void initButtonsClickActions() {
         List<Button> buttons = Arrays.asList(
-                btnPrint, btnTransHistory, btnClose, btnBrowse,btnHistApproval
+                btnPrint, btnReceive, btnTransHistory, btnClose, btnBrowse,btnHistApproval
                 ,btnAddAttachment, btnRemoveAttachment, btnArrowLeft, btnArrowRight);
         buttons.forEach(button -> button.setOnAction(this::handleButtonAction));
     }
@@ -377,8 +411,11 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                         ShowMessageFX.Warning((String) poJSON.get("message"), "Search Information", null);
                     }
                     break;
+                case "btnReceive":
+                    receivePurchaseOrder();
+                    break;
                 case "btnPrint":
-                    poJSON = po().printTransaction(PurchaseOrderStaticData.Printing_CARSp_MCSp_General);
+                    poJSON = po().printTransaction(poProfile.getPrintType());
                     if (!"success".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                     }
@@ -463,34 +500,29 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                         tblAttachments.getSelectionModel().select(pnAttachment);
                     }
                     break;
-                case "btnRemoveAttachment":
-                    if (po().getTransactionAttachmentCount() <= 0) {
+                case "btnRemoveAttachment": {
+                    //remove the attachment selected in the table (PO user test MC-28, FD-23): the old
+                    //code removed table row -1 when nothing was selected, and kept pnAttachment on a
+                    //removed attachment, so the next Remove did nothing
+                    int lnSelected = tblAttachments.getSelectionModel().getSelectedIndex();
+                    if (lnSelected < 0 || lnSelected >= attachment_data.size()) {
+                        ShowMessageFX.Warning(null, psFormName, "Please select the attachment to remove.");
                         return;
-                    } else {
-                        for (int lnCtr = 0; lnCtr < po().getTransactionAttachmentCount(); lnCtr++) {
-                            if (RecordStatus.INACTIVE.equals(po().TransactionAttachmentList(lnCtr).getModel().getRecordStatus())) {
-                                if (pnAttachment == lnCtr) {
-                                    return;
-                                }
-                            }
-                        }
                     }
-                    poJSON = po().removeAttachment(pnAttachment);
+                    poJSON = po().removeAttachment(Integer.parseInt(attachment_data.get(lnSelected).getIndex03()));
                     if ("error".equals((String) poJSON.get("result"))) {
                         ShowMessageFX.Warning(null, psFormName, (String) poJSON.get("message"));
                         return;
                     }
-                    attachment_data.remove(tblAttachments.getSelectionModel().getSelectedIndex());
-                    if (pnAttachment != 0) {
-                        pnAttachment -= 1;
-                    }
+                    pnAttachment = -1; //loadTableAttachment selects the first remaining attachment
                     loadRecordAttachment(false);
                     loadTableAttachment();
-                    if (attachment_data.size() <= 0) {
+                    if (attachment_data.isEmpty()) {
                         JFXUtil.clearTextFields(apAttachments);
                     }
                     initAttachmentsGrid();
                     break;
+                }
                 case "btnArrowLeft":
                     slideImage(-1);
                     break;
@@ -501,7 +533,7 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                     ShowMessageFX.Warning("Please contact admin to assist about no button available", psFormName, null);
                     break;
             }
-            if (lsButton.equals("btnRetrieve") || lsButton.equals("btnAddAttachment") || lsButton.equals("btnRemoveAttachment")
+            if (lsButton.equals("btnReceive") || lsButton.equals("btnRetrieve") || lsButton.equals("btnAddAttachment") || lsButton.equals("btnRemoveAttachment")
                     || lsButton.equals("btnArrowRight") || lsButton.equals("btnArrowLeft") || lsButton.equals("btnRetrieve") || lsButton.equals("btnHistory")) {
             } else {
                 loadRecordMaster();
@@ -513,6 +545,88 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
             Logger.getLogger(PurchaseOrderGeneral_HistoryController.class.getName()).log(Level.SEVERE, null, ex);
         } catch (Exception ex) {
             Logger.getLogger(PurchaseOrderGeneral_HistoryController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    /**
+     * Opens a purchase order picked in cas-app's system monitor (the integsys
+     * convention: cas-app calls it by name right after the screen opens). Runs
+     * after initialize()'s own setup, then loads the PO as Browse does.
+     */
+    public void retrieveBySystemMonitor(String fsTransNo) {
+        Platform.runLater(() -> {
+            try {
+                poJSON = po().OpenTransaction(fsTransNo);
+                if (!"success".equals((String) poJSON.get("result"))) {
+                    ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                    return;
+                }
+                clearDetailFields();
+                pnTblDetailRow = -1;
+                loadRecordMaster();
+                loadRecordDetail();
+                loadTableDetail();
+                loadTableAttachment();
+                loadTableDetailFromMain();
+                pnEditMode = po().getEditMode();
+                initButtons(pnEditMode);
+            } catch (Exception ex) {
+                Logger.getLogger(PurchaseOrderGeneral_HistoryController.class.getName()).log(Level.SEVERE, null, ex);
+                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);
+            }
+        });
+    }
+
+    /**
+     * Receive: forwards the loaded PO to the Purchase Receiving entry screen,
+     * which starts a receiving from it (its receivePurchaseOrder(String)).
+     * Suppliers may deliver in batches: a PO already partly received can be
+     * received again for what is left (asked first); a fully received PO is
+     * not forwarded.
+     */
+    private void receivePurchaseOrder() {
+        if (pnEditMode != EditMode.READY) {
+            ShowMessageFX.Warning("Load a purchase order first.", psFormName, null);
+            return;
+        }
+        String lsOrderNo = po().Master().getTransactionNo();
+        if (!PurchaseOrderStatus.APPROVED.equals(po().Master().getConvertedTransactionStatus())) {
+            ShowMessageFX.Warning("Only an approved purchase order can be received.", psFormName, null);
+            return;
+        }
+        JSONObject loJSON = new PurchaseOrderReceivingCheck(poApp).check(lsOrderNo);
+        if (!"success".equals((String) loJSON.get("result"))) {
+            ShowMessageFX.Information((String) loJSON.get("message"), psFormName, null);
+            return;
+        }
+        java.util.List<?> laEarlier = (java.util.List<?>) loJSON.get("receivings");
+        if (laEarlier != null && !laEarlier.isEmpty()) {
+            double lnLeft = ((Number) loJSON.get("remaining")).doubleValue();
+            String lsLeft = lnLeft == Math.rint(lnLeft) ? String.valueOf((long) lnLeft) : String.valueOf(lnLeft);
+            StringBuilder loList = new StringBuilder();
+            for (Object loNo : laEarlier) {
+                loList.append(loList.length() == 0 ? "" : ", ").append(loNo);
+            }
+            if (!ShowMessageFX.YesNo("Purchase order " + lsOrderNo + " was already partly received (" + loList + ").\n"
+                    + lsLeft + " still to be delivered. Receive the next batch?", psFormName, null)) {
+                return;
+            }
+        }
+        boolean lbOpened = ScreenNavigator.open(PurchaseOrderReceivingCheck.SCREEN_KEY, loScreen -> {
+            try {
+                loScreen.getClass().getMethod(PurchaseOrderReceivingCheck.RECEIVE_METHOD, String.class)
+                        .invoke(loScreen, lsOrderNo);
+            } catch (NoSuchMethodException ex) {
+                ShowMessageFX.Information("The Purchase Receiving screen cannot take a purchase order yet.\n"
+                        + "Encode purchase order " + lsOrderNo + " there.", psFormName, null);
+            } catch (Exception ex) {
+                Logger.getLogger(PurchaseOrderGeneral_HistoryController.class.getName()).log(Level.SEVERE, null, ex);
+                ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);
+            }
+        });
+        if (!lbOpened) {
+            ShowMessageFX.Information("Purchase Receiving is not available yet.\n"
+                    + "Purchase order " + lsOrderNo + " can be received once it is.", psFormName, null);
         }
     }
 
@@ -619,8 +733,10 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                                     loadRecordMaster();
                                     loadRecordDetail();
                                     loadTableDetail();
+                                    loadTableDetailFromMain(); //loads the attachments, as Browse (PO user test MC-28)
                                     tfSearchReferenceNo.clear();
                                     pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode); //buttons of the opened PO, as Browse (PO user test MC-28)
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), "Search Information", null);
                                 }
@@ -636,8 +752,10 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                                     loadRecordMaster();
                                     loadRecordDetail();
                                     loadTableDetail();
+                                    loadTableDetailFromMain(); //loads the attachments, as Browse (PO user test MC-28)
                                     tfSearchTransNo.clear();
                                     pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode); //buttons of the opened PO, as Browse (PO user test MC-28)
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), "Search Information", null);
                                 }
@@ -668,12 +786,17 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
         CustomCommonUtil.setText("", tfBarcode, tfDescription, tfBrand, tfModel,
                 tfColor, tfCategory, tfInventoryType, tfMeasure, tfClass,
                 tfAMC, tfROQ, tfRO, tfBO, tfQOH,
-                tfCost, tfRequestQuantity, tfOrderQuantity);
+                tfCost, tfRequestQuantity, tfOrderQuantity, tfVariant);
     }
 
     private void initButtons(int fnEditMode) {
         btnPrint.setVisible(false);
         btnPrint.setManaged(false);
+        //Receive: only an approved PO can be forwarded to Purchase Receiving
+        boolean lbReceive = fnEditMode == EditMode.READY
+                && PurchaseOrderStatus.APPROVED.equals(po().Master().getConvertedTransactionStatus());
+        btnReceive.setVisible(lbReceive);
+        btnReceive.setManaged(lbReceive);
         btnTransHistory.setVisible(fnEditMode != EditMode.UNKNOWN);
         btnTransHistory.setManaged(fnEditMode != EditMode.UNKNOWN);
         btnHistApproval.setVisible(fnEditMode == EditMode.READY);
@@ -717,7 +840,7 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
 
                     for (int lnCtr = 0; lnCtr < detailCount; lnCtr++) {
                         Model_PO_Detail orderDetail = po().Detail(lnCtr);
-                        double lnTotalAmount = orderDetail.getUnitPrice().doubleValue() * orderDetail.getQuantity().intValue();
+                        double lnTotalAmount = orderDetail.getUnitPrice().doubleValue() * orderDetail.getQuantity().doubleValue();
                         double lnRequestQuantity = 0;
                         String status = "0";
                         double lnTotalQty = 0.0000;
@@ -744,8 +867,8 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
                                 orderDetail.Inventory().getDescription(),
                                 CustomCommonUtil.setIntegerValueToDecimalFormat(orderDetail.getUnitPrice(), true),
                                         "0",
-                                CustomCommonUtil.setDecimalValueToIntegerFormat(lnRequestQuantity),
-                                CustomCommonUtil.setDecimalValueToIntegerFormat(orderDetail.getQuantity().intValue()),
+                                quantityText(lnRequestQuantity),
+                                quantityText(orderDetail.getQuantity().doubleValue()),
                                 CustomCommonUtil.setIntegerValueToDecimalFormat(lnTotalAmount, true),
                                 status
                         ));
@@ -1208,5 +1331,12 @@ public class PurchaseOrderGeneral_HistoryController implements Initializable, Sc
         } catch (SQLException | GuanzonException ex) {
             Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
         }
+    }
+
+    /** Quantity in the item table: with decimals for LP / Monarch Food, whole elsewhere. */
+    private String quantityText(double fnValue) {
+        return poProfile.isDecimalQuantity()
+                ? CustomCommonUtil.setIntegerValueToDecimalFormat(fnValue)
+                : CustomCommonUtil.setDecimalValueToIntegerFormat(fnValue);
     }
 }

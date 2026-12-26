@@ -6,19 +6,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Supplier;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.cas.client.account.AP_Client_Master;
-import org.guanzon.cas.client.services.ClientControllers;
-import org.guanzon.cas.inv.Inventory;
-import org.guanzon.cas.inv.services.InvControllers;
-import org.guanzon.cas.parameter.Branch;
-import org.guanzon.cas.parameter.Project;
-import org.guanzon.cas.parameter.Term;
-import org.guanzon.cas.parameter.services.ParamControllers;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.cas.clt.controller.AP_Client_Master;
+import ph.com.guanzongroup.cas.clt.services.ClientControllers;
+import ph.com.guanzongroup.cas.invx.Inventory;
+import ph.com.guanzongroup.cas.invx.services.InvControllers;
+import ph.com.guanzongroup.cas.param.controller.Branch;
+import ph.com.guanzongroup.cas.param.controller.Brand;
+import ph.com.guanzongroup.cas.param.controller.Project;
+import ph.com.guanzongroup.cas.param.controller.Term;
+import ph.com.guanzongroup.cas.param.services.ParamControllers;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.utility.Suggestion;
 
@@ -167,6 +168,76 @@ public class PurchaseOrderSuggestions {
                 laList.add(new Suggestion(loRS.getString("sStockIDx"), loRS.getString("sBarCodex"),
                         loRS.getString("sDescript"), loRS.getString("xMeasurNm"),
                         join(loRS.getString("xBrandNme"), loRS.getString("xModelNme"))));
+            }
+        } finally {
+            MiscUtil.close(loRS);
+        }
+        return laList;
+    }
+
+    // =====================================================================
+    // Units (MC): brand, model, variant and color of a row (owner 2026-12-10)
+    // =====================================================================
+    /** {@link #unit}: the model field (name anywhere, model code from the start). */
+    public static final int UNIT_MODEL = 1;
+
+    /** Active brands of the PO's industry by id (from the start) or name (anywhere), as SearchBrand. */
+    public List<Suggestion> brand(String fsText) throws SQLException, GuanzonException {
+        if (isBlank(fsText)) {
+            return Collections.emptyList();
+        }
+        Brand loBrand = poParams.get().Brand();
+        loBrand.setRecordStatus(RecordStatus.ACTIVE);
+        String lsSQL = MiscUtil.addCondition(loBrand.getSQ_Browse(),
+                "(a.sBrandIDx LIKE " + startsWith(fsText) + " OR a.sDescript LIKE " + contains(fsText) + ")");
+        String lsIndustry = emptyToNull(master().getIndustryID());
+        if (lsIndustry != null) {
+            lsSQL = MiscUtil.addCondition(lsSQL, "a.sIndstCdx = " + SQLUtil.toSQL(lsIndustry));
+        }
+        return read(lsSQL + " ORDER BY a.sDescript LIMIT " + LIMIT, "sBrandIDx", "sBrandIDx", "sDescript", null);
+    }
+
+    /**
+     * Units of a row typed in the model, variant or color field. Model: the
+     * same list as SearchModel (the PO's supplier, the row's brand if any,
+     * industry, category, record statuses 1-3). Variant / Color: the same
+     * list as SearchVariant / SearchColor (the row's brand is needed).
+     *
+     * @param fnColumn {@link #UNIT_MODEL}, {@link PurchaseOrderSearch#UNIT_VARIANT} or {@link PurchaseOrderSearch#UNIT_COLOR}
+     */
+    public List<Suggestion> unit(String fsText, int fnRow, int fnColumn) throws SQLException, GuanzonException {
+        if (isBlank(fsText) || fnRow < 0 || fnRow >= poPO.getDetailCount()) {
+            return Collections.emptyList();
+        }
+        Inventory loInventory = poInventory.get().Inventory();
+        String lsSQL;
+        String lsMatch;
+        if (fnColumn == UNIT_MODEL) {
+            loInventory.setRecordStatus("123");
+            lsSQL = PurchaseOrderSearch.unitQuery(loInventory.getSQ_Browse(), emptyToNull(master().getSupplierID()),
+                    emptyToNull(poPO.Detail(fnRow).getBrandId()), emptyToNull(master().getIndustryID()),
+                    emptyToNull(master().getCategoryCode()), null, null);
+            lsMatch = "(c.sDescript LIKE " + contains(fsText) + " OR c.sModelCde LIKE " + startsWith(fsText) + ")";
+        } else {
+            lsSQL = poPO.Search().unitBrowse(loInventory, fnRow, true, fnColumn);
+            if (lsSQL == null) {
+                return Collections.emptyList(); //no brand yet: Enter / F3 says so
+            }
+            lsMatch = fnColumn == PurchaseOrderSearch.UNIT_COLOR
+                    ? "d.sDescript LIKE " + contains(fsText)
+                    : "TRIM(CONCAT(IFNULL(f.sDescript, ''), ' ', IFNULL(f.nYearMdlx, ''))) LIKE " + contains(fsText);
+        }
+        //unitQuery ends with GROUP BY: the match goes into the WHERE before it
+        lsSQL = MiscUtil.addCondition(lsSQL.substring(0, lsSQL.lastIndexOf(" GROUP BY ")), lsMatch)
+                + " GROUP BY a.sStockIDx ORDER BY xModelNme, xVrntName, xColorNme LIMIT " + LIMIT;
+
+        List<Suggestion> laList = new ArrayList<>();
+        ResultSet loRS = poGRider.get().executeQuery(lsSQL);
+        try {
+            while (loRS != null && loRS.next()) {
+                laList.add(new Suggestion(loRS.getString("sStockIDx"), loRS.getString("xModelCde"),
+                        join(loRS.getString("xModelNme"), loRS.getString("xVrntName"), loRS.getString("xColorNme")),
+                        loRS.getString("xBrandNme")));
             }
         } finally {
             MiscUtil.close(loRS);

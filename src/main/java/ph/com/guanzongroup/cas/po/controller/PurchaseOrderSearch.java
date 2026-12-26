@@ -3,23 +3,25 @@ package ph.com.guanzongroup.cas.po.controller;
 import static ph.com.guanzongroup.cas.po.utility.Results.isSuccess;
 import java.sql.SQLException;
 import java.util.function.Supplier;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.cas.client.account.AP_Client_Master;
-import org.guanzon.cas.client.model.Model_AP_Client_Master;
-import org.guanzon.cas.client.services.ClientControllers;
-import org.guanzon.cas.inv.Inventory;
-import org.guanzon.cas.inv.model.Model_Inventory;
-import org.guanzon.cas.inv.services.InvControllers;
-import org.guanzon.cas.parameter.Branch;
-import org.guanzon.cas.parameter.Brand;
-import org.guanzon.cas.parameter.Category;
-import org.guanzon.cas.parameter.Company;
-import org.guanzon.cas.parameter.Department;
-import org.guanzon.cas.parameter.Industry;
-import org.guanzon.cas.parameter.Project;
-import org.guanzon.cas.parameter.Term;
-import org.guanzon.cas.parameter.services.ParamControllers;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.cas.clt.controller.AP_Client_Master;
+import ph.com.guanzongroup.cas.clt.model.Model_AP_Client_Master;
+import ph.com.guanzongroup.cas.clt.services.ClientControllers;
+import ph.com.guanzongroup.cas.invx.Inventory;
+import ph.com.guanzongroup.cas.invx.model.Model_Inventory;
+import ph.com.guanzongroup.cas.invx.services.InvControllers;
+import ph.com.guanzongroup.cas.param.controller.Branch;
+import ph.com.guanzongroup.cas.param.controller.Brand;
+import ph.com.guanzongroup.cas.param.controller.Category;
+import ph.com.guanzongroup.cas.param.controller.Company;
+import ph.com.guanzongroup.cas.param.controller.Department;
+import ph.com.guanzongroup.cas.param.controller.Industry;
+import ph.com.guanzongroup.cas.param.controller.Project;
+import ph.com.guanzongroup.cas.param.controller.Term;
+import ph.com.guanzongroup.cas.param.services.ParamControllers;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.utility.Results;
@@ -246,6 +248,103 @@ public class PurchaseOrderSearch {
 
         JSONObject loApply = applyInventory(loRow, fnRow, loInventory.getModel(), fsLabel, fbSetBrand);
         return isSuccess(loApply) ? loJSON : loApply;
+    }
+
+    /** {@link #unit}: match the typed value against the Variant column. */
+    public static final int UNIT_VARIANT = 2;
+    /** {@link #unit}: match the typed value against the Color column. */
+    public static final int UNIT_COLOR = 4;
+
+    static final String UNIT_HEADERS = "Brand»Model»Variant»Code»Color";
+    static final String UNIT_COLUMNS = "xBrandNme»xModelNme»xVrntName»xModelCde»xColorNme";
+    static final String UNIT_CRITERIA = "IFNULL(b.sDescript, '')»IFNULL(c.sDescript, '')"
+            + "»TRIM(CONCAT(IFNULL(f.sDescript, ''), ' ', IFNULL(f.nYearMdlx, '')))»IFNULL(c.sModelCde, '')"
+            + "»IFNULL(d.sDescript, '')";
+
+    /**
+     * Units (MC): the line's item picked by its variant or color. The list
+     * has the brand's units (as Model, with inactive models); once the line
+     * has an item of that brand, only its model (and, for color, its variant).
+     * The picked item goes on the line as a model pick does.
+     *
+     * @param fnColumn {@link #UNIT_VARIANT} or {@link #UNIT_COLOR}
+     */
+    public JSONObject unit(String fsValue, int fnRow, boolean fbBySupplier, int fnColumn)
+            throws SQLException, GuanzonException {
+        Inventory loInventory = poInventory.get().Inventory();
+        String lsSQL = unitBrowse(loInventory, fnRow, fbBySupplier, fnColumn);
+        if (lsSQL == null) {
+            return Results.error("Please enter the brand first.");
+        }
+
+        JSONObject loPicked = poPO.searchDialog(lsSQL, fsValue == null ? "" : fsValue,
+                UNIT_HEADERS, UNIT_COLUMNS, UNIT_CRITERIA, fnColumn);
+        if (loPicked == null || emptyToNull((String) loPicked.get("sStockIDx")) == null) {
+            return Results.error("No record loaded.");
+        }
+        JSONObject loJSON = loInventory.getModel().openRecord((String) loPicked.get("sStockIDx"));
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        JSONObject loApply = applyInventory(poPO.Detail(fnRow), fnRow, loInventory.getModel(), "Model: ", true);
+        return isSuccess(loApply) ? loJSON : loApply;
+    }
+
+    /**
+     * The unit list of a line for {@link #unit} and its auto-suggest: the
+     * brand's units (record statuses 1-3, as Model); once the line has an
+     * item of that brand, only its model (and, for color, its variant).
+     *
+     * @return null when the line has no brand yet
+     */
+    String unitBrowse(Inventory foInventory, int fnRow, boolean fbBySupplier, int fnColumn)
+            throws SQLException, GuanzonException {
+        Model_PO_Detail loRow = poPO.Detail(fnRow);
+        String lsBrand = emptyToNull(loRow.getBrandId());
+        if (lsBrand == null) {
+            return null;
+        }
+        foInventory.setRecordStatus("123");
+
+        String lsModel = null;
+        String lsVariant = null;
+        if (emptyToNull(loRow.getStockID()) != null) {
+            Model_Inventory loItem = loRow.Inventory();
+            if (lsBrand.equals(loItem.getBrandId())) {
+                lsModel = emptyToNull(loItem.getModelId());
+                lsVariant = fnColumn == UNIT_COLOR ? emptyToNull(loItem.getVariantId()) : null;
+            }
+        }
+        return unitQuery(foInventory.getSQ_Browse(),
+                fbBySupplier ? emptyToNull(master().getSupplierID()) : null, lsBrand,
+                emptyToNull(master().getIndustryID()), emptyToNull(master().getCategoryCode()), lsModel, lsVariant);
+    }
+
+    /** Brand by id (auto-suggest pick), applied as {@link #brand}. */
+    public JSONObject pickBrand(String fsBrandId, int fnRow) throws SQLException, GuanzonException {
+        Brand loBrand = poParams.get().Brand();
+        JSONObject loJSON = loBrand.getModel().openRecord(fsBrandId);
+        if (isSuccess(loJSON)) {
+            poPO.Detail(fnRow).setBrandId(loBrand.getModel().getBrandId());
+        }
+        return loJSON;
+    }
+
+    /** The unit list: the inventory browse narrowed by the given values (null = any). */
+    static String unitQuery(String fsBrowse, String fsSupplier, String fsBrand, String fsIndustry,
+            String fsCategory, String fsModel, String fsVariant) {
+        String lsSQL = fsBrowse;
+        lsSQL = where(lsSQL, "g.sSupplier", fsSupplier);
+        lsSQL = where(lsSQL, "a.sBrandIDx", fsBrand);
+        lsSQL = where(lsSQL, "a.sIndstCdx", fsIndustry);
+        lsSQL = where(lsSQL, "a.sCategCd1", fsCategory);
+        lsSQL = where(lsSQL, "a.sModelIDx", fsModel);
+        lsSQL = where(lsSQL, "a.sVrntIDxx", fsVariant);
+        return lsSQL + " GROUP BY a.sStockIDx";
+    }
+
+    private static String where(String fsSQL, String fsColumn, String fsValue) {
+        return fsValue == null ? fsSQL : MiscUtil.addCondition(fsSQL, fsColumn + " = " + SQLUtil.toSQL(fsValue));
     }
 
     /**

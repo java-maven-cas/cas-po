@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PurchaseOrderReceivingCheck.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">PurchaseOrderReceivingCheck.java</span></div><h1>PurchaseOrderReceivingCheck.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import org.json.simple.JSONObject;
+
+/**
+ * Before a purchase order is forwarded to Purchase Receiving: what is still
+ * undelivered? Suppliers may deliver a PO in batches, so a PO can be received
+ * again while some quantity is left.
+ *
+ * &lt;p&gt;
+ * Left per item = ordered (PO_Detail.nQuantity) − cancelled (nCancelld) − the
+ * quantity on its receivings (PO_Receiving_Detail.nQuantity with sOrderNox =
+ * the PO, same sStockIDx). Every receiving counts, also one still open, so an
+ * encoded batch is not encoded twice; cancelled ('3') and void ('4') receivings
+ * do not count (status codes as cas-purchasing's PurchaseOrderReceivingStatus).
+ * &lt;/p&gt;
+ */
+public class PurchaseOrderReceivingCheck {
+
+    /** The key the Purchase Receiving entry screen registers (ScreenEntry.of(..., SCREEN_KEY)). */
+    public static final String SCREEN_KEY = &quot;cas:po-receiving-entry&quot;;
+
+    /**
+     * The method that screen offers to start a receiving from a PO:
+     * receivePurchaseOrder(String poTransNo); it should take the quantities of
+     * {@link #remainingByStock(String)}.
+     */
+    public static final String RECEIVE_METHOD = &quot;receivePurchaseOrder&quot;;
+
+    private static final String CANCELLED = &quot;3&quot;;
+    private static final String VOID = &quot;4&quot;;
+
+    private final GRiderCAS poGRider;
+
+<span class="fc" id="L44">    public PurchaseOrderReceivingCheck(GRiderCAS foGRider) {</span>
+<span class="fc" id="L45">        poGRider = foGRider;</span>
+<span class="fc" id="L46">    }</span>
+
+    /** The receivings (transaction numbers, not cancelled / void) that include the PO; empty when none. */
+    public List&lt;String&gt; receivingsOf(String fsOrderNo) throws SQLException {
+<span class="fc" id="L50">        List&lt;String&gt; laReceivings = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L51">        ResultSet loRS = poGRider.executeQuery(&quot;SELECT DISTINCT a.sTransNox&quot;</span>
+                + &quot; FROM PO_Receiving_Master a&quot;
+                + &quot; LEFT JOIN PO_Receiving_Detail b ON b.sTransNox = a.sTransNox&quot;
+<span class="fc" id="L54">                + &quot; WHERE b.sOrderNox = &quot; + SQLUtil.toSQL(fsOrderNo)</span>
+<span class="fc" id="L55">                + &quot; AND &quot; + counted(&quot;a&quot;)</span>
+                + &quot; ORDER BY a.sTransNox&quot;);
+        try {
+<span class="pc bpc" id="L58" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
+<span class="fc" id="L59">                laReceivings.add(loRS.getString(&quot;sTransNox&quot;));</span>
+            }
+        } finally {
+<span class="fc" id="L62">            MiscUtil.close(loRS);</span>
+        }
+<span class="fc" id="L64">        return laReceivings;</span>
+    }
+
+    /** Undelivered quantity per stock ID (only items with something left), in PO order. */
+    public Map&lt;String, Double&gt; remainingByStock(String fsOrderNo) throws SQLException {
+<span class="fc" id="L69">        Map&lt;String, Double&gt; laLeft = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L70">        ResultSet loRS = poGRider.executeQuery(&quot;SELECT sStockIDx, SUM(nQuantity) nQuantity, SUM(nCancelld) nCancelld&quot;</span>
+                + &quot; FROM PO_Detail&quot;
+<span class="fc" id="L72">                + &quot; WHERE sTransNox = &quot; + SQLUtil.toSQL(fsOrderNo)</span>
+                + &quot; GROUP BY sStockIDx&quot;
+                + &quot; ORDER BY MIN(nEntryNox)&quot;);
+        try {
+<span class="pc bpc" id="L76" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
+<span class="fc" id="L77">                laLeft.put(loRS.getString(&quot;sStockIDx&quot;), loRS.getDouble(&quot;nQuantity&quot;) - loRS.getDouble(&quot;nCancelld&quot;));</span>
+            }
+        } finally {
+<span class="fc" id="L80">            MiscUtil.close(loRS);</span>
+        }
+
+<span class="fc" id="L83">        loRS = poGRider.executeQuery(&quot;SELECT b.sStockIDx, SUM(b.nQuantity) nReceived&quot;</span>
+                + &quot; FROM PO_Receiving_Master a&quot;
+                + &quot; LEFT JOIN PO_Receiving_Detail b ON b.sTransNox = a.sTransNox&quot;
+<span class="fc" id="L86">                + &quot; WHERE b.sOrderNox = &quot; + SQLUtil.toSQL(fsOrderNo)</span>
+<span class="fc" id="L87">                + &quot; AND &quot; + counted(&quot;a&quot;)</span>
+                + &quot; GROUP BY b.sStockIDx&quot;);
+        try {
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">            while (loRS != null &amp;&amp; loRS.next()) {</span>
+<span class="fc" id="L91">                String lsStock = loRS.getString(&quot;sStockIDx&quot;);</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">                if (laLeft.containsKey(lsStock)) {</span>
+<span class="fc" id="L93">                    laLeft.put(lsStock, laLeft.get(lsStock) - loRS.getDouble(&quot;nReceived&quot;));</span>
+                }
+<span class="fc" id="L95">            }</span>
+        } finally {
+<span class="fc" id="L97">            MiscUtil.close(loRS);</span>
+        }
+
+<span class="fc bfc" id="L100" title="All 2 branches covered.">        laLeft.values().removeIf(lnLeft -&gt; lnLeft &lt;= 0.00001);</span>
+<span class="fc" id="L101">        return laLeft;</span>
+    }
+
+    /**
+     * Success when something is still undelivered: &quot;receivings&quot; lists the
+     * earlier batches (empty for a first delivery) and &quot;remaining&quot; the
+     * undelivered quantity. Error when everything was already received.
+     */
+    @SuppressWarnings(&quot;unchecked&quot;)
+    public JSONObject check(String fsOrderNo) {
+<span class="fc" id="L111">        JSONObject loJSON = new JSONObject();</span>
+        try {
+<span class="fc" id="L113">            List&lt;String&gt; laReceivings = receivingsOf(fsOrderNo);</span>
+<span class="fc" id="L114">            Map&lt;String, Double&gt; laLeft = remainingByStock(fsOrderNo);</span>
+<span class="fc bfc" id="L115" title="All 2 branches covered.">            if (laLeft.isEmpty()) {</span>
+<span class="fc" id="L116">                loJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="pc bpc" id="L117" title="1 of 2 branches missed.">                if (laReceivings.isEmpty()) {</span>
+<span class="nc" id="L118">                    loJSON.put(&quot;message&quot;, &quot;Purchase order &quot; + fsOrderNo + &quot; has nothing left to receive.&quot;);</span>
+                } else {
+<span class="fc" id="L120">                    loJSON.put(&quot;message&quot;, &quot;Purchase order &quot; + fsOrderNo + &quot; already has purchase receiving encoded for all its items (&quot;</span>
+<span class="fc" id="L121">                            + String.join(&quot;, &quot;, laReceivings) + &quot;).&quot;);</span>
+                }
+<span class="fc" id="L123">                return loJSON;</span>
+            }
+<span class="fc" id="L125">            double lnLeft = 0;</span>
+<span class="fc bfc" id="L126" title="All 2 branches covered.">            for (Double lnQty : laLeft.values()) {</span>
+<span class="fc" id="L127">                lnLeft += lnQty;</span>
+<span class="fc" id="L128">            }</span>
+<span class="fc" id="L129">            loJSON.put(&quot;result&quot;, &quot;success&quot;);</span>
+<span class="fc" id="L130">            loJSON.put(&quot;receivings&quot;, laReceivings);</span>
+<span class="fc" id="L131">            loJSON.put(&quot;remaining&quot;, lnLeft);</span>
+<span class="fc" id="L132">        } catch (SQLException ex) {</span>
+<span class="fc" id="L133">            loJSON.put(&quot;result&quot;, &quot;error&quot;);</span>
+<span class="fc" id="L134">            loJSON.put(&quot;message&quot;, &quot;Unable to check the purchase receivings of &quot; + fsOrderNo + &quot;: &quot; + ex.getMessage());</span>
+<span class="fc" id="L135">        }</span>
+<span class="fc" id="L136">        return loJSON;</span>
+    }
+
+    /** Receivings that count: not cancelled, not void. */
+    private static String counted(String fsAlias) {
+<span class="fc" id="L141">        return fsAlias + &quot;.cTranStat NOT IN (&quot; + SQLUtil.toSQL(CANCELLED) + &quot;, &quot; + SQLUtil.toSQL(VOID) + &quot;)&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

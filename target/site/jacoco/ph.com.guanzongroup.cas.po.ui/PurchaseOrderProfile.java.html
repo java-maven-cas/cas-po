@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PurchaseOrderProfile.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.ui</a> &gt; <span class="el_source">PurchaseOrderProfile.java</span></div><h1>PurchaseOrderProfile.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.ui;
+
+import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
+
+/**
+ * What differs between the industries' Purchase Order screens. integsys had a
+ * copy of each PO screen per industry (PurchaseOrder_EntryMC, _EntryMP, ...),
+ * all on the same General controller; the copies differed only in these
+ * points. cas-po has one set of screens and registers them under every
+ * industry's menu object with the profile below (see {@link PurchaseOrderScreens}).
+ */
+<span class="fc" id="L12">public enum PurchaseOrderProfile {</span>
+
+    /** integsys PurchaseOrder_Entry / Confirmation / Approval / History. */
+<span class="fc" id="L15">    GENERAL(ItemEntry.BARCODE_GENERAL, true, false, false, PurchaseOrderStaticData.Printing_CARSp_MCSp_General),</span>
+    /** SP Car, SP MC and Monarch Hospitality: as General without the project lookup. */
+<span class="fc" id="L17">    SPARE_PARTS(ItemEntry.BARCODE_GENERAL, false, false, false, PurchaseOrderStaticData.Printing_CARSp_MCSp_General),</span>
+    /** MC: items by Brand then Model (no barcode / description, category, measure); variant shown. */
+<span class="fc" id="L19">    UNITS(ItemEntry.BRAND_MODEL, false, false, false, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
+    /** Car: as MC, with the PO's Pre-Owned flag. */
+<span class="fc" id="L21">    UNITS_PRE_OWNED(ItemEntry.BRAND_MODEL, false, false, true, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
+    /** MP and Appliances: barcode / description (industry items) and Brand / Model; variant shown. */
+<span class="fc" id="L23">    UNITS_BARCODE(ItemEntry.BARCODE, false, false, false, PurchaseOrderStaticData.Printing_CAR_MC_MPUnit_Appliance),</span>
+    /**
+     * LP and Monarch Food: the Pedritos print-out. Whole quantities, like the
+     * other industries (owner 2026-12-12: inventory split / merge handles the
+     * unit of measure later; integsys allowed decimals here).
+     */
+<span class="fc" id="L29">    FOOD(ItemEntry.BARCODE_GENERAL, false, false, false, PurchaseOrderStaticData.Printing_Pedritos);</span>
+
+    /** How the user picks the item of a detail line. */
+<span class="fc" id="L32">    public enum ItemEntry {</span>
+        /** SearchBarcodeGeneral / SearchBarcodeDescriptionGeneral (General Inventory items). */
+<span class="fc" id="L34">        BARCODE_GENERAL,</span>
+        /** SearchBarcode / SearchBarcodeDescription, plus Brand and Model searches. */
+<span class="fc" id="L36">        BARCODE,</span>
+        /** SearchBrand, then SearchModel (the model picks the item). */
+<span class="fc" id="L38">        BRAND_MODEL</span>
+    }
+
+    private final ItemEntry peItemEntry;
+    private final boolean pbProjectLookup;
+    private final boolean pbDecimalQuantity;
+    private final boolean pbPreOwned;
+    private final String psPrintType;
+
+    PurchaseOrderProfile(ItemEntry feItemEntry, boolean fbProjectLookup, boolean fbDecimalQuantity,
+<span class="fc" id="L48">            boolean fbPreOwned, String fsPrintType) {</span>
+<span class="fc" id="L49">        peItemEntry = feItemEntry;</span>
+<span class="fc" id="L50">        pbProjectLookup = fbProjectLookup;</span>
+<span class="fc" id="L51">        pbDecimalQuantity = fbDecimalQuantity;</span>
+<span class="fc" id="L52">        pbPreOwned = fbPreOwned;</span>
+<span class="fc" id="L53">        psPrintType = fsPrintType;</span>
+<span class="fc" id="L54">    }</span>
+
+    public ItemEntry getItemEntry() {
+<span class="nc" id="L57">        return peItemEntry;</span>
+    }
+
+    /** Barcode and Description fields are used (not for MC / Car). */
+    public boolean hasBarcode() {
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        return peItemEntry != ItemEntry.BRAND_MODEL;</span>
+    }
+
+    /** Brand and Model are searchable fields (units); otherwise they only show the item's. */
+    public boolean searchesBrandModel() {
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        return peItemEntry != ItemEntry.BARCODE_GENERAL;</span>
+    }
+
+    /** Units show the variant in place of category and measure. */
+    public boolean isUnits() {
+<span class="pc bpc" id="L72" title="1 of 2 branches missed.">        return peItemEntry != ItemEntry.BARCODE_GENERAL;</span>
+    }
+
+    /** Reference No. searches the projects (General only); elsewhere it is plain text. */
+    public boolean hasProjectLookup() {
+<span class="fc" id="L77">        return pbProjectLookup;</span>
+    }
+
+    /** Order quantities with decimals; no profile uses them now (Food went whole, owner 2026-12-12). */
+    public boolean isDecimalQuantity() {
+<span class="fc" id="L82">        return pbDecimalQuantity;</span>
+    }
+
+    /** The PO's Pre-Owned check box (Car). */
+    public boolean hasPreOwned() {
+<span class="fc" id="L87">        return pbPreOwned;</span>
+    }
+
+    /** PurchaseOrderStaticData print type passed to printTransaction. */
+    public String getPrintType() {
+<span class="fc" id="L92">        return psPrintType;</span>
+    }
+
+    /** Typed quantity as a number (commas removed); 0 when empty or not a number. */
+    public double parseQuantity(String fsValue) {
+<span class="pc bpc" id="L97" title="1 of 2 branches missed.">        if (fsValue == null) {</span>
+<span class="nc" id="L98">            return 0;</span>
+        }
+<span class="fc" id="L100">        String lsValue = fsValue.replace(&quot;,&quot;, &quot;&quot;).trim();</span>
+<span class="fc bfc" id="L101" title="All 2 branches covered.">        if (lsValue.isEmpty()) {</span>
+<span class="fc" id="L102">            return 0;</span>
+        }
+        try {
+<span class="fc" id="L105">            double lnValue = Double.parseDouble(lsValue);</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">            return pbDecimalQuantity ? lnValue : Math.floor(lnValue);</span>
+<span class="fc" id="L107">        } catch (NumberFormatException ex) {</span>
+<span class="fc" id="L108">            return 0;</span>
+        }
+    }
+
+    /** Quantity as the order quantity field shows it (&quot;12&quot; or &quot;12.50&quot;). */
+    public String formatQuantity(double fnValue) {
+<span class="pc bpc" id="L114" title="1 of 2 branches missed.">        return pbDecimalQuantity ? String.format(&quot;%,.2f&quot;, fnValue) : String.valueOf((long) fnValue);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

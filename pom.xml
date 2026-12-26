@@ -3,15 +3,14 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>ph.com.guanzongroup</groupId>
     <artifactId>cas-po</artifactId>
-    <version>0.2-SNAPSHOT</version>
+    <version>0.3-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>cas-po</name>
     <description>Purchase Order controllers, validators and screens (ph.com.guanzongroup.cas.po).</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.source>1.8</maven.compiler.source>
-        <maven.compiler.target>1.8</maven.compiler.target>
+        <maven.compiler.release>21</maven.compiler.release>
         <exec.mainClass>ph.com.guanzongroup.cas.po.ui.PurchaseOrderGeneralApp</exec.mainClass>
     </properties>
 
@@ -21,39 +20,40 @@
         <dependency>
             <groupId>ph.com.guanzongroup</groupId>
             <artifactId>cas-poqt</artifactId>
-            <version>0.2-SNAPSHOT</version>
+            <version>0.3-SNAPSHOT</version>
         </dependency>
 
         <!-- Used directly by cas-po -->
         <dependency>
-            <groupId>org.guanzon</groupId>
+            <groupId>ph.com.guanzongroup</groupId>
             <artifactId>appdriver-agent</artifactId>
-            <version>0.2-SNAPSHOT</version>
+            <version>0.3-SNAPSHOT</version>
         </dependency>
+        <!-- converted modules (instead of cas-parameter, cas-client, cas-inv, cas-inv-warehouse, cas-cashflow) -->
         <dependency>
-            <groupId>org.guanzon</groupId>
-            <artifactId>cas-parameter</artifactId>
-            <version>0.2-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.guanzon</groupId>
-            <artifactId>cas-client</artifactId>
-            <version>0.2-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.guanzon</groupId>
-            <artifactId>cas-inv</artifactId>
-            <version>0.2-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>org.guanzon</groupId>
-            <artifactId>cas-inv-warehouse</artifactId>
-            <version>0.2-SNAPSHOT</version>
+            <groupId>ph.com.guanzongroup</groupId>
+            <artifactId>cas-param</artifactId>
+            <version>0.3-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>ph.com.guanzongroup</groupId>
-            <artifactId>cas-cashflow</artifactId>
-            <version>0.2-SNAPSHOT</version>
+            <artifactId>cas-clt</artifactId>
+            <version>0.3-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>ph.com.guanzongroup</groupId>
+            <artifactId>cas-fund</artifactId>
+            <version>0.3-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>ph.com.guanzongroup</groupId>
+            <artifactId>cas-invx</artifactId>
+            <version>0.3-SNAPSHOT</version>
+        </dependency>
+        <dependency>
+            <groupId>ph.com.guanzongroup</groupId>
+            <artifactId>cas-invx-whse</artifactId>
+            <version>0.3-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.googlecode.json-simple</groupId>
@@ -71,19 +71,19 @@
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
-            <version>11</version>
+            <version>21.0.5</version>
             <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-fxml</artifactId>
-            <version>11</version>
+            <version>21.0.5</version>
             <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>de.jensd</groupId>
-            <artifactId>fontawesomefx</artifactId>
-            <version>8.9</version>
+            <artifactId>fontawesomefx-fontawesome</artifactId>
+            <version>4.7.0-9.1.2</version>
             <optional>true</optional>
         </dependency>
         <dependency>
@@ -102,8 +102,8 @@
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
-            <artifactId>mockito-inline</artifactId>
-            <version>4.11.0</version>
+            <artifactId>mockito-core</artifactId>
+            <version>5.7.0</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -186,12 +186,30 @@
             </plugin>
         </plugins>
     </build>
-
+<developers>
+        <developer>
+            <name>Rex S. Adversalo</name>
+            <email>rsadversalo@guanzongroup.com.ph</email>
+            <organization>Guanzon Group of Companies</organization>
+        </developer>
+           
+        <developer>
+            <name>Marlon A. Sayson</name>
+            <email>masayson@guanzongroup.com.ph</email>
+            <organization>Guanzon Group of Companies</organization>
+        </developer>
+        
+        <developer>    
+            <name>Michael T. Cuison</name>
+            <email>mtcuison@guanzongroup.com.ph</email>
+            <organization>Guanzon Group of Companies</organization>
+        </developer>
+    </developers>
     <distributionManagement>
         <repository>
             <id>github</id>
             <name>GitHub Guanzon-Central-Repository Apache Maven Packages</name>
-            <url>https://maven.pkg.github.com/mtcuison/Guanzon-Central-Repository/</url>
+            <url>https://maven.pkg.github.com/java-maven-core/Computerized-Accounting-System/</url>
         </repository>
     </distributionManagement>
 </project>

@@ -12,12 +12,15 @@ import static org.mockito.Mockito.when;
 import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
-import org.guanzon.appdriver.agent.services.Model;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.cas.client.account.AP_Client_Master;
-import org.guanzon.cas.client.services.ClientControllers;
-import org.guanzon.cas.inv.Inventory;
-import org.guanzon.cas.inv.services.InvControllers;
+import ph.com.guanzongroup.appdriver.agent.services.Model;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.cas.clt.controller.AP_Client_Master;
+import ph.com.guanzongroup.cas.clt.services.ClientControllers;
+import ph.com.guanzongroup.cas.invx.Inventory;
+import ph.com.guanzongroup.cas.invx.model.Model_Inventory;
+import ph.com.guanzongroup.cas.invx.services.InvControllers;
+import ph.com.guanzongroup.cas.param.controller.Brand;
+import ph.com.guanzongroup.cas.param.services.ParamControllers;
 import org.json.simple.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
@@ -97,7 +100,88 @@ public class PurchaseOrderSuggestionsTest {
         ClientControllers loClients = mock(ClientControllers.class);
         when(loClients.APClientMaster()).thenReturn(loSupplier);
 
-        suggest = new PurchaseOrderSuggestions(po, () -> grider, () -> null, () -> loInvControllers, () -> loClients);
+        when(loRS.getString("sBrandIDx")).thenReturn("B01");
+        when(loRS.getString("xModelCde")).thenReturn("ACB125", "ACB150");
+        when(loRS.getString("xModelNme")).thenReturn("", "");
+        when(loRS.getString("xVrntName")).thenReturn("STD 2026", "");
+        when(loRS.getString("xColorNme")).thenReturn("RED", "WHITE");
+
+        Brand loBrand = mock(Brand.class);
+        when(loBrand.getSQ_Browse()).thenReturn(BRAND_SQL);
+        ParamControllers loParams = mock(ParamControllers.class);
+        when(loParams.Brand()).thenReturn(loBrand);
+
+        //variant / color lists use the PO's own Search().unitBrowse (only the row and the passed Inventory)
+        suggest = new PurchaseOrderSuggestions(po, () -> grider, () -> loParams, () -> loInvControllers, () -> loClients);
+    }
+
+    private static final String BRAND_SQL = "SELECT a.sBrandIDx, a.sDescript FROM Brand a"
+            + " LEFT JOIN Industry b ON a.sIndstCdx = b.sIndstCdx WHERE a.cRecdStat = '1'";
+
+    // ---- Units (MC): brand, model, variant, color (owner 2026-12-10) ----
+    @Test
+    public void brandOfThePOsIndustry() throws Exception {
+        when(master.getIndustryID()).thenReturn("01");
+
+        List<Suggestion> laRows = suggest.brand("hon");
+
+        String lsSQL = lastSQL();
+        assertTrue(lsSQL, lsSQL.contains("(a.sBrandIDx LIKE 'hon%' OR a.sDescript LIKE '%hon%')"));
+        assertTrue(lsSQL, lsSQL.contains("a.sIndstCdx = '01'"));
+        assertTrue(lsSQL, lsSQL.endsWith(" ORDER BY a.sDescript LIMIT 15"));
+        assertEquals("B01", laRows.get(0).getId());
+    }
+
+    @Test
+    public void modelUsesTheModelSearchFilters() throws Exception {
+        when(master.getSupplierID()).thenReturn("M001");
+        when(master.getIndustryID()).thenReturn("01");
+        when(master.getCategoryCode()).thenReturn("0000003");
+        when(row.getBrandId()).thenReturn("B01");
+
+        List<Suggestion> laRows = suggest.unit("click", 0, PurchaseOrderSuggestions.UNIT_MODEL);
+
+        String lsSQL = lastSQL();
+        assertTrue(lsSQL, lsSQL.contains("g.sSupplier = 'M001'"));
+        assertTrue(lsSQL, lsSQL.contains("a.sBrandIDx = 'B01'"));
+        assertTrue(lsSQL, lsSQL.contains("a.sIndstCdx = '01'"));
+        assertTrue(lsSQL, lsSQL.contains("a.sCategCd1 = '0000003'"));
+        assertTrue(lsSQL, lsSQL.contains("(c.sDescript LIKE '%click%' OR c.sModelCde LIKE 'click%')"));
+        assertTrue(lsSQL, lsSQL.endsWith(" GROUP BY a.sStockIDx ORDER BY xModelNme, xVrntName, xColorNme LIMIT 15"));
+        assertEquals(1, lsSQL.split(" GROUP BY ", -1).length - 1);
+        assertEquals("ACB125", laRows.get(0).getCode());
+        assertEquals("STD 2026 / RED", laRows.get(0).getName());
+    }
+
+    @Test
+    public void colorNarrowsToTheLinesModelAndVariant() throws Exception {
+        when(master.getSupplierID()).thenReturn("M001");
+        when(row.getBrandId()).thenReturn("B01");
+        when(row.getStockID()).thenReturn("S1");
+        Model_Inventory loItem = mock(Model_Inventory.class);
+        when(loItem.getBrandId()).thenReturn("B01");
+        when(loItem.getModelId()).thenReturn("MD1");
+        when(loItem.getVariantId()).thenReturn("V1");
+        when(row.Inventory()).thenReturn(loItem);
+
+        suggest.unit("re", 0, PurchaseOrderSearch.UNIT_COLOR);
+
+        String lsSQL = lastSQL();
+        assertTrue(lsSQL, lsSQL.contains("a.sModelIDx = 'MD1'"));
+        assertTrue(lsSQL, lsSQL.contains("a.sVrntIDxx = 'V1'"));
+        assertTrue(lsSQL, lsSQL.contains("d.sDescript LIKE '%re%'"));
+    }
+
+    @Test
+    public void variantNeedsTheBrand() throws Exception {
+        assertTrue(suggest.unit("std", 0, PurchaseOrderSearch.UNIT_VARIANT).isEmpty());
+        verify(grider, never()).executeQuery(anyString());
+
+        when(row.getBrandId()).thenReturn("B01");
+        suggest.unit("std", 0, PurchaseOrderSearch.UNIT_VARIANT);
+        String lsSQL = lastSQL();
+        assertTrue(lsSQL, lsSQL.contains("LIKE '%std%'"));
+        assertFalse(lsSQL, lsSQL.contains("a.sModelIDx")); //no item on the line yet
     }
 
     private String lastSQL() throws Exception {

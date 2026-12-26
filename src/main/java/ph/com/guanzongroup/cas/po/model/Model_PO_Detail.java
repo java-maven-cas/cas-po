@@ -5,29 +5,29 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.guanzon.appdriver.agent.services.Model;
-import org.guanzon.appdriver.agent.services.ReferenceCache;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.cas.inv.model.Model_Inv_Master;
-import org.guanzon.cas.inv.model.Model_Inventory;
-import org.guanzon.cas.inv.services.InvModels;
-import org.guanzon.cas.inv.warehouse.model.Model_Inv_Stock_Request_Detail;
-import org.guanzon.cas.inv.warehouse.model.Model_Inv_Stock_Request_Master;
-import org.guanzon.cas.inv.warehouse.services.InvWarehouseModels;
-import org.guanzon.cas.parameter.model.Model_Branch;
-import org.guanzon.cas.parameter.model.Model_Brand;
-import org.guanzon.cas.parameter.model.Model_Category;
-import org.guanzon.cas.parameter.model.Model_Color;
-import org.guanzon.cas.parameter.model.Model_Company;
-import org.guanzon.cas.parameter.model.Model_Industry;
-import org.guanzon.cas.parameter.model.Model_Inv_Type;
-import org.guanzon.cas.parameter.model.Model_Measure;
-import org.guanzon.cas.parameter.model.Model_Model;
-import org.guanzon.cas.parameter.model.Model_Term;
-import org.guanzon.cas.parameter.services.ParamModels;
+import ph.com.guanzongroup.appdriver.agent.services.Model;
+import ph.com.guanzongroup.appdriver.agent.services.ReferenceCache;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.cas.invx.model.Model_Inv_Master;
+import ph.com.guanzongroup.cas.invx.model.Model_Inventory;
+import ph.com.guanzongroup.cas.invx.services.InvModels;
+import ph.com.guanzongroup.cas.invx.whse.model.Model_Inv_Stock_Request_Detail;
+import ph.com.guanzongroup.cas.invx.whse.model.Model_Inv_Stock_Request_Master;
+import ph.com.guanzongroup.cas.invx.whse.services.InvWarehouseModels;
+import ph.com.guanzongroup.cas.param.model.Model_Branch;
+import ph.com.guanzongroup.cas.param.model.Model_Brand;
+import ph.com.guanzongroup.cas.param.model.Model_Category;
+import ph.com.guanzongroup.cas.param.model.Model_Color;
+import ph.com.guanzongroup.cas.param.model.Model_Company;
+import ph.com.guanzongroup.cas.param.model.Model_Industry;
+import ph.com.guanzongroup.cas.param.model.Model_Inv_Type;
+import ph.com.guanzongroup.cas.param.model.Model_Measure;
+import ph.com.guanzongroup.cas.param.model.Model_Model;
+import ph.com.guanzongroup.cas.param.model.Model_Term;
+import ph.com.guanzongroup.cas.param.services.ParamModels;
 //Quotations belong to cas-poqt (see QUOTATION LINK below)
 import ph.com.guanzongroup.cas.poqt.model.Model_PO_Quotation_Detail;
 import ph.com.guanzongroup.cas.poqt.model.Model_PO_Quotation_Master;
@@ -229,6 +229,36 @@ public class Model_PO_Detail extends Model {
 
     public Date getModifiedDate() {
         return (Date) getValue("dModified");
+    }
+
+    /**
+     * Whether this workstation has the bundle / promo column (sAddlInfo,
+     * PO-BR-030). It comes from the metadata file, which is updated only after
+     * the column is added to PO_Detail (cas-po docs/deploy step 05); until
+     * then the field is not used, so older setups keep working.
+     */
+    public boolean hasAdditionalInfo() {
+        return getColumn("sAddlInfo") > 0;
+    }
+
+    /** Bundle / promo information of the line (MP, PO-BR-030); optional, printed when filled. */
+    public JSONObject setAdditionalInfo(String additionalInfo) {
+        if (!hasAdditionalInfo()) {
+            JSONObject loJSON = new JSONObject();
+            loJSON.put("result", "error");
+            loJSON.put("message", "The bundle / promo information column is not set up on this workstation yet.");
+            return loJSON;
+        }
+        return setValue("sAddlInfo", additionalInfo);
+    }
+
+    /** Bundle / promo information; empty when not set or not set up yet. */
+    public String getAdditionalInfo() {
+        if (!hasAdditionalInfo()) {
+            return "";
+        }
+        Object loValue = getValue("sAddlInfo");
+        return loValue == null ? "" : loValue.toString();
     }
 
     /** Brand filter of the item search (kept in memory, not saved). */

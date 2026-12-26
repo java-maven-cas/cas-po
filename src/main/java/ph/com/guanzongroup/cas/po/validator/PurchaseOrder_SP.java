@@ -1,7 +1,7 @@
 package ph.com.guanzongroup.cas.po.validator;
 
 import java.sql.SQLException;
-import org.guanzon.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
 import org.json.simple.JSONObject;
 
 /**

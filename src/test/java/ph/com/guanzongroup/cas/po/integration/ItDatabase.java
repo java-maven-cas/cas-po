@@ -9,8 +9,8 @@ import java.io.InputStream;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Properties;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
 import org.junit.Assume;
 
 /**
@@ -44,6 +44,8 @@ final class ItDatabase {
 
         poApp = MiscUtil.Connect();
         assertNotNull("Unable to connect with the configuration in " + lsConfig, poApp);
+        //sign out when the test run ends, so the next run can sign in again
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> signOut(poApp)));
         System.out.println("Integration tests connected: branch " + poApp.getBranchCode() + ", user " + poApp.getUserID());
         return poApp;
     }
@@ -82,5 +84,24 @@ final class ItDatabase {
     static String setting(String fsKey, String fsDefault) {
         String lsValue = System.getProperty(fsKey);
         return lsValue == null || lsValue.trim().isEmpty() ? fsDefault : lsValue.trim();
+    }
+
+    /** Signs the user out and closes the connection (appdriver-base marks the user as signed in at logUser). */
+    private static void signOut(GRiderCAS foGRider) {
+        if (foGRider == null) {
+            return;
+        }
+        try {
+            foGRider.logoutUser();
+        } catch (Exception ex) {
+            //nothing more to do
+        }
+        if (foGRider.getGConnection() != null) {
+            try {
+                foGRider.getGConnection().close();
+            } catch (Exception ex) {
+                //nothing more to do
+            }
+        }
     }
 }

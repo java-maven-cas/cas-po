@@ -1,93 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PurchaseOrderMC.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">PurchaseOrderMC.java</span></div><h1>PurchaseOrderMC.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
 
 import java.sql.SQLException;
-import org.guanzon.appdriver.base.GuanzonException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.validator.PurchaseOrderValidator;
 import ph.com.guanzongroup.cas.po.validator.PurchaseOrder_MC;
-import org.json.simple.JSONObject;
 
 /**
- * Purchase Order controller for the Motorcycle industry.
+ * Purchase Order controller for the Motorcycle industry (units and spare
+ * parts).
  *
  * &lt;p&gt;
- * Extends {@link PurchaseOrder}, which already runs InitTransaction,
- * NewTransaction, OpenTransaction, UpdateTransaction, SaveTransaction,
- * ConfirmTransaction, ApproveTransaction and CancelTransaction (including the
- * authorization matrix and the inventory ledger). Fill in the TODOs with the
- * Motorcycle-specific steps, or override a whole procedure when Motorcycle works
- * differently. Rules belong in {@link PurchaseOrder_MC}.&lt;/p&gt;
- *
- * &lt;p&gt;
- * Reusable helpers (see PurchaseOrderGeneral.create... for how to build them):
- * PurchaseOrderSearch, PurchaseOrderSourceDocuments,
- * PurchaseOrderAttachments, PurchaseOrderAudit, PurchaseOrderPrinter.&lt;/p&gt;
+ * Works like General Inventory ({@link PurchaseOrderGeneral}: same procedures,
+ * screens, search, printing and approval) with the Motorcycle rules of
+ * {@link PurchaseOrder_MC} added (WI-0020 Phase A, APR-0009). Override a
+ * procedure here only when Motorcycle works differently, e.g. the pre-owned
+ * units (PO-ISS-33 / 34, still open).&lt;/p&gt;
  */
-<span class="nc" id="L25">public class PurchaseOrderMC extends PurchaseOrder {</span>
+<span class="fc" id="L22">public class PurchaseOrderMC extends PurchaseOrderGeneral {</span>
 
-    // =====================================================================
-    // Required
-    // =====================================================================
     @Override
     protected PurchaseOrderValidator createValidator() {
-<span class="nc" id="L32">        return new PurchaseOrder_MC();</span>
+<span class="fc" id="L26">        return new PurchaseOrder_MC();</span>
     }
 
+    /**
+     * Motorcycle: the user who prepared or confirmed the PO cannot approve it
+     * (WI-0020 Phase A2, APR-0009; Internal Audit sign-off pending, PO-ISS-12).
+     */
     @Override
-    public void initSQL() {
-        //TODO Motorcycle browse SQL
-<span class="nc" id="L38">        SQL_BROWSE = &quot;SELECT&quot;</span>
-                + &quot;  a.sTransNox&quot;
-                + &quot;, a.dTransact&quot;
-                + &quot;, a.sReferNox&quot;
-                + &quot; FROM PO_Master a&quot;;
-<span class="nc" id="L43">    }</span>
-
-    // Saving: PurchaseOrder.willSave / saveOthers already prepare the rows,
-    // run the shared save rules and save the attachments.
-    @Override
-    protected JSONObject prepareIndustrySave() throws SQLException, CloneNotSupportedException, GuanzonException {
-        //TODO Motorcycle-specific preparation before saving
-<span class="nc" id="L50">        return successJSON();</span>
+    protected boolean isSelfApprovalAllowed() {
+<span class="fc" id="L35">        return false;</span>
     }
 
+    /**
+     * Motorcycle: a new line starts with the first line's brand, so the user
+     * need not search it again; it can still be changed (owner 2026-12-10).
+     * A saved line keeps no brand of its own, so its item's brand is used.
+     */
     @Override
-    protected JSONObject saveIndustryRecords() throws SQLException, CloneNotSupportedException, GuanzonException {
-        //TODO Motorcycle records saved together with the PO; a non-success result rolls back
-<span class="nc" id="L56">        return successJSON();</span>
+    protected void prepareNewDetail(Model_PO_Detail foRow) {
+        //spare parts screens (barcode only, no Brand field) switch it off
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (!isBrandOnNewLines() || !isEmpty(foRow.getBrandId())) {</span>
+<span class="fc" id="L47">            return;</span>
+        }
+<span class="fc" id="L49">        Model_PO_Detail loFirst = Detail(0);</span>
+<span class="fc" id="L50">        String lsBrand = loFirst.getBrandId();</span>
+<span class="fc bfc" id="L51" title="All 4 branches covered.">        if (isEmpty(lsBrand) &amp;&amp; !isEmpty(loFirst.getStockID())) {</span>
+            try {
+<span class="fc" id="L53">                lsBrand = loFirst.Inventory().getBrandId();</span>
+<span class="nc" id="L54">            } catch (SQLException | GuanzonException ex) {</span>
+                //only a convenience: the line stays without a brand and the user picks it
+<span class="nc" id="L56">                Logger.getLogger(PurchaseOrderMC.class.getName()).log(Level.WARNING,</span>
+                        &quot;Unable to read the first line's brand&quot;, ex);
+<span class="nc" id="L58">                return;</span>
+<span class="fc" id="L59">            }</span>
+        }
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (!isEmpty(lsBrand)) {</span>
+<span class="fc" id="L62">            foRow.setBrandId(lsBrand);</span>
+        }
+<span class="fc" id="L64">    }</span>
+
+    private static boolean isEmpty(String fsValue) {
+<span class="pc bpc" id="L67" title="1 of 4 branches missed.">        return fsValue == null || fsValue.trim().isEmpty();</span>
     }
-
-    // =====================================================================
-    // Optional hooks (delete the ones you don't need)
-    // =====================================================================
-    @Override
-    protected void resetOthers() {
-        //TODO clear Motorcycle objects of the previous PO (called by New / Open)
-<span class="nc" id="L65">    }</span>
-
-    @Override
-    protected void initOthers() {
-        //TODO Motorcycle objects created by InitTransaction
-<span class="nc" id="L70">    }</span>
-
-    @Override
-    protected JSONObject prepareStatusChange(String fsStatus)
-            throws SQLException, GuanzonException, CloneNotSupportedException {
-        //TODO Motorcycle work before the status-change transaction (CONFIRMED, APPROVED, CANCELLED)
-<span class="nc" id="L76">        return successJSON();</span>
-    }
-
-    @Override
-    protected JSONObject processStatusChange(String fsStatus, String fsRemarks) throws Exception {
-        //TODO Motorcycle work inside the status-change transaction; a non-success result rolls back
-<span class="nc" id="L82">        return successJSON();</span>
-    }
-
-    // Override a whole procedure when Motorcycle differs, e.g.:
-    // @Override
-    // public JSONObject ConfirmTransaction(String remarks) throws ParseException, SQLException, CloneNotSupportedException, GuanzonException {
-    //     JSONObject loJSON = super.ConfirmTransaction(remarks);
-    //     ...
-    //     return loJSON;
-    // }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

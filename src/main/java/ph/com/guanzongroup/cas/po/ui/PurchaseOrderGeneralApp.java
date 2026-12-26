@@ -18,10 +18,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.ChoiceDialog;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
 
 /**
  * Runs the General Inventory Purchase Order screens on their own, for testing
@@ -75,6 +75,12 @@ public class PurchaseOrderGeneralApp extends Application {
         }
 
         launch(args);
+    }
+
+    /** The window closed: sign the user out so the next run can sign in again. */
+    @Override
+    public void stop() {
+        signOut(poApp);
     }
 
     @Override
@@ -218,5 +224,24 @@ public class PurchaseOrderGeneralApp extends Application {
         System.setProperty("sys.default.client.token", fsConfig + "/client.token");
         System.setProperty("sys.default.access.token", fsConfig + "/access.token");
         return true;
+    }
+
+    /** Signs the user out and closes the connection (appdriver-base marks the user as signed in at logUser). */
+    private static void signOut(GRiderCAS foGRider) {
+        if (foGRider == null) {
+            return;
+        }
+        try {
+            foGRider.logoutUser();
+        } catch (Exception ex) {
+            //nothing more to do
+        }
+        if (foGRider.getGConnection() != null) {
+            try {
+                foGRider.getGConnection().close();
+            } catch (Exception ex) {
+                //nothing more to do
+            }
+        }
     }
 }

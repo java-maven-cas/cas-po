@@ -26,11 +26,11 @@ import static ph.com.guanzongroup.cas.po.controller.TestKit.smart;
 
 import java.sql.SQLException;
 import java.util.Date;
-import org.guanzon.appdriver.agent.ActionAuthManager;
-import org.guanzon.appdriver.agent.MatrixAuthChecker;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.constant.UserRight;
-import org.guanzon.cas.inv.InventoryTransaction;
+import ph.com.guanzongroup.appdriver.agent.ActionAuthManager;
+import ph.com.guanzongroup.appdriver.agent.MatrixAuthChecker;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.constant.UserRight;
+import ph.com.guanzongroup.cas.invx.InventoryTransaction;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.junit.Test;
@@ -165,6 +165,32 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
         //Post with a parent (the fixture) leaves the DB transaction to the parent
         verify(gr, times(2)).beginTrans(eq("UPDATE STATUS"), anyString(), eq("PO"), eq(TRANS_NO));
         verify(gr, times(2)).commitTrans();
+    }
+
+    /** PO user test MC-20: Disapprove on the approval screens. */
+    @Test
+    public void disapprove_cancelsAPoWaitingForApproval_withTheReason() throws Exception {
+        when(master.getTransactionStatus()).thenReturn("E"); //APPROVED+
+        assertEquals("Transaction disapproved successfully.", po.DisapproveTransaction(" Price too high ").get("message"));
+        when(master.getTransactionStatus()).thenReturn(PurchaseOrderStatus.CONFIRMED);
+        assertEquals("success", result(po.DisapproveTransaction("Wrong supplier")));
+        assertEquals("[3, 3]", stub.statuses.toString());
+        assertEquals("[Price too high, Wrong supplier]", stub.statusRemarks.toString());
+    }
+
+    @Test
+    public void disapprove_needsAReasonAndAPendingPo() throws Exception {
+        when(master.getTransactionStatus()).thenReturn(PurchaseOrderStatus.CONFIRMED);
+        assertEquals("Please enter the reason for the disapproval.", po.DisapproveTransaction(" ").get("message"));
+        assertEquals("Please enter the reason for the disapproval.", po.DisapproveTransaction(null).get("message"));
+        assertEquals("error", result(po.DisapproveTransaction(new String(new char[129]).replace('\0', 'x'))));
+        for (String lsStatus : new String[]{PurchaseOrderStatus.OPEN, PurchaseOrderStatus.APPROVED,
+            PurchaseOrderStatus.RETURNED, PurchaseOrderStatus.CANCELLED, "A"}) {
+            when(master.getTransactionStatus()).thenReturn(lsStatus);
+            assertEquals(lsStatus, "Only a purchase order waiting for approval can be disapproved.",
+                    po.DisapproveTransaction("x").get("message"));
+        }
+        assertTrue(stub.statuses.isEmpty());
     }
 
     @Test
@@ -343,9 +369,23 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
     }
 
     @Test
+    public void returnNeedsAReason() throws Exception {
+        //PO-ISS-02; PO user test MC-19
+        assertEquals("Please enter the reason for the return.", po.ReturnTransaction("").get("message"));
+        assertEquals("Please enter the reason for the return.", po.ReturnTransaction("   ").get("message"));
+        assertEquals("Please enter the reason for the return.", po.ReturnTransaction(null).get("message"));
+        StringBuilder loLong = new StringBuilder();
+        for (int lnCtr = 0; lnCtr < 129; lnCtr++) {
+            loLong.append("x");
+        }
+        assertEquals("The reason must not be longer than 128 characters.", po.ReturnTransaction(loLong.toString()).get("message"));
+        assertTrue(stub.statuses.isEmpty());
+    }
+
+    @Test
     public void returnStopsOnTheValidator() throws Exception {
         when(stub.validator.validate()).thenReturn(err("Cannot return"));
-        assertEquals("Cannot return", po.ReturnTransaction("").get("message"));
+        assertEquals("Cannot return", po.ReturnTransaction("fix it").get("message"));
     }
 
     @Test
@@ -354,24 +394,24 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
         when(prompt.getUserApproval(gr)).thenReturn(err("Cancelled"),
                 json("result", "success", "sUserIDxx", "E002", "nUserLevl", "1"),
                 json("result", "success", "sUserIDxx", "M001", "nUserLevl", "4"));
-        assertEquals("Cancelled", po.ReturnTransaction("").get("message"));
-        assertEquals("User is not an authorized approving officer..", po.ReturnTransaction("").get("message"));
-        assertEquals("success", result(po.ReturnTransaction("")));
+        assertEquals("Cancelled", po.ReturnTransaction("fix it").get("message"));
+        assertEquals("User is not an authorized approving officer..", po.ReturnTransaction("fix it").get("message"));
+        assertEquals("success", result(po.ReturnTransaction("fix it")));
         assertEquals("[9]", stub.statuses.toString());
     }
 
     @Test
     public void returnStopsWhenPreparingOrSavingFails() throws Exception {
         when(stub.sourceDocuments.prepare(anyString(), any())).thenReturn(err("Stock request changed"));
-        assertEquals("Stock request changed", po.ReturnTransaction("").get("message"));
+        assertEquals("Stock request changed", po.ReturnTransaction("fix it").get("message"));
 
         when(stub.sourceDocuments.prepare(anyString(), any())).thenReturn(ok());
         when(stub.sourceDocuments.save()).thenReturn(err("Save failed"));
-        assertEquals("Save failed", po.ReturnTransaction("").get("message"));
+        assertEquals("Save failed", po.ReturnTransaction("fix it").get("message"));
 
         when(stub.sourceDocuments.save()).thenReturn(ok());
         stub.statusResult = err("Write failed");
-        assertEquals("Write failed", po.ReturnTransaction("").get("message"));
+        assertEquals("Write failed", po.ReturnTransaction("fix it").get("message"));
     }
 
     @Test
@@ -426,7 +466,7 @@ public class PurchaseOrderProceduresTest extends ControllerTestBase {
         assertEquals("success", result(loBase.defaultIndustryRecords()));
         assertEquals("Transaction confirmed successfully.", loBase.ConfirmTransaction("ok").get("message"));
         loBase.mode(EditMode.READY);
-        assertEquals("success", result(loBase.ReturnTransaction("")));
+        assertEquals("success", result(loBase.ReturnTransaction("fix it")));
         loBase.initSQL();
         assertEquals("SELECT * FROM PO_Master", loBase.sqlBrowse());
         assertEquals("[1, 9]", loBase.stub.statuses.toString());

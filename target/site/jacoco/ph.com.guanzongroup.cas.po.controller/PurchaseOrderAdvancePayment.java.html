@@ -9,15 +9,16 @@ import java.sql.SQLException;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
-import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
-import ph.com.guanzongroup.cas.cashflow.Payee;
-import ph.com.guanzongroup.cas.cashflow.services.CashflowControllers;
+import ph.com.guanzongroup.cas.po.hook.PaymentRequestWriter;
+import ph.com.guanzongroup.cas.po.hook.PaymentRequestWriters;
+import ph.com.guanzongroup.cas.fund.controller.Payee;
+import ph.com.guanzongroup.cas.fund.services.FundControllers;
 
 /**
  * Payment request (PRF) for a PO's advance payment, created when the PO is
@@ -28,128 +29,129 @@ import ph.com.guanzongroup.cas.cashflow.services.CashflowControllers;
  * &lt;li&gt;{@link #save()} saves it (with the PO's attachments) inside it.&lt;/li&gt;
  * &lt;/ul&gt;
  *
+ * The payment request itself is written by the registered
+ * {@link PaymentRequestWriter} (PaymentRequest is still in cas-cashflow; cas-app
+ * holds the bridge).
+ *
  * Advance = net total x rate% + fixed amount (4 decimals).
  */
 public class PurchaseOrderAdvancePayment {
 
-<span class="fc" id="L35">    private static final Logger LOG = Logger.getLogger(PurchaseOrderAdvancePayment.class.getName());</span>
-<span class="fc" id="L36">    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);</span>
+<span class="fc" id="L40">    private static final Logger LOG = Logger.getLogger(PurchaseOrderAdvancePayment.class.getName());</span>
+<span class="fc" id="L41">    private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);</span>
 
     private final PurchaseOrder poPO;
     private final GRiderCAS poGRider;
-    private final Supplier&lt;CashflowControllers&gt; poCashflow;
+    private final Supplier&lt;FundControllers&gt; poCashflow;
+    private final Supplier&lt;PaymentRequestWriter&gt; poWriter;
 
-    private CashflowControllers poPaymentRequest;
+    private PaymentRequestWriter.PreparedRequest poPaymentRequest;
     private String psPayeeId;
 
-<span class="fc" id="L45">    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier&lt;CashflowControllers&gt; foCashflow) {</span>
-<span class="fc" id="L46">        poPO = foPO;</span>
-<span class="fc" id="L47">        poGRider = foGRider;</span>
-<span class="fc" id="L48">        poCashflow = foCashflow;</span>
-<span class="fc" id="L49">    }</span>
+    /** The payee search uses cas-fund; the payment request, the registered {@link PaymentRequestWriter}. */
+    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier&lt;FundControllers&gt; foCashflow) {
+<span class="fc" id="L53">        this(foPO, foGRider, foCashflow, PaymentRequestWriters::registered);</span>
+<span class="fc" id="L54">    }</span>
+
+    public PurchaseOrderAdvancePayment(PurchaseOrder foPO, GRiderCAS foGRider, Supplier&lt;FundControllers&gt; foCashflow,
+<span class="fc" id="L57">            Supplier&lt;PaymentRequestWriter&gt; foWriter) {</span>
+<span class="fc" id="L58">        poPO = foPO;</span>
+<span class="fc" id="L59">        poGRider = foGRider;</span>
+<span class="fc" id="L60">        poCashflow = foCashflow;</span>
+<span class="fc" id="L61">        poWriter = foWriter;</span>
+<span class="fc" id="L62">    }</span>
 
     /** Whether the PO asks for an advance payment with a rate or an amount. */
     public boolean isRequired() {
-<span class="nc" id="L53">        Model_PO_Master loMaster = poPO.Master();</span>
-<span class="nc bnc" id="L54" title="All 2 branches missed.">        return loMaster.getWithAdvPaym()</span>
-<span class="nc bnc" id="L55" title="All 2 branches missed.">                &amp;&amp; (money(loMaster.getDownPaymentRatesAmount()).signum() &gt; 0</span>
-<span class="nc bnc" id="L56" title="All 2 branches missed.">                || money(loMaster.getDownPaymentRatesPercentage()).signum() &gt; 0);</span>
+<span class="fc" id="L66">        Model_PO_Master loMaster = poPO.Master();</span>
+<span class="fc bfc" id="L67" title="All 2 branches covered.">        return loMaster.getWithAdvPaym()</span>
+<span class="pc bpc" id="L68" title="1 of 2 branches missed.">                &amp;&amp; (money(loMaster.getDownPaymentRatesAmount()).signum() &gt; 0</span>
+<span class="pc bnc" id="L69" title="All 2 branches missed.">                || money(loMaster.getDownPaymentRatesPercentage()).signum() &gt; 0);</span>
     }
 
     /** Advance payment amount: net total x rate% + fixed amount. */
     public BigDecimal getAmount() {
-<span class="nc" id="L61">        Model_PO_Master loMaster = poPO.Master();</span>
-<span class="nc" id="L62">        return money(loMaster.getNetTotal())</span>
-<span class="nc" id="L63">                .multiply(money(loMaster.getDownPaymentRatesPercentage()))</span>
-<span class="nc" id="L64">                .divide(HUNDRED, 4, RoundingMode.HALF_UP)</span>
-<span class="nc" id="L65">                .add(money(loMaster.getDownPaymentRatesAmount()));</span>
+<span class="fc" id="L74">        Model_PO_Master loMaster = poPO.Master();</span>
+<span class="fc" id="L75">        return money(loMaster.getNetTotal())</span>
+<span class="fc" id="L76">                .multiply(money(loMaster.getDownPaymentRatesPercentage()))</span>
+<span class="fc" id="L77">                .divide(HUNDRED, 4, RoundingMode.HALF_UP)</span>
+<span class="fc" id="L78">                .add(money(loMaster.getDownPaymentRatesAmount()));</span>
     }
 
     /** Looks up the payee of a supplier. */
     public JSONObject searchPayee(String fsSupplierId) throws SQLException, GuanzonException {
-<span class="nc" id="L70">        Payee loPayee = poCashflow.get().Payee();</span>
-<span class="nc" id="L71">        loPayee.setRecordStatus(&quot;1&quot;);</span>
+<span class="fc" id="L83">        Payee loPayee = poCashflow.get().Payee();</span>
+<span class="fc" id="L84">        loPayee.setRecordStatus(&quot;1&quot;);</span>
 
-<span class="nc" id="L73">        JSONObject loJSON = loPayee.searchPayee(fsSupplierId);</span>
-<span class="nc bnc" id="L74" title="All 2 branches missed.">        if (isSuccess(loJSON)) {</span>
-<span class="nc" id="L75">            psPayeeId = (String) loJSON.get(&quot;sPayeeIDx&quot;);</span>
+<span class="fc" id="L86">        JSONObject loJSON = loPayee.searchPayee(fsSupplierId);</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if (isSuccess(loJSON)) {</span>
+<span class="fc" id="L88">            psPayeeId = (String) loJSON.get(&quot;sPayeeIDx&quot;);</span>
         }
-<span class="nc" id="L77">        return loJSON;</span>
+<span class="fc" id="L90">        return loJSON;</span>
     }
 
     public String getPayeeId() {
-<span class="nc" id="L81">        return psPayeeId;</span>
+<span class="nc" id="L94">        return psPayeeId;</span>
     }
 
-    /** Builds the payment request when the PO needs one (nothing to do otherwise). */
+    /**
+     * Builds the payment request when the PO needs one (nothing to do
+     * otherwise), through the registered {@link PaymentRequestWriter} (cas-app's
+     * bridge to cas-cashflow). Same values as before: the PO's date, branch,
+     * remarks, industry, company, source, the supplier's payee, the advance as
+     * total and as the one detail line, status confirmed.
+     */
     public JSONObject prepare() {
-<span class="nc" id="L86">        poPaymentRequest = null;</span>
-<span class="nc bnc" id="L87" title="All 2 branches missed.">        if (!isRequired()) {</span>
-<span class="nc" id="L88">            return success();</span>
+<span class="fc" id="L105">        poPaymentRequest = null;</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (!isRequired()) {</span>
+<span class="fc" id="L107">            return success();</span>
         }
 
         try {
-<span class="nc" id="L92">            Model_PO_Master loMaster = poPO.Master();</span>
-<span class="nc" id="L93">            CashflowControllers loCashflow = new CashflowControllers(poGRider, null);</span>
-<span class="nc" id="L94">            loCashflow.PaymentRequest().InitTransaction();</span>
-<span class="nc" id="L95">            loCashflow.PaymentRequest().NewTransaction();</span>
-
-<span class="nc" id="L97">            searchPayee(loMaster.getSupplierID());</span>
-
-<span class="nc" id="L99">            double lnAdvance = getAmount().doubleValue();</span>
-
-<span class="nc" id="L101">            loCashflow.PaymentRequest().Master().setTransactionDate(loMaster.getTransactionDate());</span>
-<span class="nc" id="L102">            loCashflow.PaymentRequest().Master().setBranchCode(loMaster.getDestinationID());</span>
-<span class="nc bnc" id="L103" title="All 4 branches missed.">            if (poGRider.isMainOffice() || poGRider.isWarehouse()) {</span>
-<span class="nc" id="L104">                loCashflow.PaymentRequest().Master().setDepartmentID(poGRider.getDepartment());</span>
+<span class="fc" id="L111">            PaymentRequestWriter loWriter = poWriter.get();</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">            if (loWriter == null) {</span>
+<span class="fc" id="L113">                return error(&quot;Unable to create the advance payment request: no payment request writer is registered&quot;</span>
+                        + &quot; (cas-app's cashflow bridge is missing).&quot;);
             }
-<span class="nc" id="L106">            loCashflow.PaymentRequest().Master().setRemarks(loMaster.getRemarks());</span>
-<span class="nc" id="L107">            loCashflow.PaymentRequest().Master().setIndustryID(loMaster.getIndustryID());</span>
-<span class="nc" id="L108">            loCashflow.PaymentRequest().Master().setCompanyID(loMaster.getCompanyID());</span>
-<span class="nc" id="L109">            loCashflow.PaymentRequest().Master().setSourceCode(poPO.getSourceCode());</span>
-<span class="nc" id="L110">            loCashflow.PaymentRequest().Master().setSourceNo(loMaster.getTransactionNo());</span>
-<span class="nc" id="L111">            loCashflow.PaymentRequest().Master().setPayeeID(psPayeeId);</span>
-<span class="nc" id="L112">            loCashflow.PaymentRequest().Master().setEntryNo(1);</span>
-<span class="nc" id="L113">            loCashflow.PaymentRequest().Master().setSeriesNo(loCashflow.PaymentRequest().getSeriesNoByBranch());</span>
-<span class="nc" id="L114">            loCashflow.PaymentRequest().Master().setTranTotal(lnAdvance);</span>
-<span class="nc" id="L115">            loCashflow.PaymentRequest().Master().setNetTotal(lnAdvance);</span>
-<span class="nc" id="L116">            loCashflow.PaymentRequest().Master().setTransactionStatus(PurchaseOrderStatus.CONFIRMED);</span>
 
-<span class="nc" id="L118">            loCashflow.PaymentRequest().Detail(0).setEntryNo(1);</span>
-<span class="nc" id="L119">            loCashflow.PaymentRequest().Detail(0).setParticularID(PurchaseOrderStaticData.default_empty_string);</span>
-<span class="nc" id="L120">            loCashflow.PaymentRequest().Detail(0).setAmount(lnAdvance);</span>
-<span class="nc" id="L121">            loCashflow.PaymentRequest().Detail(0).setDiscount(PurchaseOrderStaticData.default_value_double);</span>
-<span class="nc" id="L122">            loCashflow.PaymentRequest().Detail(0).setAddDiscount(PurchaseOrderStaticData.default_value_double);</span>
-<span class="nc" id="L123">            loCashflow.PaymentRequest().Detail(0).setVatable(PurchaseOrderStaticData.default_value_string);</span>
-<span class="nc" id="L124">            loCashflow.PaymentRequest().Detail(0).setWithHoldingTax(PurchaseOrderStaticData.default_value_double);</span>
-<span class="nc" id="L125">            loCashflow.PaymentRequest().Detail(0).setPRFRemarks(loMaster.getRemarks());</span>
-<span class="nc" id="L126">            loCashflow.PaymentRequest().Detail(0).isReverse(true);</span>
-<span class="nc" id="L127">            loCashflow.PaymentRequest().AddDetail();</span>
+<span class="fc" id="L117">            Model_PO_Master loMaster = poPO.Master();</span>
+<span class="fc" id="L118">            searchPayee(loMaster.getSupplierID());</span>
 
-<span class="nc" id="L129">            poPaymentRequest = loCashflow;</span>
-<span class="nc" id="L130">            return success();</span>
-<span class="nc" id="L131">        } catch (Exception ex) {</span>
-<span class="nc" id="L132">            LOG.log(Level.SEVERE, &quot;Unable to prepare the payment request&quot;, ex);</span>
-<span class="nc" id="L133">            return error(MiscUtil.getException(ex));</span>
+<span class="fc" id="L120">            PaymentRequestWriter.AdvancePayment loPayment = new PaymentRequestWriter.AdvancePayment(</span>
+<span class="fc" id="L121">                    loMaster.getTransactionDate(),</span>
+<span class="fc" id="L122">                    loMaster.getDestinationID(),</span>
+<span class="pc bpc" id="L123" title="1 of 4 branches missed.">                    poGRider.isMainOffice() || poGRider.isWarehouse() ? poGRider.getDepartment() : null,</span>
+<span class="fc" id="L124">                    loMaster.getRemarks(),</span>
+<span class="fc" id="L125">                    loMaster.getIndustryID(),</span>
+<span class="fc" id="L126">                    loMaster.getCompanyID(),</span>
+<span class="fc" id="L127">                    poPO.getSourceCode(),</span>
+<span class="fc" id="L128">                    loMaster.getTransactionNo(),</span>
+                    psPayeeId,
+<span class="fc" id="L130">                    getAmount().doubleValue(),</span>
+                    PurchaseOrderStatus.CONFIRMED);
+
+<span class="fc" id="L133">            poPaymentRequest = loWriter.prepare(poGRider, loPayment);</span>
+<span class="fc" id="L134">            return success();</span>
+<span class="nc" id="L135">        } catch (Exception ex) {</span>
+<span class="nc" id="L136">            LOG.log(Level.SEVERE, &quot;Unable to prepare the payment request&quot;, ex);</span>
+<span class="nc" id="L137">            return error(MiscUtil.getException(ex));</span>
         }
     }
 
     /** Saves the prepared payment request with the PO's attachments. */
     public JSONObject save() {
-<span class="nc bnc" id="L139" title="All 2 branches missed.">        if (poPaymentRequest == null) {</span>
-<span class="nc" id="L140">            return success();</span>
+<span class="pc bpc" id="L143" title="1 of 2 branches missed.">        if (poPaymentRequest == null) {</span>
+<span class="nc" id="L144">            return success();</span>
         }
         try {
-<span class="nc" id="L143">            poPaymentRequest.PaymentRequest().loadPOAttachment(poPO.Master().getTransactionNo());</span>
-<span class="nc" id="L144">            poPaymentRequest.PaymentRequest().setWithParent(true);</span>
-<span class="nc" id="L145">            JSONObject loJSON = poPaymentRequest.PaymentRequest().SaveTransaction();</span>
-<span class="nc bnc" id="L146" title="All 2 branches missed.">            if (&quot;error&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
-<span class="nc" id="L147">                return loJSON;</span>
+<span class="fc" id="L147">            JSONObject loJSON = poPaymentRequest.save();</span>
+<span class="fc bfc" id="L148" title="All 4 branches covered.">            if (loJSON == null || &quot;error&quot;.equals((String) loJSON.get(&quot;result&quot;))) {</span>
+<span class="fc bfc" id="L149" title="All 2 branches covered.">                return loJSON == null ? error(&quot;The payment request gave no result.&quot;) : loJSON;</span>
             }
-<span class="nc" id="L149">            return success();</span>
-<span class="nc" id="L150">        } catch (Exception ex) {</span>
-<span class="nc" id="L151">            LOG.log(Level.SEVERE, &quot;Unable to save the payment request&quot;, ex);</span>
-<span class="nc" id="L152">            return error(MiscUtil.getException(ex));</span>
+<span class="fc" id="L151">            return success();</span>
+<span class="nc" id="L152">        } catch (Exception ex) {</span>
+<span class="nc" id="L153">            LOG.log(Level.SEVERE, &quot;Unable to save the payment request&quot;, ex);</span>
+<span class="nc" id="L154">            return error(MiscUtil.getException(ex));</span>
         }
     }
 
@@ -157,13 +159,13 @@ public class PurchaseOrderAdvancePayment {
     // Helpers
     // =====================================================================
     static BigDecimal money(Number fnValue) {
-<span class="nc bnc" id="L160" title="All 2 branches missed.">        if (fnValue == null) {</span>
-<span class="nc" id="L161">            return BigDecimal.ZERO;</span>
+<span class="pc bpc" id="L162" title="1 of 2 branches missed.">        if (fnValue == null) {</span>
+<span class="nc" id="L163">            return BigDecimal.ZERO;</span>
         }
-<span class="nc bnc" id="L163" title="All 2 branches missed.">        if (fnValue instanceof BigDecimal) {</span>
-<span class="nc" id="L164">            return (BigDecimal) fnValue;</span>
+<span class="pc bpc" id="L165" title="1 of 2 branches missed.">        if (fnValue instanceof BigDecimal) {</span>
+<span class="nc" id="L166">            return (BigDecimal) fnValue;</span>
         }
-<span class="nc" id="L166">        return BigDecimal.valueOf(fnValue.doubleValue());</span>
+<span class="fc" id="L168">        return BigDecimal.valueOf(fnValue.doubleValue());</span>
     }
 
 }

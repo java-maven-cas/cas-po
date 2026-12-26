@@ -60,6 +60,32 @@ public class PurchaseOrderValidatorTest {
         assertOk(validator(master().build()).commonNewRules());
     }
 
+    /** PO user test: the company was saved blank unless F12 was pressed. */
+    @Test
+    public void newRules_headerKeysRequired() throws Exception {
+        assertError("Industry is not set", validator(master().industry("").build()).commonNewRules());
+        assertError("Category is not set", validator(master().category(null).build()).commonNewRules());
+        assertError("Inventory type is not set", validator(master().inventoryType(" ").build()).commonNewRules());
+        assertError("Company is not set", validator(master().company("").build()).commonNewRules());
+        assertError("Company is not set", validator(master().company(null).build()).commonNewRules());
+        assertError("Branch is not set", validator(master().branch("").build()).commonNewRules());
+    }
+
+    @Test
+    public void confirmedRules_companyRequired() throws Exception {
+        assertError("Company is not set", validator(master().company("").build()).commonConfirmedRules());
+    }
+
+    /** PO user test MC-34: discounts larger than the lines. */
+    @Test
+    public void newRules_netTotalCannotBeNegative() throws Exception {
+        Model_PO_Detail loLine = PurchaseOrderTestData.line("S1", 2, 100, "", "");
+        assertError("cannot be negative", validator(master().addDiscount(200.01).build(), loLine).validateLineNetTotal());
+        assertError("cannot be negative", validator(master().discount(60).addDiscount(80.01).build(), loLine).validateLineNetTotal());
+        assertOk(validator(master().addDiscount(200).build(), loLine).validateLineNetTotal());
+        assertOk(validator(master().discount(60).addDiscount(80).build(), loLine).validateLineNetTotal());
+    }
+
     @Test
     public void newRules_supplierRequired() throws Exception {
         assertError("Invalid Supplier", validator(master().supplier("").build()).commonNewRules());

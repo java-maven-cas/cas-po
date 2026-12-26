@@ -21,28 +21,29 @@
 <span class="fc" id="L21">    VOID(PurchaseOrderStatus.VOID, &quot;VOID&quot;),</span>
 <span class="fc" id="L22">    APPROVED(PurchaseOrderStatus.APPROVED, &quot;APPROVED&quot;),</span>
 <span class="fc" id="L23">    POSTED(PurchaseOrderStatus.POSTED, &quot;POSTED&quot;),</span>
-<span class="fc" id="L24">    RETURNED(PurchaseOrderStatus.RETURNED, &quot;RETURNED&quot;);</span>
+<span class="fc" id="L24">    PAID(PurchaseOrderStatus.PAID, &quot;PAID&quot;),</span>
+<span class="fc" id="L25">    RETURNED(PurchaseOrderStatus.RETURNED, &quot;RETURNED&quot;);</span>
 
     private final String psCode;
     private final String psLabel;
 
-<span class="fc" id="L29">    POStatus(String fsCode, String fsLabel) {</span>
-<span class="fc" id="L30">        psCode = fsCode;</span>
-<span class="fc" id="L31">        psLabel = fsLabel;</span>
-<span class="fc" id="L32">    }</span>
+<span class="fc" id="L30">    POStatus(String fsCode, String fsLabel) {</span>
+<span class="fc" id="L31">        psCode = fsCode;</span>
+<span class="fc" id="L32">        psLabel = fsLabel;</span>
+<span class="fc" id="L33">    }</span>
 
     /** Stored status code (&quot;0&quot;, &quot;1&quot;, ...). */
     public String getCode() {
-<span class="fc" id="L36">        return psCode;</span>
+<span class="fc" id="L37">        return psCode;</span>
     }
 
     public String getLabel() {
-<span class="nc" id="L40">        return psLabel;</span>
+<span class="nc" id="L41">        return psLabel;</span>
     }
 
     /** Letter stored while this status waits for authorization (64 + code). */
     public String getPendingCode() {
-<span class="fc" id="L45">        return Character.toString((char) (64 + Integer.parseInt(psCode)));</span>
+<span class="fc" id="L46">        return Character.toString((char) (64 + Integer.parseInt(psCode)));</span>
     }
 
     // =====================================================================
@@ -50,22 +51,22 @@
     // =====================================================================
     /** Status for a stored code or pending letter; null when unknown or empty. */
     public static POStatus of(String fsCode) {
-<span class="fc bfc" id="L53" title="All 4 branches covered.">        if (fsCode == null || fsCode.isEmpty()) {</span>
-<span class="fc" id="L54">            return null;</span>
+<span class="fc bfc" id="L54" title="All 4 branches covered.">        if (fsCode == null || fsCode.isEmpty()) {</span>
+<span class="fc" id="L55">            return null;</span>
         }
-<span class="fc bfc" id="L56" title="All 2 branches covered.">        String lsCode = isPending(fsCode) ? String.valueOf(fsCode.charAt(0) - 64) : fsCode;</span>
-<span class="fc bfc" id="L57" title="All 2 branches covered.">        for (POStatus loStatus : values()) {</span>
-<span class="fc bfc" id="L58" title="All 2 branches covered.">            if (loStatus.psCode.equals(lsCode)) {</span>
-<span class="fc" id="L59">                return loStatus;</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">        String lsCode = isPending(fsCode) ? String.valueOf(fsCode.charAt(0) - 64) : fsCode;</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        for (POStatus loStatus : values()) {</span>
+<span class="fc bfc" id="L59" title="All 2 branches covered.">            if (loStatus.psCode.equals(lsCode)) {</span>
+<span class="fc" id="L60">                return loStatus;</span>
             }
         }
-<span class="fc" id="L62">        return null;</span>
+<span class="fc" id="L63">        return null;</span>
     }
 
     /** Whether the stored code is a pending letter ('A'..'Z'). */
     public static boolean isPending(String fsCode) {
-<span class="pc bpc" id="L67" title="2 of 4 branches missed.">        return fsCode != null &amp;&amp; fsCode.length() == 1</span>
-<span class="pc bpc" id="L68" title="1 of 4 branches missed.">                &amp;&amp; fsCode.charAt(0) &gt;= 'A' &amp;&amp; fsCode.charAt(0) &lt;= 'Z';</span>
+<span class="pc bpc" id="L68" title="2 of 4 branches missed.">        return fsCode != null &amp;&amp; fsCode.length() == 1</span>
+<span class="pc bpc" id="L69" title="1 of 4 branches missed.">                &amp;&amp; fsCode.charAt(0) &gt;= 'A' &amp;&amp; fsCode.charAt(0) &lt;= 'Z';</span>
     }
 
     // =====================================================================
@@ -76,11 +77,11 @@
      * when unknown.
      */
     public static String label(String fsCode) {
-<span class="fc" id="L79">        POStatus loStatus = of(fsCode);</span>
-<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (loStatus == null) {</span>
-<span class="pc bpc" id="L81" title="1 of 2 branches missed.">            return fsCode == null ? &quot;&quot; : fsCode;</span>
+<span class="fc" id="L80">        POStatus loStatus = of(fsCode);</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if (loStatus == null) {</span>
+<span class="pc bpc" id="L82" title="1 of 2 branches missed.">            return fsCode == null ? &quot;&quot; : fsCode;</span>
         }
-<span class="fc bfc" id="L83" title="All 2 branches covered.">        return loStatus.psLabel + (isPending(fsCode) ? &quot;+&quot; : &quot;&quot;);</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">        return loStatus.psLabel + (isPending(fsCode) ? &quot;+&quot; : &quot;&quot;);</span>
     }
 
     /**
@@ -88,17 +89,17 @@
      * approval, the plain label for other statuses (pending or not).
      */
     public static String historyLabel(String fsCode) {
-<span class="pc bpc" id="L91" title="1 of 4 branches missed.">        if (fsCode == null || fsCode.isEmpty()) {</span>
-<span class="fc" id="L92">            return &quot;-&quot;;</span>
+<span class="pc bpc" id="L92" title="1 of 4 branches missed.">        if (fsCode == null || fsCode.isEmpty()) {</span>
+<span class="fc" id="L93">            return &quot;-&quot;;</span>
         }
-<span class="fc" id="L94">        POStatus loStatus = of(fsCode);</span>
-<span class="pc bpc" id="L95" title="1 of 2 branches missed.">        if (loStatus == null) {</span>
-<span class="nc" id="L96">            return fsCode;</span>
+<span class="fc" id="L95">        POStatus loStatus = of(fsCode);</span>
+<span class="pc bpc" id="L96" title="1 of 2 branches missed.">        if (loStatus == null) {</span>
+<span class="nc" id="L97">            return fsCode;</span>
         }
-<span class="fc bfc" id="L98" title="All 4 branches covered.">        if (loStatus == APPROVED &amp;&amp; isPending(fsCode)) {</span>
-<span class="fc" id="L99">            return &quot;APRVL REQUESTD&quot;;</span>
+<span class="fc bfc" id="L99" title="All 4 branches covered.">        if (loStatus == APPROVED &amp;&amp; isPending(fsCode)) {</span>
+<span class="fc" id="L100">            return &quot;APRVL REQUESTD&quot;;</span>
         }
-<span class="fc" id="L101">        return loStatus.psLabel;</span>
+<span class="fc" id="L102">        return loStatus.psLabel;</span>
     }
 
     /**
@@ -106,9 +107,9 @@
      * &quot;+&quot; while pending.
      */
     public static String screenLabel(String fsCode) {
-<span class="fc" id="L109">        POStatus loStatus = of(fsCode);</span>
-<span class="fc bfc" id="L110" title="All 4 branches covered.">        String lsLabel = loStatus == null ? &quot;UNKNOWN&quot; : (loStatus == VOID ? &quot;VOIDED&quot; : loStatus.psLabel);</span>
-<span class="fc bfc" id="L111" title="All 2 branches covered.">        return lsLabel + (isPending(fsCode) ? &quot;+&quot; : &quot;&quot;);</span>
+<span class="fc" id="L110">        POStatus loStatus = of(fsCode);</span>
+<span class="fc bfc" id="L111" title="All 4 branches covered.">        String lsLabel = loStatus == null ? &quot;UNKNOWN&quot; : (loStatus == VOID ? &quot;VOIDED&quot; : loStatus.psLabel);</span>
+<span class="fc bfc" id="L112" title="All 2 branches covered.">        return lsLabel + (isPending(fsCode) ? &quot;+&quot; : &quot;&quot;);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

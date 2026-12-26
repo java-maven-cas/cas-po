@@ -11,19 +11,22 @@ import java.util.List;
 import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.guanzon.appdriver.agent.MatrixAuthManager;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.SQLUtil;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.iface.GValidator;
-import org.guanzon.cas.inv.InvTransCons;
+import ph.com.guanzongroup.appdriver.agent.MatrixAuthManager;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.SQLUtil;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.iface.GValidator;
+import ph.com.guanzongroup.cas.invx.InvTransCons;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
+import ph.com.guanzongroup.cas.po.status.POStatus;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
 import org.json.simple.JSONObject;
 import ph.com.guanzongroup.cas.po.utility.Results;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrderQueries;
+import ph.com.guanzongroup.cas.poqt.controller.QuotationOrders;
+import ph.com.guanzongroup.cas.poqt.status.POQuotationStatus;
 
 /**
  * Base validator for Purchase Order. Holds every Purchase Order business rule.
@@ -159,7 +162,10 @@ public abstract class PurchaseOrderValidator implements GValidator {
                         ? success()
                         : error("Transaction posting failed! Please check transaction status.");
             case PurchaseOrderStatus.CANCELLED:
+                //also a PO still waiting for the approval matrix (APPROVED+), so the
+                //approver can disapprove it (PO-BR-019); an APPROVED PO is not
                 return isAnyOf(lsCurrent, PurchaseOrderStatus.CONFIRMED, PurchaseOrderStatus.RETURNED)
+                        || isPendingApproval(fsCurrent)
                         ? success()
                         : error("Transaction CANCELLATION failed! Please check transaction status.");
             case PurchaseOrderStatus.VOID:
@@ -169,6 +175,11 @@ public abstract class PurchaseOrderValidator implements GValidator {
             default:
                 return success();
         }
+    }
+
+    /** Whether the status is APPROVED waiting for the authorization matrix ("APPROVED+"). */
+    public static boolean isPendingApproval(String fsStatus) {
+        return fsStatus != null && fsStatus.equalsIgnoreCase(POStatus.APPROVED.getPendingCode());
     }
 
     private static boolean isAnyOf(String fsValue, String... faAllowed) {
@@ -271,6 +282,16 @@ public abstract class PurchaseOrderValidator implements GValidator {
     // Common status rules (General Inventory) - apply to every industry
     // =====================================================================
     protected final JSONObject commonNewRules() throws SQLException {
+        JSONObject loJSON = validateHeaderKeys();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+
+        loJSON = validateLineNetTotal();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+
         if (isEmpty(poMaster.getSupplierID())) {
             return error("Invalid Supplier.");
         }
@@ -320,6 +341,16 @@ public abstract class PurchaseOrderValidator implements GValidator {
     }
 
     protected final JSONObject commonConfirmedRules() throws SQLException {
+        //POs saved before these rules may still be blank or negative
+        JSONObject loJSON = validateHeaderKeys();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        loJSON = validateLineNetTotal();
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+
         //above the limit, confirmation requires at least one attachment
         if (money(poMaster.getTranTotal()).compareTo(money(getAttachmentRequiredAmount())) > 0 && pnActiveAttachments <= 0) {
             return error("Transaction attachment cannot be empty.");
@@ -404,18 +435,17 @@ public abstract class PurchaseOrderValidator implements GValidator {
                 continue;
             }
 
-            JSONObject loJSON;
-            if (PurchaseOrderStatus.SourceCode.STOCKREQUEST.equals(loDetail.getSouceCode())) {
-                loJSON = validateStockRequestLine(loDetail);
-            } else if (PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode())) {
-                loJSON = validateQuotationNotOrdered(loDetail.getSouceNo());
-            } else {
-                loJSON = success();
-            }
-
+            //quotation lines are checked per quotation below (WI-0023 slice 4)
+            JSONObject loJSON = PurchaseOrderStatus.SourceCode.STOCKREQUEST.equals(loDetail.getSouceCode())
+                    ? validateStockRequestLine(loDetail) : success();
             if (!isSuccess(loJSON)) {
                 return loJSON;
             }
+        }
+
+        JSONObject loQuotations = validateQuotationLines();
+        if (!isSuccess(loQuotations)) {
+            return loQuotations;
         }
 
         //industry may add more source-line checks
@@ -476,8 +506,103 @@ public abstract class PurchaseOrderValidator implements GValidator {
     }
 
     /**
+     * WI-0023 slice 4 (SQ-BR-025, SQ-BR-026): this PO's lines of each
+     * quotation, for every status but CANCELLED and VOID (they only release
+     * what was ordered):
+     * <ul>
+     * <li>the quotation is Selected (2), or Posted (5, fully ordered);</li>
+     * <li>CONFIRMED: it has not expired;</li>
+     * <li>each item is an awarded item of it, and the PO's quantity is no more
+     * than the awarded quantity less what other POs (not cancelled or void)
+     * ordered.</li>
+     * </ul>
+     */
+    protected JSONObject validateQuotationLines() throws SQLException {
+        if (PurchaseOrderStatus.CANCELLED.equals(psTranStat) || PurchaseOrderStatus.VOID.equals(psTranStat)) {
+            return success();
+        }
+        java.util.Map<String, java.util.Map<String, Double>> laOrdered = new java.util.LinkedHashMap<>();
+        for (Model_PO_Detail loDetail : paDetail) {
+            if (!PurchaseOrderStatus.SourceCode.POQUOTATION.equals(loDetail.getSouceCode()) || isEmpty(loDetail.getSouceNo())) {
+                continue;
+            }
+            laOrdered.computeIfAbsent(loDetail.getSouceNo(), k -> new java.util.LinkedHashMap<>())
+                    .merge(loDetail.getStockID() == null ? "" : loDetail.getStockID().trim(), num(loDetail.getQuantity()), Double::sum);
+        }
+
+        for (java.util.Map.Entry<String, java.util.Map<String, Double>> loQuotation : laOrdered.entrySet()) {
+            String lsQuotationNo = loQuotation.getKey();
+            ResultSet loRS = poGrider.executeQuery("SELECT cTranStat, dValidity FROM PO_Quotation_Master"
+                    + " WHERE sTransNox = " + SQLUtil.toSQL(lsQuotationNo));
+            if (loRS == null) {
+                throw new SQLException("Unable to check quotation " + lsQuotationNo + ".");
+            }
+            String lsStatus;
+            Date ldValidity;
+            try {
+                if (!loRS.next()) {
+                    return error("Quotation " + lsQuotationNo + " was not found.");
+                }
+                lsStatus = loRS.getString("cTranStat");
+                ldValidity = loRS.getDate("dValidity");
+            } finally {
+                loRS.close();
+            }
+            if (!POQuotationStatus.APPROVED.equals(lsStatus) && !POQuotationStatus.POSTED.equals(lsStatus)) {
+                return error("Quotation " + lsQuotationNo + " is no longer selected, so it cannot be ordered.");
+            }
+            if (PurchaseOrderStatus.CONFIRMED.equals(psTranStat) && isQuotationExpired(ldValidity)) {
+                return error("Quotation " + lsQuotationNo + " has expired and can no longer be ordered.");
+            }
+
+            QuotationOrders loOrders = loadQuotationOrders(lsQuotationNo);
+            for (java.util.Map.Entry<String, Double> loItem : loQuotation.getValue().entrySet()) {
+                String lsItem = itemLabel(loOrders, loItem.getKey());
+                if (!loOrders.isAwarded(loItem.getKey())) {
+                    return error(lsItem + " is not an awarded item of quotation " + lsQuotationNo + ".");
+                }
+                double lnRemaining = loOrders.getRemaining(loItem.getKey());
+                if (loItem.getValue() > lnRemaining + 0.00001) {
+                    return error("The quantity of " + lsItem + " (" + plain(loItem.getValue())
+                            + ") is more than what is left to order on quotation " + lsQuotationNo
+                            + " (" + plain(lnRemaining) + ").");
+                }
+            }
+        }
+        return success();
+    }
+
+    /** What other POs (not cancelled or void, this PO left out) ordered from the quotation. */
+    protected QuotationOrders loadQuotationOrders(String fsQuotationNo) throws SQLException {
+        return QuotationOrders.load(poGrider, fsQuotationNo, poMaster.getTransactionNo());
+    }
+
+    /** SQ-BR-025: the validity date is before the server date. */
+    private boolean isQuotationExpired(Date fdValidity) throws SQLException {
+        java.text.SimpleDateFormat loFormat = new java.text.SimpleDateFormat("yyyy-MM-dd");
+        return fdValidity == null || loFormat.format(fdValidity).compareTo(loFormat.format(poGrider.getServerDate())) < 0;
+    }
+
+    private static String itemLabel(QuotationOrders foOrders, String fsStockId) {
+        for (QuotationOrders.Line loLine : foOrders.getLines()) {
+            if (loLine.getStockId().equals(fsStockId) && !loLine.getDescription().isEmpty()) {
+                return loLine.getDescription();
+            }
+        }
+        return fsStockId;
+    }
+
+    private static String plain(double fnValue) {
+        return BigDecimal.valueOf(fnValue).stripTrailingZeros().toPlainString();
+    }
+
+    /**
      * A PO Quotation may feed only one confirmed/approved Purchase Order.
      * Returns success when no other PO uses the quotation.
+     *
+     * <p>
+     * NOTE: no longer used by cas-po since WI-0023 slice 4 (a quotation may
+     * feed several POs, up to what was awarded); kept because it is public.</p>
      */
     public JSONObject validateQuotationNotOrdered(String fsQuotationNo) throws SQLException {
         String lsSQL = "SELECT b.sSourceNo"
@@ -617,6 +742,52 @@ public abstract class PurchaseOrderValidator implements GValidator {
     public JSONObject validateNetTotal() {
         if (money(poMaster.getNetTotal()).signum() < 0) {
             return error("Invalid Total Transaction Amount");
+        }
+        return success();
+    }
+
+    /**
+     * The PO's keys must be set (PO user test MC-26: POs were saved with no
+     * company when the company was not picked). Shared by save and confirm.
+     */
+    public JSONObject validateHeaderKeys() {
+        if (isEmpty(poMaster.getIndustryID())) {
+            return error("Industry is not set.");
+        }
+        if (isEmpty(poMaster.getCategoryCode())) {
+            return error("Category is not set.");
+        }
+        if (isEmpty(poMaster.getInventoryTypeCode())) {
+            return error("Inventory type is not set. Please check the category setup.");
+        }
+        if (isEmpty(poMaster.getCompanyID())) {
+            return error("Company is not set.");
+        }
+        if (isEmpty(poMaster.getBranchCode())) {
+            return error("Branch is not set.");
+        }
+        return success();
+    }
+
+    /**
+     * The lines less the discount rate and discount amount must not be
+     * negative; computed from the lines, so a total that was not refreshed
+     * after a line change cannot hide it (PO user test MC-34).
+     */
+    public JSONObject validateLineNetTotal() {
+        BigDecimal ldLines = BigDecimal.ZERO;
+        for (Model_PO_Detail loDetail : paDetail) {
+            BigDecimal ldQuantity = money(loDetail.getQuantity());
+            BigDecimal ldPrice = money(loDetail.getUnitPrice());
+            //a line with no quantity or no price is reported by the line rules
+            if (ldQuantity.signum() > 0 && ldPrice.signum() > 0) {
+                ldLines = ldLines.add(ldQuantity.multiply(ldPrice));
+            }
+        }
+        BigDecimal ldNet = ldLines.subtract(percentOf(ldLines, money(poMaster.getDiscount())))
+                .subtract(money(poMaster.getAdditionalDiscount()));
+        if (ldNet.signum() < 0) {
+            return error("The net total cannot be negative. Please check the discounts.");
         }
         return success();
     }

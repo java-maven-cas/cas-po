@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UserPrompt.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.controller</a> &gt; <span class="el_source">UserPrompt.java</span></div><h1>UserPrompt.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.controller;
+
+import java.sql.SQLException;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import org.json.simple.JSONObject;
+
+/**
+ * Everything the Purchase Order controllers need from a user interface.
+ *
+ * &lt;p&gt;
+ * The controllers never call JavaFX/Swing dialogs directly; they call this.
+ * The desktop screens use {@link FxUserPrompt} (the default). A background
+ * job, a web/mobile front end or a test supplies its own implementation, e.g.
+ * {@link HeadlessUserPrompt}:&lt;/p&gt;
+ * &lt;pre&gt;
+ * PurchaseOrder loPO = PurchaseOrderRegistry.create(industryId);
+ * loPO.setUserPrompt(new HeadlessUserPrompt());
+ * &lt;/pre&gt;
+ */
+public interface UserPrompt {
+
+    /**
+     * Asks an approving officer to sign in.
+     *
+     * @return &quot;result&quot; (&quot;success&quot;/&quot;error&quot;) and, on success, &quot;sUserIDxx&quot; and
+     * &quot;nUserLevl&quot; of the officer
+     */
+    JSONObject getUserApproval(GRiderCAS foGRider) throws SQLException, GuanzonException;
+
+    void warning(String fsMessage, String fsTitle);
+
+    void information(String fsMessage, String fsTitle);
+
+    /**
+     * Lets the user pick one record from a query.
+     *
+     * @return the picked row, or null when nothing was picked
+     */
+    JSONObject browse(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
+            String fsColumns, String fsCriteria, int fnSort) throws SQLException, GuanzonException;
+
+    /**
+     * Lets the user pick one record from a query, matching the typed value
+     * against one column (the lookup dialog of the search fields).
+     *
+     * @param fnColumn index of the column the typed value is matched against
+     * @return the picked row, or null when nothing was picked (the default: no user interface)
+     */
+    default JSONObject search(GRiderCAS foGRider, String fsSQL, String fsValue, String fsHeaders,
+            String fsColumns, String fsCriteria, int fnColumn) throws SQLException, GuanzonException {
+<span class="fc" id="L52">        return null;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

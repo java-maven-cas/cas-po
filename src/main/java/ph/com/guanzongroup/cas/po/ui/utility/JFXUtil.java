@@ -352,7 +352,7 @@ public final class JFXUtil {
     }
 
     /** Puts the columns back in their original order when the user drags one. */
-    private static <S> void keepColumnOrder(TableView<S> tableView) {
+    public static <S> void keepColumnOrder(TableView<S> tableView) {
         if (tableView.getProperties().containsKey("keepColumnOrder")) {
             return;
         }
@@ -534,5 +534,85 @@ public final class JFXUtil {
             }
         }
         return loImage;
+    }
+
+    // ---- from integsys' JFXUtil, for the PO Reports screen ----
+
+    /** Used in setComboBoxItems(). */
+    public static class Pairs<K, V> {
+
+        public final K key;
+        public final V value;
+
+        public Pairs(K foList, V foComboBox) {
+            this.key = foList;
+            this.value = foComboBox;
+        }
+    }
+
+    /** Sets the items of several combo boxes and selects the first item. */
+    @SafeVarargs
+    /*
+     * Each pair keeps its own item type. The wildcards let javac and the Eclipse compiler (VS Code) accept
+     * pairs of different types in one call; the old single <T> made Eclipse refuse it.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void setComboBoxItems(Pairs<? extends javafx.collections.ObservableList, ? extends javafx.scene.control.ComboBox>... comboPairs) {
+        for (Pairs<? extends javafx.collections.ObservableList, ? extends javafx.scene.control.ComboBox> pair : comboPairs) {
+            javafx.collections.ObservableList list = pair.key;
+            javafx.scene.control.ComboBox cb = pair.value;
+            cb.getItems().clear();
+            cb.setItems(list);
+            if (!list.isEmpty()) {
+                cb.getSelectionModel().select(0);
+            }
+        }
+    }
+
+    /** Sets one action listener on several combo boxes. */
+    public static void setComboBoxActionListener(javafx.event.EventHandler<javafx.event.ActionEvent> listener, javafx.scene.control.ComboBox<?>... comboBoxes) {
+        for (javafx.scene.control.ComboBox<?> cb : comboBoxes) {
+            cb.setOnAction(listener);
+        }
+    }
+
+    /** Lost-focus listener for text fields of one type: passes the field's id and trimmed text. */
+    public static javafx.beans.value.ChangeListener<Boolean> FocusListener(Class<? extends javafx.scene.control.TextInputControl> nodeType,
+            java.util.function.BiConsumer<String, String> onLostFocus) {
+        return (observable, oldValue, newValue) -> {
+            Object bean = ((javafx.beans.property.ReadOnlyBooleanPropertyBase) observable).getBean();
+            if (!nodeType.isInstance(bean)) {
+                return;
+            }
+            javafx.scene.control.TextInputControl control = nodeType.cast(bean);
+            String value = control.getText();
+            if (value == null) {
+                return;
+            }
+            if (!newValue) {
+                onLostFocus.accept(control.getId(), value.trim());
+            }
+        };
+    }
+
+    /** Combo box listener that ignores changes made by code (only a focused combo box reports). */
+    public static <T> javafx.event.EventHandler<javafx.event.ActionEvent> CmbActionListener(ComboBoxListener<T> listener) {
+        return event -> {
+            @SuppressWarnings("unchecked")
+            javafx.scene.control.ComboBox<T> comboBox = (javafx.scene.control.ComboBox<T>) event.getSource();
+            javafx.application.Platform.runLater(() -> {
+                if (!comboBox.isFocused()) {
+                    return;
+                }
+                String comboId = comboBox.getId() != null ? comboBox.getId() : "NO_ID";
+                listener.onChange(comboId, comboBox.getSelectionModel().getSelectedIndex(), comboBox.getSelectionModel().getSelectedItem());
+            });
+        };
+    }
+
+    @FunctionalInterface
+    public interface ComboBoxListener<T> {
+
+        void onChange(String comboId, int selectedIndex, T selectedValue);
     }
 }

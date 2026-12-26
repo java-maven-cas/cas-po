@@ -1,7 +1,7 @@
 package ph.com.guanzongroup.cas.po.services;
 
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.LogWrapper;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.LogWrapper;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrder;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrderGeneral;
 import ph.com.guanzongroup.cas.po.controller.PurchaseOrderRegistry;
@@ -27,19 +27,33 @@ public class PurchaseOrderControllers {
     private LogWrapper poLogWrapper;
 
     private PurchaseOrderGeneral poGeneral;
+    private final String psIndustryId;
 
     public PurchaseOrderControllers(GRiderCAS applicationDriver, LogWrapper logWrapper) {
-        poGRider = applicationDriver;
-        poLogWrapper = logWrapper;
+        this(applicationDriver, logWrapper, null);
     }
 
-    /** General Inventory controller (one instance per factory). */
+    /**
+     * Factory for a screen of one industry: {@link #PurchaseOrderGeneral()}
+     * then returns that industry's controller when it is General-based (e.g.
+     * Motorcycle, with its own rules), otherwise General.
+     */
+    public PurchaseOrderControllers(GRiderCAS applicationDriver, LogWrapper logWrapper, String industryId) {
+        poGRider = applicationDriver;
+        poLogWrapper = logWrapper;
+        psIndustryId = industryId;
+    }
+
+    /**
+     * General Inventory controller, or the industry's General-based controller
+     * when the factory was made for an industry (one instance per factory).
+     */
     public PurchaseOrderGeneral PurchaseOrderGeneral() {
         if (!hasDriver("PurchaseOrderGeneral")) {
             return null;
         }
         if (poGeneral == null) {
-            poGeneral = setUp(new PurchaseOrderGeneral());
+            poGeneral = setUp(PurchaseOrderRegistry.createGeneral(psIndustryId));
         }
         return poGeneral;
     }

@@ -30,8 +30,8 @@ import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import net.sf.jasperreports.swing.JRViewer;
 import net.sf.jasperreports.swing.JRViewerToolbar;
 import net.sf.jasperreports.view.JasperViewer;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.constant.Logical;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.constant.Logical;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStaticData;
@@ -92,19 +92,34 @@ public class PurchaseOrderPrinter {
         }
     }
 
-    /** Item description printed for one detail row. */
+    /**
+     * Item description printed for one detail row, followed by the line's
+     * bundle / promo information when it has any (PO-BR-030: printed when
+     * filled). The PO form templates are in the workstation's config folder,
+     * so the information rides on the description column instead of a column
+     * of its own.
+     */
     protected String buildPrintDescription(int fnRow, String jasperType) throws Exception {
         Model_PO_Detail loDetail = poPO.Detail(fnRow);
         String lsDescription = text(loDetail.Inventory().getDescription());
+        String lsPrinted;
         switch (jasperType) {
             case PurchaseOrderStaticData.Printing_CARSp_MCSp_General:
             case PurchaseOrderStaticData.Printing_Pedritos:
                 String lsFullDesc = join(text(loDetail.Inventory().Brand().getDescription()),
                         text(loDetail.Inventory().Model().getDescription()));
-                return join(lsFullDesc, lsDescription);
+                lsPrinted = join(lsFullDesc, lsDescription);
+                break;
             default:
-                return lsDescription;
+                lsPrinted = lsDescription;
         }
+        return withAdditionalInfo(lsPrinted, loDetail.getAdditionalInfo());
+    }
+
+    /** The printed description with " - Bundle / Promo: ..." when the line has that information. */
+    static String withAdditionalInfo(String fsDescription, String fsAdditionalInfo) {
+        String lsInfo = fsAdditionalInfo == null ? "" : fsAdditionalInfo.trim();
+        return lsInfo.isEmpty() ? fsDescription : fsDescription + " - Bundle / Promo: " + lsInfo;
     }
 
     /** JRXML for the summary (true) or detailed (false) report. */

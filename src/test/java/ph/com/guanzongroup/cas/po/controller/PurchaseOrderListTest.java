@@ -8,7 +8,7 @@ import static org.mockito.Mockito.when;
 
 import java.sql.Date;
 import java.sql.ResultSet;
-import org.guanzon.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.junit.Test;

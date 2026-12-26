@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: ph.com.guanzongroup.cas.po.controller.POCancellationPrintTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.756 s -- in ph.com.guanzongroup.cas.po.controller.POCancellationPrintTest

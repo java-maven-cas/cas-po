@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>POCancellationRecords.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">cas-po</a> &gt; <a href="index.source.html" class="el_package">ph.com.guanzongroup.cas.po.status</a> &gt; <span class="el_source">POCancellationRecords.java</span></div><h1>POCancellationRecords.java</h1><pre class="source lang-java linenums">package ph.com.guanzongroup.cas.po.status;
+
+/**
+ *
+ * @author Maynard
+ */
+<span class="nc" id="L7">public class POCancellationRecords {</span>
+    public static final String PurchaseOrder() {
+<span class="nc" id="L9">        String lsSQL = &quot;SELECT&quot;</span>
+                + &quot;  a.sTransNox,&quot;
+                + &quot;  a.sBranchCd,&quot;
+                + &quot;  a.sIndstCdx,&quot;
+                + &quot;  a.sCategrCd,&quot;
+                + &quot;  a.dTransact,&quot;
+                + &quot;  a.sCompnyID,&quot;
+                + &quot;  a.sDestinat,&quot;
+                + &quot;  a.sSupplier,&quot;
+                + &quot;  a.sAddrssID,&quot;
+                + &quot;  a.sContctID,&quot;
+                + &quot;  a.sReferNox,&quot;
+                + &quot;  a.sTermCode,&quot;
+                + &quot;  a.nDiscount,&quot;
+                + &quot;  a.nAddDiscx,&quot;
+                + &quot;  a.nTranTotl,&quot;
+                + &quot;  a.nAmtPaidx,&quot;
+                + &quot;  a.cWithAddx,&quot;
+                + &quot;  a.nDPRatexx,&quot;
+                + &quot;  a.nAdvAmtxx,&quot;
+                + &quot;  a.nNetTotal,&quot;
+                + &quot;  a.sRemarksx,&quot;
+                + &quot;  a.dExpected,&quot;
+                + &quot;  a.cEmailSnt,&quot;
+                + &quot;  a.nEmailSnt,&quot;
+                + &quot;  a.cPrintxxx,&quot;
+                + &quot;  a.nEntryNox,&quot;
+                + &quot;  a.sInvTypCd,&quot;
+                + &quot;  a.cPreOwned,&quot;
+                + &quot;  a.cProcessd,&quot;
+                + &quot;  a.cTranStat,&quot;
+                + &quot;  b.nQuantity,&quot;
+                + &quot;  b.nReceived,&quot;
+                + &quot;  b.nCancelld,&quot;
+                + &quot;  c.sBranchNm xDestinat,&quot;
+                + &quot;  b.sStockIDx,&quot;
+                + &quot;  d.sBarCodex,&quot;
+                + &quot;  IFNULL(d.sDescript, b.sDescript) xDescript,&quot;
+                + &quot;  IFNULL(e.sDescript, '') xBrandNme,&quot;
+                + &quot;  IFNULL(f.sDescript, '') xModelNme,&quot;
+                + &quot;  IFNULL(g.sDescript, '') xColorNme&quot;
+                + &quot; FROM PO_Master a&quot;
+                + &quot; LEFT JOIN PO_Detail b ON a.sTransNox = b.sTransNox&quot;
+                + &quot; LEFT JOIN Branch c ON a.sDestinat = c.sBranchCd&quot;
+                + &quot; LEFT JOIN Inventory d ON b.sStockIDx = d.sStockIDx&quot;
+                + &quot; LEFT JOIN Brand e ON d.sBrandIDx = e.sBrandIDx&quot;
+                + &quot; LEFT JOIN Model f ON d.sModelIDx = f.sModelIDx&quot;
+                + &quot; LEFT JOIN Color g ON d.sColorIDx = g.sColorIDx&quot;;
+
+<span class="nc" id="L58">        return lsSQL;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.14.202510111229</span></div></body></html>

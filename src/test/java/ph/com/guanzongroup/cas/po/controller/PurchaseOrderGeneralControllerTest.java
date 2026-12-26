@@ -28,13 +28,13 @@ import static ph.com.guanzongroup.cas.po.controller.TestKit.smart;
 import java.sql.Date;
 import java.time.LocalDate;
 import javax.sql.rowset.CachedRowSet;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.appdriver.constant.UserRight;
-import org.guanzon.cas.inv.InventoryTransaction;
-import org.guanzon.cas.parameter.model.Model_Project;
-import org.guanzon.cas.parameter.services.ParamModels;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.appdriver.constant.UserRight;
+import ph.com.guanzongroup.cas.invx.InventoryTransaction;
+import ph.com.guanzongroup.cas.param.model.Model_Project;
+import ph.com.guanzongroup.cas.param.services.ParamModels;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.junit.Test;
@@ -111,6 +111,7 @@ public class PurchaseOrderGeneralControllerTest extends ControllerTestBase {
 
     @Test
     public void cancellingUntagsTheProject() throws Exception {
+        po.setProjectReference(true);
         when(master.getReference()).thenReturn("PRJ01");
         when(stub.validator.isProjectTitleUpdateRequired(PurchaseOrderStatus.CANCELLED, true)).thenReturn(true);
         Model_Project loProject = smart(Model_Project.class);
@@ -126,7 +127,25 @@ public class PurchaseOrderGeneralControllerTest extends ControllerTestBase {
     }
 
     @Test
+    public void aTypedReferenceIsNotAProjectOutsideTheGeneralScreens() throws Exception {
+        //PO user test MC-18: Reference No. is plain text unless the screen searches projects
+        assertFalse(po.isProjectReference());
+        when(master.getEditMode()).thenReturn(EditMode.ADDNEW);
+        when(master.getReference()).thenReturn("ANY TEXT");
+        when(stub.validator.isProjectTitleUpdateRequired(anyString(), anyBoolean())).thenReturn(true);
+        Model_Project loProject = smart(Model_Project.class);
+        try (MockedConstruction<ParamModels> loModels = project(loProject)) {
+            when(loProject.openRecord(any())).thenReturn(err("No record to load."));
+            assertEquals("success", result(po.willSave()));
+            assertEquals("success", result(po.saveOthers()));
+            assertEquals("success", result(po.CancelTransaction("")));
+            verify(loProject, never()).openRecord(any());
+        }
+    }
+
+    @Test
     public void projectErrorsStopTheChange() throws Exception {
+        po.setProjectReference(true);
         when(stub.validator.isProjectTitleUpdateRequired(anyString(), anyBoolean())).thenReturn(true);
         Model_Project loProject = smart(Model_Project.class);
         try (MockedConstruction<ParamModels> loModels = project(loProject)) {
@@ -188,6 +207,7 @@ public class PurchaseOrderGeneralControllerTest extends ControllerTestBase {
 
     @Test
     public void savingANewPOTagsTheProject() throws Exception {
+        po.setProjectReference(true);
         when(master.getEditMode()).thenReturn(EditMode.ADDNEW);
         when(stub.validator.isProjectTitleUpdateRequired(PurchaseOrderStatus.OPEN, false)).thenReturn(true);
         Model_Project loProject = smart(Model_Project.class);

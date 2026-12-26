@@ -10,8 +10,8 @@ import java.sql.ResultSet;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.status.PurchaseOrderStatus;
@@ -75,6 +75,10 @@ final class PurchaseOrderTestData {
         String term = "T030";
         String reference = "REF-001";
         String branch = "M001";
+        String industry = "01";
+        String category = "0001";
+        String inventoryType = "0001";
+        String company = "C001";
         String remarks = "";
         LocalDate transact = TODAY;
         LocalDate expected = TODAY.plusDays(7);
@@ -93,6 +97,11 @@ final class PurchaseOrderTestData {
         MasterBuilder term(String v) { term = v; return this; }
         MasterBuilder reference(String v) { reference = v; return this; }
         MasterBuilder remarks(String v) { remarks = v; return this; }
+        MasterBuilder branch(String v) { branch = v; return this; }
+        MasterBuilder industry(String v) { industry = v; return this; }
+        MasterBuilder category(String v) { category = v; return this; }
+        MasterBuilder inventoryType(String v) { inventoryType = v; return this; }
+        MasterBuilder company(String v) { company = v; return this; }
         MasterBuilder transact(LocalDate v) { transact = v; return this; }
         MasterBuilder expected(LocalDate v) { expected = v; return this; }
         MasterBuilder addNew() { editMode = EditMode.ADDNEW; return this; }
@@ -117,6 +126,10 @@ final class PurchaseOrderTestData {
             stub(loMaster, "getReference", reference);
             stub(loMaster, "getBranchCode", branch);
             stub(loMaster, "getRemarks", remarks);
+            stub(loMaster, "getIndustryID", industry);
+            stub(loMaster, "getCategoryCode", category);
+            stub(loMaster, "getInventoryTypeCode", inventoryType);
+            stub(loMaster, "getCompanyID", company);
             stub(loMaster, "getTransactionDate", transact == null ? null : date(transact));
             stub(loMaster, "getExpectedDate", expected == null ? null : date(expected));
             stub(loMaster, "getEditMode", editMode);
@@ -144,6 +157,15 @@ final class PurchaseOrderTestData {
         stub(loDetail, "getStockID", fsStockId);
         stub(loDetail, "getQuantity", fnQuantity);
         stub(loDetail, "getSouceNo", fsSourceNo);
+        return loDetail;
+    }
+
+    /** Line with a unit price and a source (empty source code and number = direct line). */
+    static Model_PO_Detail line(String fsStockId, double fnQuantity, double fnUnitPrice,
+            String fsSourceCode, String fsSourceNo) {
+        Model_PO_Detail loDetail = detail(fsStockId, fnQuantity, fsSourceNo);
+        stub(loDetail, "getUnitPrice", fnUnitPrice);
+        stub(loDetail, "getSouceCode", fsSourceCode);
         return loDetail;
     }
 

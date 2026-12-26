@@ -1032,3 +1032,337 @@
     -fx-background-position: right center;
     -fx-padding: 0.333333em 24px 0.333333em 0.583em;
 }
+
+
+/*******************************************************************************
+ * cas-app theme (2026-11): same look as the cas-app shell. These rules come   *
+ * last on purpose: they override the older ones above with the same names.    *
+ ******************************************************************************/
+/* no font on .root: FontAwesome icons carry the "root" style class too and
+   would lose their icon font (the default System font is Segoe UI on Windows) */
+
+/* process buttons: compact, white, icon left of the text */
+.button.button_process {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D5D8DD;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: #1F2328;
+    -fx-font-size: 12px;
+    -fx-pref-height: 34;
+    -fx-min-height: 34;
+    -fx-pref-width: -1;
+    -fx-padding: 0 12 0 10;
+    -fx-graphic-text-gap: 7;
+    -fx-content-display: left;
+    -fx-cursor: hand;
+}
+.button.button_process:hover {
+    -fx-background-color: #FFF6EC;
+    -fx-border-color: #FF8201;
+    -fx-text-fill: #1F2328;
+}
+.button.button_process:focused {
+    -fx-border-color: #FF8201;
+}
+.button.button_process > .glyph-icon {
+    -fx-fill: #3A414B;
+}
+.button.button_process:hover > .glyph-icon {
+    -fx-fill: #A85400;
+}
+.button.button_process:disabled {
+    -fx-opacity: 0.45;
+}
+/* the main action of a screen: orange */
+#btnSave.button_process, #btnConfirm.button_process, #btnApprove.button_process, #btnOkay.button_process {
+    -fx-background-color: #FF8201;
+    -fx-border-color: #FF8201;
+    -fx-font-weight: bold;
+}
+#btnSave.button_process:hover, #btnConfirm.button_process:hover, #btnApprove.button_process:hover, #btnOkay.button_process:hover {
+    -fx-background-color: #F07800;
+    -fx-border-color: #F07800;
+}
+#btnSave.button_process > .glyph-icon, #btnConfirm.button_process > .glyph-icon,
+#btnApprove.button_process > .glyph-icon, #btnOkay.button_process > .glyph-icon {
+    -fx-fill: #1F2328;
+}
+/* the button bar itself (an HBox with the same class) */
+HBox.button_process {
+    -fx-background-color: #F8F9FA;
+    -fx-border-color: transparent transparent #E2E4E8 transparent;
+}
+
+/* fields */
+.text-field, .text-area, .combo-box, .date-picker > .text-field {
+    -fx-font-size: 10pt;
+    -fx-text-fill: #1F2328;
+}
+.text-field {
+    -fx-background-color: #D5D8DD, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-min-height: 30;
+    -fx-pref-height: 30px;
+    -fx-padding: 0.333333em 0.583em 0.333333em 0.583em;
+}
+.text-field:focused {
+    -fx-background-color: #FF8201, #FFFFFF;
+}
+.text-field:disabled {
+    -fx-background-color: #E2E4E8, #F4F5F7;
+    -fx-opacity: 1.0;
+}
+.text-area {
+    -fx-background-color: #D5D8DD, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.text-area:focused {
+    -fx-background-color: #FF8201, #FFFFFF;
+}
+.text-area .content {
+    -fx-background-color: transparent;
+}
+.combo-box, .date-picker {
+    -fx-background-color: #D5D8DD, #FFFFFF;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.combo-box:focused, .date-picker:focused {
+    -fx-background-color: #FF8201, #FFFFFF;
+}
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+}
+.DisabledTextField {
+    -fx-border-color: #E2E4E8;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-background-color: #F4F5F7;
+    -fx-text-fill: #1F2328;
+}
+/* the magnifier of searchable fields stays (same rule as above, after the theme) */
+.text-field.search-field {
+    -fx-background-image: url("search-field.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: right center;
+    -fx-padding: 0.333333em 24px 0.333333em 0.583em;
+}
+
+/* tabs inside a screen (Information, Attachments, ...) */
+.tab-pane *.tab-header-area *.tab-header-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #E2E4E8 transparent;
+}
+.tab {
+    -fx-font-size: 12;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 2 0;
+}
+.tab:hover {
+    -fx-background-color: #F2F4F6;
+    -fx-border-color: transparent;
+    -fx-font-weight: normal;
+}
+.tab:selected {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #FF8201 transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-font-weight: bold;
+}
+.tab .tab-label {
+    -fx-text-fill: #5B6370;
+}
+.tab:hover .tab-label {
+    -fx-text-fill: #1F2328;
+}
+.tab:selected .tab-label {
+    -fx-text-fill: #1F2328;
+}
+
+.tooltip {
+    -fx-background-color: #22262E;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 11px;
+    -fx-background-radius: 6;
+}
+
+/******************************************************************************
+ * Footer and spacing (2026-11-26): the buttons are at the bottom of the      *
+ * screen with the company / industry on the left; fields are 30 px high in   *
+ * 36 px rows, dates and drop-downs the same height as text fields.           *
+ ******************************************************************************/
+HBox.screen-footer {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E2E4E8 transparent transparent transparent;
+    -fx-padding: 10 16 10 16;
+    -fx-min-height: 56;
+}
+.footer-source {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3A414B;
+    -fx-background-color: #F1F2F4;
+    -fx-background-radius: 12;
+    -fx-padding: 4 10 4 10;
+}
+.footer-divider {
+    -fx-background-color: #E2E4E8;
+    -fx-min-width: 1;
+    -fx-pref-width: 1;
+    -fx-max-width: 1;
+    -fx-min-height: 26;
+    -fx-max-height: 26;
+}
+.date-picker, .combo-box {
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+}
+.date-picker > .text-field {
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+}
+/* editors inside table cells keep the row height */
+.table-view .text-field {
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+}
+
+/******************************************************************************
+ * STANDARD SCREEN LOOK (2026-11-27, approved): the same in every module and   *
+ * every new screen. Header (search / filter bar) white; body light grey       *
+ * #F4F5F7 (as the cas-app shell) with white cards; section titles #EEF0F2     *
+ * with an orange edge; footer white. Fonts: the system font (Segoe UI), 12px  *
+ * labels and fields, 13px bold titles. No font on .root (it breaks the icons).*
+ * Keep this block identical in cas-po, cas-poqt, cas-clt and new modules.     *
+ ******************************************************************************/
+.screen-header, .filter-bar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent transparent #D5D8DD transparent;
+}
+.screen-body,
+.screen-body .tab-pane > .tab-content-area {
+    -fx-background-color: #F4F5F7;
+}
+.screen-body .tab-pane *.tab-header-area *.tab-header-background {
+    -fx-background-color: #F4F5F7;
+    -fx-border-color: transparent transparent #D5D8DD transparent;
+}
+HBox.screen-footer {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D5D8DD transparent transparent transparent;
+}
+.screen-card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #C3C8CF;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+.section-title {
+    -fx-background-color: #EEF0F2;
+    -fx-background-radius: 4;
+    -fx-border-color: transparent transparent transparent #FF8201;
+    -fx-border-width: 0 0 0 3;
+    -fx-text-fill: #1F2328;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-min-height: 28;
+}
+.status-box {
+    -fx-background-color: #EEF0F2;
+    -fx-background-radius: 6;
+}
+.text-field, .text-area, .combo-box, .date-picker > .text-field {
+    -fx-font-size: 12px;
+}
+/* outlines, tables and separators (the darker lines asked for on 2026-11-27) */
+.text-field, .text-area, .combo-box, .date-picker {
+    -fx-background-color: #A9AFB8, #FFFFFF;
+}
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+}
+.text-field:focused, .text-area:focused, .combo-box:focused, .date-picker:focused {
+    -fx-background-color: #FF8201, #FFFFFF;
+}
+.text-field:disabled {
+    -fx-background-color: #B8BDC5, #F4F5F7;
+}
+.text-field.search-field {
+    -fx-background-image: url("search-field.png");
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: right center;
+}
+.DisabledTextField {
+    -fx-border-color: #B8BDC5;
+}
+.button.button_process {
+    -fx-border-color: #A9AFB8;
+}
+.button.button_process:hover, .button.button_process:focused {
+    -fx-border-color: #FF8201;
+}
+#btnSave.button_process, #btnConfirm.button_process, #btnApprove.button_process, #btnOkay.button_process {
+    -fx-border-color: #FF8201;
+}
+.check-box > .box {
+    -fx-border-color: #8E959F;
+    -fx-border-radius: 3;
+    -fx-background-color: #FFFFFF;
+}
+.separator *.line {
+    -fx-border-color: #A3A9B2;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-insets: 0;
+    -fx-background-color: transparent;
+}
+.separator:vertical *.line {
+    -fx-border-width: 0 0 0 1;
+}
+
+/******************************************************************************
+ * COMPACT SCREENS (2026-11-29, approved): smaller fields and less spacing so *
+ * screens with many fields fit; text stays 12px. Fields 24 px in 28 px rows  *
+ * (4 px gap), column gaps 8, card padding 6 / 8, gaps 6, footer 40 px with   *
+ * 28 px buttons, table rows 24 px. Keep this block the same in every module. *
+ ******************************************************************************/
+.text-field, .date-picker, .combo-box {
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+}
+.text-field {
+    -fx-padding: 0 7 0 7;
+    -fx-background-radius: 4, 3;
+}
+.date-picker > .text-field, .combo-box > .text-field, .table-view .text-field {
+    -fx-min-height: 0;
+    -fx-pref-height: -1;
+}
+.text-area { -fx-background-radius: 4, 3; }
+.combo-box > .list-cell { -fx-padding: 0 6 0 7; }
+.button.button_process {
+    -fx-min-height: 28;
+    -fx-pref-height: 28;
+    -fx-padding: 0 10 0 9;
+    -fx-graphic-text-gap: 6;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+HBox.screen-footer {
+    -fx-padding: 6 8 6 8;
+    -fx-min-height: 40;
+    -fx-spacing: 4;
+}
+.footer-divider { -fx-min-height: 22; -fx-max-height: 22; }
+.screen-card { -fx-border-radius: 6; -fx-background-radius: 6; }
+.section-title {
+    -fx-min-height: 22;
+    -fx-pref-height: 22;
+    -fx-font-size: 12px;
+    -fx-padding: 0 8 0 8;
+}
+.table-view .column-header-background .column-header { -fx-pref-height: 26; -fx-min-height: 26; }
+.table-row-cell { -fx-cell-size: 24px; }

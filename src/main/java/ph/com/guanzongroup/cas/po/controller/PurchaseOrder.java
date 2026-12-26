@@ -8,25 +8,26 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import org.guanzon.appdriver.agent.ActionAuthManager;
-import org.guanzon.appdriver.agent.MatrixAuthChecker;
-import org.guanzon.appdriver.agent.services.Model;
-import org.guanzon.appdriver.agent.services.Transaction;
-import org.guanzon.appdriver.agent.systables.TransactionAttachment;
-import org.guanzon.appdriver.base.GRiderCAS;
-import org.guanzon.appdriver.base.GuanzonException;
-import org.guanzon.appdriver.base.MiscUtil;
-import org.guanzon.appdriver.constant.EditMode;
-import org.guanzon.appdriver.constant.RecordStatus;
-import org.guanzon.appdriver.constant.UserRight;
-import org.guanzon.cas.client.services.ClientControllers;
-import org.guanzon.cas.inv.InvTransCons;
-import org.guanzon.cas.inv.InventoryTransaction;
-import org.guanzon.cas.inv.services.InvControllers;
-import org.guanzon.cas.parameter.services.ParamControllers;
+import ph.com.guanzongroup.appdriver.agent.ActionAuthManager;
+import ph.com.guanzongroup.appdriver.agent.MatrixAuthChecker;
+import ph.com.guanzongroup.appdriver.agent.services.Model;
+import ph.com.guanzongroup.appdriver.agent.services.Transaction;
+import ph.com.guanzongroup.appdriver.agent.systables.TransactionAttachment;
+import ph.com.guanzongroup.appdriver.base.GRiderCAS;
+import ph.com.guanzongroup.appdriver.base.GuanzonException;
+import ph.com.guanzongroup.appdriver.base.MiscUtil;
+import ph.com.guanzongroup.appdriver.constant.EditMode;
+import ph.com.guanzongroup.appdriver.constant.RecordStatus;
+import ph.com.guanzongroup.appdriver.constant.UserRight;
+import ph.com.guanzongroup.cas.clt.services.ClientControllers;
+import ph.com.guanzongroup.cas.invx.InvTransCons;
+import ph.com.guanzongroup.cas.invx.InventoryTransaction;
+import ph.com.guanzongroup.cas.invx.services.InvControllers;
+import ph.com.guanzongroup.cas.param.services.ParamControllers;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Detail;
 import ph.com.guanzongroup.cas.po.model.Model_PO_Master;
 import ph.com.guanzongroup.cas.po.services.PurchaseOrderModels;
@@ -176,6 +177,7 @@ public abstract class PurchaseOrder extends Transaction {
         }
 
         paDetailRemoved.clear();
+        pbDetailsReshaped = false;
         return result(updateTransaction());
     }
 
@@ -209,6 +211,32 @@ public abstract class PurchaseOrder extends Transaction {
                 "Cancel Transaction", "Transaction cancelled successfully.", true));
     }
 
+    /** Length of Transaction_Status_History.sRemarksx, where the reason is kept. */
+    private static final int REASON_MAX = 128;
+
+    /**
+     * Disapproves a PO waiting for approval (CONFIRMED, or APPROVED+ waiting
+     * for the authorization matrix): status CANCELLED with the reason kept as
+     * the status remarks (PO-BR-019; PO user test MC-20). A reason is
+     * required. The matrix request of an APPROVED+ PO is left as it is (open
+     * question for the owner).
+     */
+    public JSONObject DisapproveTransaction(String fsReason) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
+        String lsReason = fsReason == null ? "" : fsReason.trim();
+        if (lsReason.isEmpty()) {
+            return result(errorJSON("Please enter the reason for the disapproval."));
+        }
+        if (lsReason.length() > REASON_MAX) {
+            return result(errorJSON("The reason must not be longer than " + REASON_MAX + " characters."));
+        }
+        String lsStatus = Master().getTransactionStatus();
+        if (!PurchaseOrderStatus.CONFIRMED.equals(lsStatus) && !PurchaseOrderValidator.isPendingApproval(lsStatus)) {
+            return result(errorJSON("Only a purchase order waiting for approval can be disapproved."));
+        }
+        return result(changeStatus(PurchaseOrderStatus.CANCELLED, lsReason, lsReason,
+                "Disapprove Transaction", "Transaction disapproved successfully.", true));
+    }
+
     public JSONObject PostTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         //when called with a parent, the parent owns the DB transaction
         return result(changeStatus(PurchaseOrderStatus.POSTED, remarks, remarks,
@@ -226,6 +254,15 @@ public abstract class PurchaseOrder extends Transaction {
      */
     public JSONObject ReturnTransaction(String remarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         final String lsStatus = PurchaseOrderStatus.RETURNED;
+
+        //a return needs its reason, kept as the status remarks (PO-ISS-02; PO user test MC-19)
+        String lsReason = remarks == null ? "" : remarks.trim();
+        if (lsReason.isEmpty()) {
+            return result(errorJSON("Please enter the reason for the return."));
+        }
+        if (lsReason.length() > REASON_MAX) {
+            return result(errorJSON("The reason must not be longer than " + REASON_MAX + " characters."));
+        }
 
         if (getEditMode() != EditMode.READY) {
             return result(errorJSON("No transaction was loaded."));
@@ -268,6 +305,15 @@ public abstract class PurchaseOrder extends Transaction {
     /** Cancels inside a parent's DB transaction (the parent rolls back on error). */
     public JSONObject POCancelTransaction() throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
         return result(writeStatus(PurchaseOrderStatus.CANCELLED, "CancelTransaction", "Transaction cancelled successfully."));
+    }
+
+    /**
+     * WI-0024 (PO Cancellation rules, section 6): cancels the PO with the given
+     * remarks in its status history (they name the PO cancellation that closed
+     * it, so its reversal can put the PO back).
+     */
+    public JSONObject POCancelTransaction(String fsRemarks) throws ParseException, SQLException, GuanzonException, CloneNotSupportedException {
+        return result(writeStatus(PurchaseOrderStatus.CANCELLED, fsRemarks, "Transaction cancelled successfully."));
     }
 
     /** Puts back the previous status, inside a parent's DB transaction. */
@@ -512,10 +558,47 @@ public abstract class PurchaseOrder extends Transaction {
         return successJSON();
     }
 
-    /** Entry validation before saving: validator rules for OPEN. */
+    /**
+     * Entry validation before saving: validator rules for OPEN. Then, inside
+     * the save transaction, rewrites the saved rows when they were renumbered
+     * (see {@link #rewriteDetailsIfReshaped()}).
+     */
     @Override
     protected JSONObject save() throws CloneNotSupportedException, SQLException, GuanzonException {
-        return isEntryOkay(PurchaseOrderStatus.OPEN);
+        JSONObject loJSON = isEntryOkay(PurchaseOrderStatus.OPEN);
+        if (!isSuccess(loJSON)) {
+            return loJSON;
+        }
+        return rewriteDetailsIfReshaped();
+    }
+
+    /** Set by prepareDetailsForSave: saved rows were removed, dropped or renumbered. */
+    private boolean pbDetailsReshaped;
+
+    /**
+     * The framework saves an edited row by its (new) entry number and inserts
+     * an added row at its number. After a saved row is removed the rows are
+     * renumbered, so an added row hits an entry number that is still saved
+     * (duplicate key, PO user test MC-30) and a renumbered row may find no
+     * saved row ("No record to load."). So, when the rows were reshaped, the
+     * PO's saved rows are deleted here and every row is inserted again.
+     * Runs inside the save transaction: a failure rolls the whole save back.
+     */
+    protected JSONObject rewriteDetailsIfReshaped() throws SQLException, GuanzonException {
+        //kept until the save completes: after a failed save the rows are
+        //already marked as new, so a retry must delete the saved rows again
+        if (!pbDetailsReshaped) {
+            return successJSON();
+        }
+
+        String lsSQL = PurchaseOrderQueries.deleteDetails(Master().getTransactionNo());
+        if (poGRider.executeQuery(lsSQL, "PO_Detail", psBranchCode, psDestination, "") <= 0) {
+            return errorJSON("Unable to replace the saved purchase order lines.");
+        }
+        for (Model loRow : paDetail) {
+            loRow.setEditMode(EditMode.ADDNEW);
+        }
+        return successJSON();
     }
 
     @Override
@@ -526,6 +609,7 @@ public abstract class PurchaseOrder extends Transaction {
     /** Clears what belongs to the previous PO: removed rows, attachments, then resetOthers(). */
     private void clearEditState() {
         paDetailRemoved.clear();
+        pbDetailsReshaped = false;
         Attachments().reset();
         resetOthers();
     }
@@ -534,6 +618,7 @@ public abstract class PurchaseOrder extends Transaction {
     public void saveComplete() {
         //the removed rows are gone from the database now
         paDetailRemoved.clear();
+        pbDetailsReshaped = false;
     }
 
     @Override
@@ -560,7 +645,36 @@ public abstract class PurchaseOrder extends Transaction {
         if (!isSuccess(loJSON)) {
             return result(loJSON);
         }
-        return result(addDetail());
+        loJSON = addDetail();
+        if (isSuccess(loJSON) && getDetailCount() > 1) {
+            prepareNewDetail(Detail(getDetailCount() - 1));
+        }
+        return result(loJSON);
+    }
+
+    /**
+     * Fills in a row added with {@link #AddDetail()} (not the first row).
+     * Default: nothing. Motorcycle: the first row's brand (owner 2026-12-10).
+     */
+    protected void prepareNewDetail(Model_PO_Detail foRow) {
+    }
+
+    /** See {@link #setBrandOnNewLines}. */
+    private boolean pbBrandOnNewLines = true;
+
+    /**
+     * Whether {@link #prepareNewDetail} may give a new line the first line's
+     * brand. The item searches are limited to a line's brand, so a screen
+     * whose item entry has no Brand field (spare parts: barcode only) turns it
+     * off; otherwise later lines could only find the first line's brand.
+     */
+    public void setBrandOnNewLines(boolean fbBrandOnNewLines) {
+        pbBrandOnNewLines = fbBrandOnNewLines;
+    }
+
+    /** @see #setBrandOnNewLines */
+    protected boolean isBrandOnNewLines() {
+        return pbBrandOnNewLines;
     }
 
     /**
@@ -916,6 +1030,33 @@ public abstract class PurchaseOrder extends Transaction {
         return result(Search().brand(value, byCode, row));
     }
 
+    /**
+     * Units (MC): picks the line's item by its variant, among the brand's
+     * units (of the line's model once one is picked). Includes inactive models
+     * as SearchModel.
+     *
+     * @param bySupplier only the PO supplier's items (Enter / F3); false for F4
+     */
+    public JSONObject SearchVariant(String value, int row, boolean bySupplier) throws SQLException, GuanzonException {
+        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_VARIANT));
+    }
+
+    /**
+     * Units (MC): picks the line's item by its color, among the brand's units
+     * (of the line's model and variant once picked).
+     *
+     * @param bySupplier only the PO supplier's items (Enter / F3); false for F4
+     */
+    public JSONObject SearchColor(String value, int row, boolean bySupplier) throws SQLException, GuanzonException {
+        return result(Search().unit(value, row, bySupplier, PurchaseOrderSearch.UNIT_COLOR));
+    }
+
+    /** The lookup dialog of the search fields, through the {@link UserPrompt}. */
+    JSONObject searchDialog(String fsSQL, String fsValue, String fsHeaders, String fsColumns,
+            String fsCriteria, int fnColumn) throws SQLException, GuanzonException {
+        return prompt().search(poGRider, fsSQL, fsValue, fsHeaders, fsColumns, fsCriteria, fnColumn);
+    }
+
     // =====================================================================
     // Auto-suggest: the lists (Suggestions()) and loading a picked row by
     // its key, applied like the matching Search... method
@@ -940,6 +1081,21 @@ public abstract class PurchaseOrder extends Transaction {
     /** Item picked in the description field (same duplicate message as SearchBarcodeDescription). */
     public JSONObject SelectBarcodeDescription(String stockId, int row) throws SQLException, GuanzonException {
         return result(Search().pickInventory(stockId, row, "Barcode: ", false));
+    }
+
+    /** Units (MC): brand picked in the brand field (as SearchBrand). */
+    public JSONObject SelectBrand(String brandId, int row) throws SQLException, GuanzonException {
+        return result(Search().pickBrand(brandId, row));
+    }
+
+    /** Units (MC): item picked in the model field (same duplicate message as SearchModel). */
+    public JSONObject SelectModel(String stockId, int row) throws SQLException, GuanzonException {
+        return result(Search().pickInventory(stockId, row, "Barcode: ", true));
+    }
+
+    /** Units (MC): item picked in the variant or color field (as SearchVariant / SearchColor). */
+    public JSONObject SelectUnit(String stockId, int row) throws SQLException, GuanzonException {
+        return result(Search().pickInventory(stockId, row, "Model: ", true));
     }
 
     private PurchaseOrderSuggestions poSuggestions;
@@ -991,9 +1147,29 @@ public abstract class PurchaseOrder extends Transaction {
         loRules.setMaster(Master());
         loRules.setDetail(new ArrayList<Object>(paDetail));
         loRules.setRemovedDetail(new ArrayList<Object>(paDetailRemoved));
-        loRules.setActiveAttachmentCount(Attachments().getActiveCount());
+        loRules.setActiveAttachmentCount(activeAttachmentCount());
         prepareRules(loRules);
         return loRules;
+    }
+
+    /**
+     * Attachments the rules count. While editing, the list on screen. When the
+     * PO was only opened (OpenTransaction empties the list) and its
+     * attachments were never loaded, the saved ones are counted from the
+     * database, so Confirm right after Save sees them (PO user test MC-30:
+     * "Transaction attachment cannot be empty." with an attachment saved).
+     * If the database cannot be read the list count is used and the error is
+     * logged; the attachment rule then refuses, never allows by mistake.
+     */
+    protected int activeAttachmentCount() {
+        if (getEditMode() == EditMode.READY && !Attachments().isLoaded()) {
+            try {
+                return Attachments().countSaved(Master().getTransactionNo());
+            } catch (SQLException | GuanzonException ex) {
+                Logger.getLogger(getClass().getName()).log(Level.SEVERE, "Unable to count the saved attachments", ex);
+            }
+        }
+        return Attachments().getActiveCount();
     }
 
     /** Validator for entry checks while editing (uses the current status). */
@@ -1011,6 +1187,9 @@ public abstract class PurchaseOrder extends Transaction {
             Master().setTransactionNo(Master().getNextCode());
         }
 
+        boolean lbUpdate = getEditMode() == EditMode.UPDATE;
+        boolean lbReshaped = lbUpdate && !paDetailRemoved.isEmpty();
+
         Iterator<Model> loIterator = Detail().iterator();
         while (loIterator.hasNext()) {
             Model loItem = loIterator.next();
@@ -1019,9 +1198,19 @@ public abstract class PurchaseOrder extends Transaction {
             if (loQuantity == null || loStockId == null
                     || ((String) loStockId).isEmpty()
                     || ((Number) loQuantity).doubleValue() <= 0.00) {
+                //a saved row dropped here leaves a gap in the numbering
+                lbReshaped |= lbUpdate && loItem.getEditMode() != EditMode.ADDNEW;
                 loIterator.remove();
             }
         }
+
+        for (int lnCtr = 0; lnCtr <= getDetailCount() - 1; lnCtr++) {
+            if (lbUpdate && Detail(lnCtr).getEditMode() != EditMode.ADDNEW) {
+                Number lnOldEntry = Detail(lnCtr).getEntryNo();
+                lbReshaped |= lnOldEntry == null || lnOldEntry.intValue() != lnCtr + 1;
+            }
+        }
+        pbDetailsReshaped |= lbReshaped;
 
         for (int lnCtr = 0; lnCtr <= getDetailCount() - 1; lnCtr++) {
             Detail(lnCtr).setTransactionNo(Master().getTransactionNo());
@@ -1040,12 +1229,20 @@ public abstract class PurchaseOrder extends Transaction {
         ActionAuthManager loAuth = new ActionAuthManager(poGRider, "cas-purchasing");
         JSONObject loJSON = loAuth.isAuthorized();
         if ("true".equalsIgnoreCase((String) loJSON.get("result"))) {
-            return successJSON();
+            return approvedBy(poGRider.getUserID());
         }
 
         //get authorization from an approving officer
         prompt().warning((String) loJSON.get("warning"), "Authorization Required");
-        loJSON = prompt().getUserApproval(poGRider);
+        return seekOfficerApproval(loAuth);
+    }
+
+    /**
+     * An approving officer signs in and must be authorized. On success the
+     * result carries the officer's user ID in "sApprover".
+     */
+    private JSONObject seekOfficerApproval(ActionAuthManager loAuth) throws SQLException, GuanzonException {
+        JSONObject loJSON = prompt().getUserApproval(poGRider);
         if (!isSuccess(loJSON)) {
             return loJSON;
         }
@@ -1058,7 +1255,85 @@ public abstract class PurchaseOrder extends Transaction {
             prompt().warning((String) loJSON.get("warning"), "Authorization Required");
             return errorJSON("User is not an authorized approving officer..");
         }
-        return successJSON();
+        return approvedBy(lsUserId);
+    }
+
+    /** Key set on checkApprovingUser's error when the user prepared or confirmed the PO. */
+    private static final String SELF_APPROVAL = "selfApproval";
+
+    /** Whether the result is the self-approval error (another officer may still approve). */
+    private static boolean isSelfApproval(JSONObject foJSON) {
+        return "true".equals(foJSON.get(SELF_APPROVAL));
+    }
+
+    /** Success result naming the approving user ("sApprover"). */
+    private static JSONObject approvedBy(String fsUserId) {
+        JSONObject loJSON = successJSON();
+        loJSON.put("sApprover", fsUserId);
+        return loJSON;
+    }
+
+    /**
+     * Setting: whether the user who prepared or confirmed a PO may also approve
+     * it. Default: yes (General, unchanged). Motorcycle: no (WI-0020 Phase A2,
+     * APR-0009; Internal Audit sign-off pending, PO-ISS-12).
+     */
+    protected boolean isSelfApprovalAllowed() {
+        return true;
+    }
+
+    /**
+     * Checks the user who approves a status change. When self-approval is not
+     * allowed, the approver of an APPROVED change must not be the user who
+     * prepared or confirmed the PO. A failed lookup stops the approval.
+     */
+    protected JSONObject checkApprovingUser(String fsStatus, String fsUserId) throws GuanzonException {
+        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {
+            return successJSON();
+        }
+        if (fsUserId == null || fsUserId.isEmpty()) {
+            return errorJSON("Unable to identify the approving user.");
+        }
+        try {
+            if (Audit().getPreparerAndConfirmerIds(Master().getTable(), Master().getTransactionNo()).contains(fsUserId)) {
+                JSONObject loJSON = errorJSON("The user who prepared or confirmed this purchase order cannot approve it."
+                        + " Another approving officer must approve it.");
+                loJSON.put(SELF_APPROVAL, "true");
+                return loJSON;
+            }
+            return successJSON();
+        } catch (SQLException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
+            return errorJSON(ex.getMessage());
+        }
+    }
+
+    /**
+     * Self-approval check on the matrix path (PO user test MC-19): the matrix
+     * may be authorized outside this screen, so each user who authorized it
+     * goes through {@link #checkApprovingUser}. A failed lookup stops the
+     * approval.
+     */
+    protected JSONObject checkMatrixAuthorizers(String fsStatus) throws GuanzonException {
+        if (isSelfApprovalAllowed() || !PurchaseOrderStatus.APPROVED.equals(fsStatus)) {
+            return successJSON();
+        }
+        String lsSQL = PurchaseOrderQueries.matrixAuthorizers(SOURCE_CODE, Master().getTransactionNo());
+        try (ResultSet loRS = poGRider.executeQuery(lsSQL)) {
+            if (loRS == null) {
+                return errorJSON("Unable to read who authorized this purchase order.");
+            }
+            while (loRS.next()) {
+                JSONObject loJSON = checkApprovingUser(fsStatus, loRS.getString("sUserIDxx"));
+                if (!isSuccess(loJSON)) {
+                    return loJSON;
+                }
+            }
+            return successJSON();
+        } catch (SQLException ex) {
+            Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
+            return errorJSON(ex.getMessage());
+        }
     }
 
     /**
@@ -1090,7 +1365,23 @@ public abstract class PurchaseOrder extends Transaction {
 
         //there are no authorization event request
         if (loMatrix == null) {
-            return seekApproval();
+            loJSON = seekApproval();
+            if (!isSuccess(loJSON)) {
+                return loJSON;
+            }
+            String lsApprover = (String) loJSON.get("sApprover");
+            JSONObject loUser = checkApprovingUser(fsStatus, lsApprover);
+            if (isSuccess(loUser) || !isSelfApproval(loUser) || !Objects.equals(lsApprover, poGRider.getUserID())) {
+                return loUser;
+            }
+
+            //the current user may not approve this PO: another approving officer must
+            prompt().warning((String) loUser.get("message"), "Authorization Required");
+            loJSON = seekOfficerApproval(new ActionAuthManager(poGRider, "cas-purchasing"));
+            if (!isSuccess(loJSON)) {
+                return loJSON;
+            }
+            return checkApprovingUser(fsStatus, (String) loJSON.get("sApprover"));
         }
 
         MatrixAuthChecker loCheck = new MatrixAuthChecker(poGRider, SOURCE_CODE, Master().getTransactionNo());
@@ -1102,7 +1393,7 @@ public abstract class PurchaseOrder extends Transaction {
 
         //already approved by all authorizing personnel
         if (loCheck.isAuthOkay()) {
-            return successJSON();
+            return checkMatrixAuthorizers(fsStatus);
         }
 
         //authorization request allows system approval
@@ -1110,8 +1401,17 @@ public abstract class PurchaseOrder extends Transaction {
             String lsAuthType = (String) ((JSONObject) loMatrix.get(0)).get("sAuthType");
 
             //check if current user is authorized to approve this transaction
-            loJSON = loCheck.authTrans(lsAuthType, poGRider.getUserID());
+            //(and, when self-approval is not allowed, did not prepare or confirm it)
+            JSONObject loUser = checkApprovingUser(fsStatus, poGRider.getUserID());
+            if (!isSuccess(loUser) && !isSelfApproval(loUser)) {
+                return loUser; //the check itself failed
+            }
+            loJSON = isSuccess(loUser) ? MatrixAuth.authorize(poGRider, loCheck, lsAuthType, poGRider.getUserID()) : loUser;
             if (!"success".equalsIgnoreCase((String) loJSON.get("result"))) {
+                if (!isSuccess(loUser)) {
+                    prompt().warning((String) loUser.get("message"), "Authorization Required");
+                }
+
                 //request approval from an approving officer
                 loJSON = prompt().getUserApproval(poGRider);
                 if (!isSuccess(loJSON)) {
@@ -1120,7 +1420,11 @@ public abstract class PurchaseOrder extends Transaction {
 
                 //authorize the APPROVING OFFICER, not the current user
                 String lsApproverID = (String) loJSON.get("sUserIDxx");
-                loJSON = loCheck.authTrans(lsAuthType, lsApproverID);
+                loJSON = checkApprovingUser(fsStatus, lsApproverID);
+                if (!isSuccess(loJSON)) {
+                    return loJSON;
+                }
+                loJSON = MatrixAuth.authorize(poGRider, loCheck, lsAuthType, lsApproverID);
                 if (!"success".equalsIgnoreCase((String) loJSON.get("result"))) {
                     return loJSON;
                 }
@@ -1128,7 +1432,7 @@ public abstract class PurchaseOrder extends Transaction {
         }
 
         if (loCheck.isAuthOkay()) {
-            return successJSON();
+            return checkMatrixAuthorizers(fsStatus);
         }
 
         //still pending: tag the transaction with the pending status letter
