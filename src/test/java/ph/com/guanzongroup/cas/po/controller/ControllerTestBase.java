@@ -5,7 +5,9 @@ import static org.mockito.Mockito.when;
 import static ph.com.guanzongroup.cas.po.controller.TestKit.smart;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.Timestamp;
+import ph.com.guanzongroup.appdriver.base.GConnectionCAS;
 import ph.com.guanzongroup.appdriver.base.GRiderCAS;
 import ph.com.guanzongroup.appdriver.constant.EditMode;
 import ph.com.guanzongroup.appdriver.constant.UserRight;
@@ -33,6 +35,12 @@ abstract class ControllerTestBase {
         when(gr.getBranchCode()).thenReturn("M001");
         when(gr.getServerDate()).thenReturn(Timestamp.valueOf("2026-11-19 10:00:00"));
         when(gr.isMainOffice()).thenReturn(true);
+        //a connection with no open transaction (MatrixAuth.authorize reads it)
+        GConnectionCAS loGCon = mock(GConnectionCAS.class);
+        Connection loCon = mock(Connection.class);
+        when(gr.getGConnection()).thenReturn(loGCon);
+        when(loGCon.getConnection()).thenReturn(loCon);
+        when(loCon.getAutoCommit()).thenReturn(true);
 
         prompt = mock(UserPrompt.class);
         master = smart(Model_PO_Master.class);

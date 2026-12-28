@@ -412,7 +412,7 @@ public class POCancellation extends Transaction {
                         JSONObject loJson = (JSONObject) loMatrix.get(0);
 
                         //check if current user is authorized to approved this transaction
-                        poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), poGRider.getUserID());
 
                         //If not authorized/request system approval
                         if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
@@ -424,7 +424,7 @@ public class POCancellation extends Transaction {
                             //check if approving officer is authorized
                             String lsUserIDxx = poJSON.get("sUserIDxx").toString();
                             //check if current user is authorized to approved this transaction
-                            poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), lsUserIDxx);
                             //user is not authorized
                             if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
                                 return poJSON;
@@ -780,7 +780,7 @@ public class POCancellation extends Transaction {
                         JSONObject loJson = (JSONObject) loMatrix.get(0);
 
                         //check if current user is authorized to approved this transaction
-                        poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), poGRider.getUserID());
 
                         //If not authorized/request system approval
                         if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
@@ -792,7 +792,7 @@ public class POCancellation extends Transaction {
                             //check if approving officer is authorized
                             String lsUserIDxx = poJSON.get("sUserIDxx").toString();
                             //check if current user is authorized to approved this transaction
-                            poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), lsUserIDxx);
                             //user is not authorized
                             if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
                                 return poJSON;
@@ -924,7 +924,7 @@ public class POCancellation extends Transaction {
                         JSONObject loJson = (JSONObject) loMatrix.get(0);
 
                         //check if current user is authorized to approved this transaction
-                        poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), poGRider.getUserID());
 
                         //If not authorized/request system approval
                         if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
@@ -936,7 +936,7 @@ public class POCancellation extends Transaction {
                             //check if approving officer is authorized
                             String lsUserIDxx = poJSON.get("sUserIDxx").toString();
                             //check if current user is authorized to approved this transaction
-                            poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), lsUserIDxx);
                             //user is not authorized
                             if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
                                 return poJSON;
@@ -1075,7 +1075,7 @@ public class POCancellation extends Transaction {
                         JSONObject loJson = (JSONObject) loMatrix.get(0);
 
                         //check if current user is authorized to approved this transaction
-                        poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                        poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), poGRider.getUserID());
 
                         //If not authorized/request system approval
                         if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
@@ -1087,7 +1087,7 @@ public class POCancellation extends Transaction {
                             //check if approving officer is authorized
                             String lsUserIDxx = poJSON.get("sUserIDxx").toString();
                             //check if current user is authorized to approved this transaction
-                            poJSON = check.authTrans((String) loJson.get("sAuthType"), poGRider.getUserID());
+                            poJSON = MatrixAuth.authorize(poGRider, check, (String) loJson.get("sAuthType"), lsUserIDxx);
                             //user is not authorized
                             if (!"success".equalsIgnoreCase((String) poJSON.get("result"))) {
                                 return poJSON;

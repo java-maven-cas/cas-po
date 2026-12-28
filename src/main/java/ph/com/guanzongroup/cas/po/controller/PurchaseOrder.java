@@ -1406,7 +1406,7 @@ public abstract class PurchaseOrder extends Transaction {
             if (!isSuccess(loUser) && !isSelfApproval(loUser)) {
                 return loUser; //the check itself failed
             }
-            loJSON = isSuccess(loUser) ? loCheck.authTrans(lsAuthType, poGRider.getUserID()) : loUser;
+            loJSON = isSuccess(loUser) ? MatrixAuth.authorize(poGRider, loCheck, lsAuthType, poGRider.getUserID()) : loUser;
             if (!"success".equalsIgnoreCase((String) loJSON.get("result"))) {
                 if (!isSuccess(loUser)) {
                     prompt().warning((String) loUser.get("message"), "Authorization Required");
@@ -1424,7 +1424,7 @@ public abstract class PurchaseOrder extends Transaction {
                 if (!isSuccess(loJSON)) {
                     return loJSON;
                 }
-                loJSON = loCheck.authTrans(lsAuthType, lsApproverID);
+                loJSON = MatrixAuth.authorize(poGRider, loCheck, lsAuthType, lsApproverID);
                 if (!"success".equalsIgnoreCase((String) loJSON.get("result"))) {
                     return loJSON;
                 }
