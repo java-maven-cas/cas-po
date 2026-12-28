@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: ph.com.guanzongroup.cas.po.validator.PurchaseOrderQuotationLinesTest
--------------------------------------------------------------------------------
-Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.037 s -- in ph.com.guanzongroup.cas.po.validator.PurchaseOrderQuotationLinesTest
