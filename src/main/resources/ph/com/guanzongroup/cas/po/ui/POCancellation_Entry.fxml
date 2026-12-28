@@ -1,6 +1,32 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Pagination?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.effect.Blend?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import de.jensd.fx.glyphs.fontawesome.FontAwesomeIconView?><?import javafx.geometry.Insets?><?import javafx.scene.control.Button?><?import javafx.scene.control.DatePicker?><?import javafx.scene.control.Label?><?import javafx.scene.control.Pagination?><?import javafx.scene.control.TableColumn?><?import javafx.scene.control.TableView?><?import javafx.scene.control.TextArea?><?import javafx.scene.control.TextField?><?import javafx.scene.effect.Blend?><?import javafx.scene.layout.AnchorPane?><?import javafx.scene.layout.BorderPane?><?import javafx.scene.layout.ColumnConstraints?><?import javafx.scene.layout.GridPane?><?import javafx.scene.layout.HBox?><?import javafx.scene.layout.RowConstraints?><?import javafx.scene.layout.StackPane?><?import javafx.scene.layout.VBox?><?import javafx.scene.text.Font?><?import javafx.scene.image.ImageView?><?import javafx.scene.control.Tab?><?import javafx.scene.control.TabPane?><?import javafx.scene.control.ComboBox?><AnchorPane xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1" fx:id="apMainAnchor" prefHeight="789.0" stylesheets="@../css/Tables.css">
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane fx:id="apMainAnchor" prefHeight="789.0" stylesheets="@../css/Tables.css" xmlns="http://javafx.com/javafx/8.0.141" xmlns:fx="http://javafx.com/fxml/1">
     <children>
         <StackPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
             <children>
@@ -8,50 +34,50 @@
                     <top>
                         <AnchorPane prefWidth="1042.0" BorderPane.alignment="CENTER">
                             <children>
-                                <AnchorPane fx:id="apBrowse" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0" styleClass="screen-header">
+                                <AnchorPane fx:id="apBrowse" styleClass="screen-header" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                     <children>
                                         <GridPane AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
                                             <columnConstraints>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="8.0" prefWidth="150.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="230.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="100.0"/>
-                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="150.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="100.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="8.0" prefWidth="150.0"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="ALWAYS" maxWidth="1.7976931348623157E308"/>
-                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="8.0" prefWidth="150.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="230.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="100.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="150.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="100.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="8.0" prefWidth="150.0" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="ALWAYS" maxWidth="1.7976931348623157E308" />
+                                                <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
                                             </columnConstraints>
                                             <rowConstraints>
-                                                <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                                <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
                                             </rowConstraints>
                                             <children>
                                                 <Label text="Transaction No">
                                                     <font>
-                                                        <Font name="System Bold" size="14.0"/>
+                                                        <Font name="System Bold" size="14.0" />
                                                     </font>
                                                 </Label>
-                                                <TextField fx:id="tfSearchTransaction" promptText="Press F3: Search" GridPane.columnIndex="2"/>
+                                                <TextField fx:id="tfSearchTransaction" promptText="Press F3: Search" GridPane.columnIndex="2" />
                                                 <Label text="Transaction No">
                                                     <font>
-                                                        <Font name="System Bold" size="14.0"/>
+                                                        <Font name="System Bold" size="14.0" />
                                                     </font>
                                                 </Label>
                                                 <Label text="Supplier" GridPane.columnIndex="4">
                                                     <font>
-                                                        <Font name="System Bold" size="14.0"/>
+                                                        <Font name="System Bold" size="14.0" />
                                                     </font>
                                                 </Label>
                                                 <Label text="Reference No" GridPane.columnIndex="7">
                                                     <font>
-                                                        <Font name="System Bold" size="14.0"/>
+                                                        <Font name="System Bold" size="14.0" />
                                                     </font>
                                                 </Label>
-                                                <TextField fx:id="tfSearchSupplier" promptText="Press F3: Search" GridPane.columnIndex="6"/>
-                                                <TextField fx:id="tfSearchReferNo" promptText="Press F3: Search" GridPane.columnIndex="9"/>
+                                                <TextField fx:id="tfSearchSupplier" promptText="Press F3: Search" GridPane.columnIndex="6" />
+                                                <TextField fx:id="tfSearchReferNo" promptText="Press F3: Search" GridPane.columnIndex="9" />
                                             </children>
                                         </GridPane>
                                         </children>
@@ -64,111 +90,111 @@
                             <children>
                                 <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="screen-footer" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                     <children>
-                                        <Label fx:id="lblSource" maxHeight="1.7976931348623157E308" text="Company - Industry" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="0.0" styleClass="footer-source"/><Region HBox.hgrow="ALWAYS"/><Button fx:id="btnSearch" contentDisplay="TOP" ellipsisString="" layoutX="185.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Search">
+                                        <Label fx:id="lblSource" maxHeight="1.7976931348623157E308" styleClass="footer-source" text="Company - Industry" AnchorPane.bottomAnchor="0.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="0.0" /><Region HBox.hgrow="ALWAYS" /><Button fx:id="btnSearch" contentDisplay="TOP" ellipsisString="" layoutX="185.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Search">
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="SEARCH" size="20"/>
+                                                <FontAwesomeIconView glyphName="SEARCH" size="20" />
                                             </graphic>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnBrowse" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Browse">
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="FOLDER_OPEN" size="20"/>
+                                                <FontAwesomeIconView glyphName="FOLDER_OPEN" size="20" />
                                             </graphic>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnNew" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="New">
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="PLUS" size="20"/>
+                                                <FontAwesomeIconView glyphName="PLUS" size="20" />
                                             </graphic>
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                         </Button>
                                         <Button fx:id="btnUpdate" contentDisplay="TOP" ellipsisString="" layoutX="270.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Update">
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="EDIT" size="20"/>
+                                                <FontAwesomeIconView glyphName="EDIT" size="20" />
                                             </graphic>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnTag" contentDisplay="TOP" ellipsisString="" layoutX="615.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="TAG ALL">
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="TAG" size="20"/>
+                                                <FontAwesomeIconView glyphName="TAG" size="20" />
                                             </graphic>
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnSave" contentDisplay="TOP" ellipsisString="" layoutX="100.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Save">
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="SAVE" size="20"/>
+                                                <FontAwesomeIconView glyphName="SAVE" size="20" />
                                             </graphic>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnCancel" contentDisplay="TOP" ellipsisString="" layoutX="185.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Cancel">
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="TIMES" size="20"/>
+                                                <FontAwesomeIconView glyphName="TIMES" size="20" />
                                             </graphic>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnHistory" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="History">
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="BOOK" size="20"/>
+                                                <FontAwesomeIconView glyphName="BOOK" size="20" />
                                             </graphic>
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                         <Button fx:id="btnRetrieve" contentDisplay="TOP" ellipsisString="" layoutX="695.0" layoutY="15.0" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Retrieve">
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="LIST_ALT" size="20"/>
+                                                <FontAwesomeIconView glyphName="LIST_ALT" size="20" />
                                             </graphic>
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
-                                        <Region styleClass="footer-divider"/><Button fx:id="btnClose" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Close">
+                                        <Region styleClass="footer-divider" /><Button fx:id="btnClose" contentDisplay="TOP" ellipsisString="" mnemonicParsing="false" onAction="#cmdButton_Click" prefHeight="70.0" prefWidth="70.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" text="Close">
                                             <graphic>
-                                                <FontAwesomeIconView glyphName="POWER_OFF" size="20"/>
+                                                <FontAwesomeIconView glyphName="POWER_OFF" size="20" />
                                             </graphic>
                                             <effect>
-                                                <Blend/>
+                                                <Blend />
                                             </effect>
                                             <font>
-                                                <Font size="12.0"/>
+                                                <Font size="12.0" />
                                             </font>
                                         </Button>
                                     </children>
@@ -181,7 +207,7 @@
 <tabs>
 <Tab fx:id="tabInformation" closable="false" text="Information">
 <content>
-                        <AnchorPane fx:id="apCenter" BorderPane.alignment="CENTER" styleClass="screen-body">
+                        <AnchorPane fx:id="apCenter" styleClass="screen-body" BorderPane.alignment="CENTER">
                             <children>
                                 <HBox spacing="6.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                     <children>
@@ -193,193 +219,193 @@
                                                             <children>
                                                                 <GridPane layoutX="11.0" layoutY="6.0" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
                                                                     <columnConstraints>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="85.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="120.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="165.0"/>
-                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="20.0" minWidth="-Infinity" prefWidth="20.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="85.0"/>
-                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="8.0" prefWidth="139.0"/>
-                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="20.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="150.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="140.0" minWidth="-Infinity" prefWidth="140.0"/>
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="85.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="120.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="165.0" />
+                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="20.0" minWidth="-Infinity" prefWidth="20.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="85.0" />
+                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="1.7976931348623157E308" minWidth="8.0" prefWidth="139.0" />
+                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="20.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="150.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="140.0" minWidth="-Infinity" prefWidth="140.0" />
                                                                     </columnConstraints>
                                                                     <rowConstraints>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="4.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="28.0" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="4.0" minHeight="4.0" prefHeight="4.0" vgrow="SOMETIMES"/>
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="4.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="28.0" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="4.0" minHeight="4.0" prefHeight="4.0" vgrow="SOMETIMES" />
                                                                     </rowConstraints>
                                                                     <children>
-                                                                        <AnchorPane maxWidth="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="140.0" style="-fx-background-color: FF8201;" GridPane.columnIndex="11"/>
+                                                                        <AnchorPane maxWidth="-Infinity" minWidth="-Infinity" prefHeight="27.0" prefWidth="140.0" style="-fx-background-color: FF8201;" GridPane.columnIndex="11" />
                                                                         <Label fx:id="lblStatus" alignment="CENTER" contentDisplay="CENTER" prefHeight="27.0" prefWidth="142.0" text="STATUS" textAlignment="CENTER" GridPane.columnIndex="11">
                                                                             <font>
-                                                                                <Font name="System Bold" size="14.0"/>
+                                                                                <Font name="System Bold" size="14.0" />
                                                                             </font>
                                                                         </Label>
                                                                         <Label text="Trans No.">
                                                                             <font>
-                                                                                <Font name="System Bold" size="14.0"/>
+                                                                                <Font name="System Bold" size="14.0" />
                                                                             </font>
                                                                         </Label>
                                                                         <Label text="Date" GridPane.rowIndex="2">
                                                                             <font>
-                                                                                <Font size="12.0"/>
+                                                                                <Font size="12.0" />
                                                                             </font>
                                                                         </Label>
                                                                         <Label text="Reference Date" GridPane.columnIndex="5" GridPane.rowIndex="2">
                                                                             <font>
-                                                                                <Font size="12.0"/>
+                                                                                <Font size="12.0" />
                                                                             </font>
                                                                         </Label>
                                                                         <Label text="Remarks" GridPane.rowIndex="5">
                                                                             <font>
-                                                                                <Font size="12.0"/>
+                                                                                <Font size="12.0" />
                                                                             </font>
                                                                         </Label>
-                                                                        <TextField fx:id="tfTransactionNo" disable="true" editable="false" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="139.0" style="-fx-font-weight: bold;" styleClass="DisabledTextField" GridPane.columnIndex="2" GridPane.columnSpan="2"/>
-                                                                        <DatePicker fx:id="dpTransactionDate" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                                                                        <TextField fx:id="tfTransactionNo" disable="true" editable="false" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="139.0" style="-fx-font-weight: bold;" styleClass="DisabledTextField" GridPane.columnIndex="2" GridPane.columnSpan="2" />
+                                                                        <DatePicker fx:id="dpTransactionDate" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="2" />
                                                                         <TextArea fx:id="taRemarks" maxHeight="-Infinity" minHeight="-Infinity" prefHeight="54.0" GridPane.columnIndex="2" GridPane.columnSpan="6" GridPane.rowIndex="5" GridPane.rowSpan="2">
                                                                             <GridPane.margin>
-                                                                                <Insets top="1.0"/>
+                                                                                <Insets top="1.0" />
                                                                             </GridPane.margin>
                                                                         </TextArea>
-                                                                        <DatePicker fx:id="dpReferenceDate" editable="false" GridPane.columnIndex="7" GridPane.rowIndex="2"/>
-                                                                        <Label text="Supplier" GridPane.rowIndex="3"/>
-                                                                        <TextField fx:id="tfSupplier" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="3"/>
+                                                                        <DatePicker fx:id="dpReferenceDate" editable="false" GridPane.columnIndex="7" GridPane.rowIndex="2" />
+                                                                        <Label text="Supplier" GridPane.rowIndex="3" />
+                                                                        <TextField fx:id="tfSupplier" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="3" />
                                                                         <Label text="Reference No" GridPane.columnIndex="5" GridPane.rowIndex="3">
                                                                             <font>
-                                                                                <Font size="12.0"/>
+                                                                                <Font size="12.0" />
                                                                             </font>
                                                                         </Label>
-                                                                        <TextField fx:id="tfReferenceNo" promptText="Press F3: Search" GridPane.columnIndex="7" GridPane.rowIndex="3"/>
-                                                                        <Label text="Destination" GridPane.rowIndex="4"/>
-                                                                        <TextField fx:id="tfDestination" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="4"/>
+                                                                        <TextField fx:id="tfReferenceNo" promptText="Press F3: Search" GridPane.columnIndex="7" GridPane.rowIndex="3" />
+                                                                        <Label text="Destination" GridPane.rowIndex="4" />
+                                                                        <TextField fx:id="tfDestination" GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="4" />
                                                                         <Label text="Tran. Amt" GridPane.columnIndex="9" GridPane.rowIndex="5">
                                                                             <font>
-                                                                                <Font name="System Bold" size="14.0"/>
+                                                                                <Font name="System Bold" size="14.0" />
                                                                             </font>
                                                                         </Label>
                                                                         <Label text="Cancelled Amt" textFill="#f20909" GridPane.columnIndex="9" GridPane.rowIndex="6">
                                                                             <font>
-                                                                                <Font name="System Bold" size="14.0"/>
+                                                                                <Font name="System Bold" size="14.0" />
                                                                             </font>
                                                                         </Label>
-                                                                        <TextField fx:id="tfTransactionAmount" alignment="CENTER_RIGHT" disable="true" promptText="0.0000" GridPane.columnIndex="11" GridPane.rowIndex="5"/>
-                                                                        <TextField fx:id="tfCancelAmount" alignment="CENTER_RIGHT" disable="true" promptText="0.0000" GridPane.columnIndex="11" GridPane.rowIndex="6"/>
+                                                                        <TextField fx:id="tfTransactionAmount" alignment="CENTER_RIGHT" disable="true" promptText="0.0000" GridPane.columnIndex="11" GridPane.rowIndex="5" />
+                                                                        <TextField fx:id="tfCancelAmount" alignment="CENTER_RIGHT" disable="true" promptText="0.0000" GridPane.columnIndex="11" GridPane.rowIndex="6" />
                                                                     </children>
                                                                 </GridPane>
                                                             </children>
                                                             <VBox.margin>
-                                                                <Insets/>
+                                                                <Insets />
                                                             </VBox.margin>
                                                         </AnchorPane>
                                                         <AnchorPane fx:id="apDetail" styleClass="screen-card">
                                                             <children>
                                                                 <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                                                     <columnConstraints>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="100.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="175.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="51.0"/>
-                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="175.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="30.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="67.0" minWidth="-Infinity" prefWidth="67.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="66.0" minWidth="-Infinity" prefWidth="66.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="26.0" minWidth="-Infinity" prefWidth="9.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="97.0" minWidth="-Infinity" prefWidth="74.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="50.0" minWidth="-Infinity" prefWidth="9.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="120.0" minWidth="8.0" prefWidth="64.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="52.0" minWidth="-Infinity" prefWidth="7.0"/>
-                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="114.0" minWidth="-Infinity" prefWidth="96.0"/>
-                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="8.0" minWidth="2.0" prefWidth="8.0"/>
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="100.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="175.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="51.0" />
+                                                                        <ColumnConstraints halignment="LEFT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="175.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="30.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="67.0" minWidth="-Infinity" prefWidth="67.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="-Infinity" minWidth="-Infinity" prefWidth="8.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="66.0" minWidth="-Infinity" prefWidth="66.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="26.0" minWidth="-Infinity" prefWidth="9.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="97.0" minWidth="-Infinity" prefWidth="74.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="50.0" minWidth="-Infinity" prefWidth="9.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="120.0" minWidth="8.0" prefWidth="64.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="52.0" minWidth="-Infinity" prefWidth="7.0" />
+                                                                        <ColumnConstraints halignment="RIGHT" hgrow="SOMETIMES" maxWidth="114.0" minWidth="-Infinity" prefWidth="96.0" />
+                                                                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="8.0" minWidth="2.0" prefWidth="8.0" />
                                                                     </columnConstraints>
                                                                     <rowConstraints>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="4.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="4.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" prefHeight="28.0" vgrow="SOMETIMES" />
                                                                     </rowConstraints>
                                                                     <children>
-                                                                        <Label text="Category" GridPane.columnIndex="4" GridPane.rowIndex="3"/>
-                                                                        <Label text="Barcode"/>
-                                                                        <Label text="Description" GridPane.rowIndex="1"/>
-                                                                        <TextField fx:id="tfBarcode" GridPane.columnIndex="2"/>
-                                                                        <TextField fx:id="tfDescription" maxWidth="1.7976931348623157E308" minWidth="-Infinity" GridPane.columnIndex="2" GridPane.columnSpan="5" GridPane.rowIndex="1"/>
-                                                                        <TextField fx:id="tfBrand" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
-                                                                        <TextField fx:id="tfModel" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="4"/>
-                                                                        <TextField fx:id="tfColor" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
-                                                                        <TextField fx:id="tfCost" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0.0000" GridPane.columnIndex="18" GridPane.rowIndex="4"/>
-                                                                        <TextField fx:id="tfOrderQty" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="14" GridPane.rowIndex="3"/>
-                                                                        <TextField fx:id="tfServedQty" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="14" GridPane.rowIndex="4"/>
-                                                                        <TextField fx:id="tfCanceledQty" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="14" GridPane.rowIndex="5"/>
-                                                                        <TextField fx:id="tfClass" disable="true" editable="false" GridPane.columnIndex="10" GridPane.rowIndex="3"/>
-                                                                        <TextField fx:id="tfAMC" alignment="CENTER_RIGHT" disable="true" editable="false" GridPane.columnIndex="10" GridPane.rowIndex="4"/>
-                                                                        <TextField fx:id="tfROQ" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="10" GridPane.rowIndex="5"/>
-                                                                        <Label text="Order Qty" GridPane.columnIndex="12" GridPane.rowIndex="3"/>
-                                                                        <Label text="Brand" GridPane.rowIndex="3"/>
-                                                                        <TextField fx:id="tfCategory" disable="true" editable="false" GridPane.columnIndex="6" GridPane.rowIndex="3"/>
-                                                                        <TextField fx:id="tfInventoryType" disable="true" editable="false" GridPane.columnIndex="6" GridPane.rowIndex="4"/>
-                                                                        <TextField fx:id="tfMeasure" disable="true" editable="false" GridPane.columnIndex="6" GridPane.rowIndex="5"/>
-                                                                        <Label text="Model" GridPane.rowIndex="4"/>
-                                                                        <Label text="Color" GridPane.rowIndex="5"/>
-                                                                        <Label text="Measure" GridPane.columnIndex="4" GridPane.rowIndex="5"/>
-                                                                        <Label text="AMC" GridPane.columnIndex="8" GridPane.rowIndex="4"/>
-                                                                        <Label text="ROQ" GridPane.columnIndex="8" GridPane.rowIndex="5"/>
-                                                                        <Label text="Class" GridPane.columnIndex="8" GridPane.rowIndex="3"/>
-                                                                        <Label text="Cost" GridPane.columnIndex="16" GridPane.rowIndex="4"/>
-                                                                        <Label text="Inv. Type" GridPane.columnIndex="4" GridPane.rowIndex="4"/>
-                                                                        <Label text="Served Qty" GridPane.columnIndex="12" GridPane.rowIndex="4"/>
-                                                                        <Label text="Cncled Qty" GridPane.columnIndex="12" GridPane.rowIndex="5"/>
-                                                                        <TextField fx:id="tfQuantity" alignment="CENTER_RIGHT" promptText="0.00" GridPane.columnIndex="18" GridPane.rowIndex="5"/>
+                                                                        <Label text="Category" GridPane.columnIndex="4" GridPane.rowIndex="3" />
+                                                                        <Label text="Barcode" />
+                                                                        <Label text="Description" GridPane.rowIndex="1" />
+                                                                        <TextField fx:id="tfBarcode" GridPane.columnIndex="2" />
+                                                                        <TextField fx:id="tfDescription" maxWidth="1.7976931348623157E308" minWidth="-Infinity" GridPane.columnIndex="2" GridPane.columnSpan="5" GridPane.rowIndex="1" />
+                                                                        <TextField fx:id="tfBrand" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="3" />
+                                                                        <TextField fx:id="tfModel" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="4" />
+                                                                        <TextField fx:id="tfColor" disable="true" editable="false" GridPane.columnIndex="2" GridPane.rowIndex="5" />
+                                                                        <TextField fx:id="tfCost" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0.0000" GridPane.columnIndex="18" GridPane.rowIndex="4" />
+                                                                        <TextField fx:id="tfOrderQty" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="14" GridPane.rowIndex="3" />
+                                                                        <TextField fx:id="tfServedQty" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="14" GridPane.rowIndex="4" />
+                                                                        <TextField fx:id="tfCanceledQty" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="14" GridPane.rowIndex="5" />
+                                                                        <TextField fx:id="tfClass" disable="true" editable="false" GridPane.columnIndex="10" GridPane.rowIndex="3" />
+                                                                        <TextField fx:id="tfAMC" alignment="CENTER_RIGHT" disable="true" editable="false" GridPane.columnIndex="10" GridPane.rowIndex="4" />
+                                                                        <TextField fx:id="tfROQ" alignment="CENTER_RIGHT" disable="true" editable="false" promptText="0" GridPane.columnIndex="10" GridPane.rowIndex="5" />
+                                                                        <Label text="Order Qty" GridPane.columnIndex="12" GridPane.rowIndex="3" />
+                                                                        <Label text="Brand" GridPane.rowIndex="3" />
+                                                                        <TextField fx:id="tfCategory" disable="true" editable="false" GridPane.columnIndex="6" GridPane.rowIndex="3" />
+                                                                        <TextField fx:id="tfInventoryType" disable="true" editable="false" GridPane.columnIndex="6" GridPane.rowIndex="4" />
+                                                                        <TextField fx:id="tfMeasure" disable="true" editable="false" GridPane.columnIndex="6" GridPane.rowIndex="5" />
+                                                                        <Label text="Model" GridPane.rowIndex="4" />
+                                                                        <Label text="Color" GridPane.rowIndex="5" />
+                                                                        <Label text="Measure" GridPane.columnIndex="4" GridPane.rowIndex="5" />
+                                                                        <Label text="AMC" GridPane.columnIndex="8" GridPane.rowIndex="4" />
+                                                                        <Label text="ROQ" GridPane.columnIndex="8" GridPane.rowIndex="5" />
+                                                                        <Label text="Class" GridPane.columnIndex="8" GridPane.rowIndex="3" />
+                                                                        <Label text="Cost" GridPane.columnIndex="16" GridPane.rowIndex="4" />
+                                                                        <Label text="Inv. Type" GridPane.columnIndex="4" GridPane.rowIndex="4" />
+                                                                        <Label text="Served Qty" GridPane.columnIndex="12" GridPane.rowIndex="4" />
+                                                                        <Label text="Cncled Qty" GridPane.columnIndex="12" GridPane.rowIndex="5" />
+                                                                        <TextField fx:id="tfQuantity" alignment="CENTER_RIGHT" promptText="0.00" GridPane.columnIndex="18" GridPane.rowIndex="5" />
                                                                         <Label text="Cancel Qty" GridPane.columnIndex="16" GridPane.rowIndex="5">
                                                                             <font>
-                                                                                <Font name="System Bold" size="12.0"/>
+                                                                                <Font name="System Bold" size="12.0" />
                                                                             </font>
                                                                         </Label>
                                                                     </children>
                                                    <padding>
-                                                      <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                                                      <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                                    </padding>
                                                                 </GridPane>
                                                             </children>
                                                             <VBox.margin>
-                                                                <Insets/>
+                                                                <Insets />
                                                             </VBox.margin>
                                                         </AnchorPane>
-                                                        <AnchorPane VBox.vgrow="ALWAYS" styleClass="screen-card">
+                                                        <AnchorPane styleClass="screen-card" VBox.vgrow="ALWAYS">
                                                             <VBox.margin>
-                                                                <Insets/>
+                                                                <Insets />
                                                             </VBox.margin>
                                                             <children>
                                                                 <TableView fx:id="tblViewDetails" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" onMouseClicked="#ontblDetailClicked" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
                                                                     <columns>
-                                                                        <TableColumn fx:id="tblColDetailNo" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" resizable="false" sortable="false" text="No."/>
-                                                                        <TableColumn fx:id="tblColDetailBarcode" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" sortable="false" text="Barcode"/>
-                                                                        <TableColumn fx:id="tblColDetailDescription" maxWidth="1.7976931348623157E308" minWidth="-1.0" prefWidth="120.0" sortable="false" text="Description"/>
-                                                                        <TableColumn fx:id="tblColDetailOrderQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Order Qty"/>
-                                                                        <TableColumn fx:id="tblColDetailReceivedQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Received"/>
-                                                                        <TableColumn fx:id="tblColDetailPOCancelQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Cancelled"/>
-                                                                        <TableColumn fx:id="tblColDetailOutstandingQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Outstanding"/>
-                                                                        <TableColumn fx:id="tblColDetailCancelQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Cancel Qty"/>
-                                                                        <TableColumn fx:id="tblColDetailCost" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="Cost"/>
-                                                                        <TableColumn fx:id="tblColDetailTotal" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="Total "/>
+                                                                        <TableColumn fx:id="tblColDetailNo" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" resizable="false" sortable="false" text="No." />
+                                                                        <TableColumn fx:id="tblColDetailBarcode" maxWidth="120.0" minWidth="120.0" prefWidth="120.0" resizable="false" sortable="false" text="Barcode" />
+                                                                        <TableColumn fx:id="tblColDetailDescription" maxWidth="1.7976931348623157E308" minWidth="-1.0" prefWidth="120.0" sortable="false" text="Description" />
+                                                                        <TableColumn fx:id="tblColDetailOrderQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Order Qty" />
+                                                                        <TableColumn fx:id="tblColDetailReceivedQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Received" />
+                                                                        <TableColumn fx:id="tblColDetailPOCancelQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Cancelled" />
+                                                                        <TableColumn fx:id="tblColDetailOutstandingQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Outstanding" />
+                                                                        <TableColumn fx:id="tblColDetailCancelQty" maxWidth="95.0" minWidth="95.0" prefWidth="95.0" resizable="false" sortable="false" text="Cancel Qty" />
+                                                                        <TableColumn fx:id="tblColDetailCost" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="Cost" />
+                                                                        <TableColumn fx:id="tblColDetailTotal" maxWidth="150.0" minWidth="150.0" prefWidth="150.0" resizable="false" sortable="false" text="Total " />
                                                                     </columns>
                                                                     <columnResizePolicy>
-                                                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                                                                     </columnResizePolicy>
                                                                 </TableView>
                                                             </children>
@@ -392,44 +418,44 @@
                                             <children>
                                                 <GridPane AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                                     <columnConstraints>
-                                                        <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" minWidth="400.0"/>
+                                                        <ColumnConstraints hgrow="ALWAYS" maxWidth="1.7976931348623157E308" minWidth="545.0" prefWidth="545.0" />
                                                     </columnConstraints>
                                                     <rowConstraints>
-                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" vgrow="SOMETIMES"/>
-                                                        <RowConstraints maxHeight="1.7976931348623157E308" prefHeight="28.0" vgrow="SOMETIMES"/>
-                                                        <RowConstraints maxHeight="50.0" minHeight="4.0" prefHeight="28.0" vgrow="SOMETIMES"/>
+                                                        <RowConstraints maxHeight="-Infinity" minHeight="-Infinity" vgrow="SOMETIMES" />
+                                                        <RowConstraints maxHeight="1.7976931348623157E308" prefHeight="28.0" vgrow="SOMETIMES" />
+                                                        <RowConstraints maxHeight="50.0" minHeight="4.0" prefHeight="28.0" vgrow="SOMETIMES" />
                                                     </rowConstraints>
                                                     <children>
                                                         <AnchorPane minHeight="-Infinity" prefHeight="28.0" prefWidth="402.0" style="-fx-background-color: FF8201;">
                                                             <children>
                                                                 <Label alignment="CENTER" contentDisplay="CENTER" text="Purchase Order" textAlignment="CENTER" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
                                                                     <font>
-                                                                        <Font name="System Bold" size="14.0"/>
+                                                                        <Font name="System Bold" size="14.0" />
                                                                     </font>
                                                                 </Label>
                                                             </children>
                                                             <GridPane.margin>
-                                                                <Insets left="5.0" right="5.0" top="5.0"/>
+                                                                <Insets left="5.0" right="5.0" top="5.0" />
                                                             </GridPane.margin>
                                                         </AnchorPane>
                                                         <TableView fx:id="tblTransaction" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" onMouseClicked="#tblTransaction_MouseClicked" prefHeight="560.0" prefWidth="545.0" GridPane.rowIndex="1">
                                                             <columns>
-                                                                <TableColumn fx:id="tblColNo" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" resizable="false" sortable="false" style="-fx-font-size: 12;" text="No."/>
-                                                                <TableColumn fx:id="tblColTransactionNo" editable="false" maxWidth="1.7976931348623157E308" minWidth="150.0" prefWidth="150.0" sortable="false" style="-fx-font-size: 12;" text="Transaction No"/>
-                                                                <TableColumn fx:id="tblColDate" editable="false" maxWidth="1.7976931348623157E308" minWidth="120.0" prefWidth="120.0" sortable="false" style="-fx-font-size: 12;" text="Date"/>
-                                                                <TableColumn fx:id="tblColReference" editable="false" maxWidth="1.7976931348623157E308" minWidth="150.0" prefWidth="150.0" sortable="false" style="-fx-font-size: 12;" text="Reference No"/>
-                                                                <TableColumn fx:id="tblColItems" editable="false" maxWidth="1.7976931348623157E308" minWidth="90.0" prefWidth="90.0" sortable="false" style="-fx-font-size: 12;" text="Items"/>
+                                                                <TableColumn fx:id="tblColNo" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" resizable="false" sortable="false" style="-fx-font-size: 12;" text="No." />
+                                                                <TableColumn fx:id="tblColTransactionNo" editable="false" maxWidth="1.7976931348623157E308" minWidth="150.0" prefWidth="150.0" sortable="false" style="-fx-font-size: 12;" text="Transaction No" />
+                                                                <TableColumn fx:id="tblColDate" editable="false" maxWidth="1.7976931348623157E308" minWidth="120.0" prefWidth="120.0" sortable="false" style="-fx-font-size: 12;" text="Date" />
+                                                                <TableColumn fx:id="tblColReference" editable="false" maxWidth="1.7976931348623157E308" minWidth="150.0" prefWidth="150.0" sortable="false" style="-fx-font-size: 12;" text="Reference No" />
+                                                                <TableColumn fx:id="tblColItems" editable="false" maxWidth="1.7976931348623157E308" minWidth="90.0" prefWidth="90.0" sortable="false" style="-fx-font-size: 12;" text="Items" />
                                                             </columns>
                                                             <GridPane.margin>
-                                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                                             </GridPane.margin>
                                                             <columnResizePolicy>
-                                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                                                             </columnResizePolicy>
                                                         </TableView>
                                                         <Pagination fx:id="pgTransaction" maxHeight="1.7976931348623157E308" maxWidth="1.7976931348623157E308" GridPane.rowIndex="1" GridPane.rowSpan="2">
                                                             <padding>
-                                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                                                                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                                             </padding>
                                                         </Pagination>
                                                     </children>
@@ -438,7 +464,7 @@
                                         </AnchorPane>
                                     </children>
                                     <padding>
-                                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0"/>
+                                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
                                     </padding>
                                 </HBox>
                             </children>
@@ -451,36 +477,40 @@
 <children>
 <GridPane hgap="8.0" AnchorPane.bottomAnchor="6.0" AnchorPane.leftAnchor="6.0" AnchorPane.rightAnchor="6.0" AnchorPane.topAnchor="6.0">
 <columnConstraints>
-<ColumnConstraints hgrow="ALWAYS" percentWidth="30.0"/>
-<ColumnConstraints hgrow="ALWAYS" percentWidth="70.0"/>
+<ColumnConstraints hgrow="ALWAYS" percentWidth="30.0" />
+<ColumnConstraints hgrow="ALWAYS" percentWidth="70.0" />
 </columnConstraints>
 <rowConstraints>
-<RowConstraints vgrow="ALWAYS"/>
+<RowConstraints vgrow="ALWAYS" />
 </rowConstraints>
 <children>
 <VBox maxHeight="Infinity" minWidth="0.0" spacing="6.0" style="-fx-padding: 6 8 6 8;" styleClass="screen-card" GridPane.columnIndex="0">
 <children>
-<Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Attachments"/>
+<Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Attachments" />
 <AnchorPane fx:id="apAttachments">
 <children>
 <GridPane hgap="8.0" vgap="4.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
 <columnConstraints>
-<ColumnConstraints halignment="RIGHT" hgrow="NEVER" minWidth="110.0" prefWidth="110.0"/>
-<ColumnConstraints hgrow="ALWAYS" minWidth="80.0"/>
+<ColumnConstraints halignment="RIGHT" hgrow="NEVER" minWidth="110.0" prefWidth="110.0" />
+<ColumnConstraints hgrow="ALWAYS" minWidth="80.0" />
 </columnConstraints>
 <children>
-<Label minWidth="-Infinity" text="Attachment No" GridPane.rowIndex="0"/>
-<TextField fx:id="tfAttachmentNo" disable="true" maxWidth="Infinity" styleClass="DisabledTextField" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-<Label minWidth="-Infinity" text="Attachment Type" GridPane.rowIndex="1"/>
-<ComboBox fx:id="cmbAttachmentType" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+<Label minWidth="-Infinity" text="Attachment No" GridPane.rowIndex="0" />
+<TextField fx:id="tfAttachmentNo" disable="true" maxWidth="Infinity" styleClass="DisabledTextField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+<Label minWidth="-Infinity" text="Attachment Type" GridPane.rowIndex="1" />
+<ComboBox fx:id="cmbAttachmentType" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1" />
 </children>
+                                                         <rowConstraints>
+                                                            <RowConstraints />
+                                                            <RowConstraints />
+                                                         </rowConstraints>
 </GridPane>
 </children>
 </AnchorPane>
 <TableView fx:id="tblAttachments" maxHeight="Infinity" minHeight="120.0" VBox.vgrow="ALWAYS">
 <columns>
-<TableColumn fx:id="tblRowNoAttachment" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" sortable="false" style="-fx-font-size: 12;" text="No"/>
-<TableColumn fx:id="tblFileNameAttachment" editable="false" maxWidth="302.0" minWidth="-1.0" prefWidth="302.0" sortable="false" style="-fx-font-size: 12;" text="File Name"/>
+<TableColumn fx:id="tblRowNoAttachment" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" sortable="false" style="-fx-font-size: 12;" text="No" />
+<TableColumn fx:id="tblFileNameAttachment" editable="false" maxWidth="302.0" minWidth="-1.0" prefWidth="302.0" sortable="false" style="-fx-font-size: 12;" text="File Name" />
 </columns>
 </TableView>
 <AnchorPane fx:id="apAttachmentButtons">
@@ -489,17 +519,17 @@
 <children>
 <Button fx:id="btnAddAttachment" mnemonicParsing="false" styleClass="button_process" text="Add">
 <graphic>
-<FontAwesomeIconView glyphName="PLUS"/>
+<FontAwesomeIconView glyphName="PLUS" />
 </graphic>
 </Button>
 <Button fx:id="btnRemoveAttachment" mnemonicParsing="false" styleClass="button_process" text="Remove">
 <graphic>
-<FontAwesomeIconView glyphName="TRASH"/>
+<FontAwesomeIconView glyphName="TRASH" />
 </graphic>
 </Button>
 <Button fx:id="btnDownloadAttachment" mnemonicParsing="false" styleClass="button_process" text="Download">
 <graphic>
-<FontAwesomeIconView glyphName="DOWNLOAD"/>
+<FontAwesomeIconView glyphName="DOWNLOAD" />
 </graphic>
 </Button>
 </children>
@@ -510,18 +540,18 @@
 </VBox>
 <VBox maxHeight="Infinity" minWidth="0.0" spacing="6.0" style="-fx-padding: 6 8 6 8;" styleClass="screen-card" GridPane.columnIndex="1">
 <children>
-<Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Preview"/>
+<Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Preview" />
 <StackPane fx:id="stackPane1" maxHeight="Infinity" maxWidth="Infinity" minHeight="0.0" minWidth="0.0" style="-fx-background-color: #F7F8F9; -fx-border-color: #D5D8DD; -fx-border-radius: 6; -fx-background-radius: 6;" VBox.vgrow="ALWAYS">
 <children>
-<ImageView fx:id="imageView" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true"/>
+<ImageView fx:id="imageView" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
 <Button fx:id="btnArrowLeft" mnemonicParsing="false" prefHeight="28.0" prefWidth="38.0" styleClass="button_process" StackPane.alignment="CENTER_LEFT">
 <graphic>
-<FontAwesomeIconView fill="WHITE" glyphName="ANGLE_LEFT" size="27.0"/>
+<FontAwesomeIconView fill="WHITE" glyphName="ANGLE_LEFT" size="27.0" />
 </graphic>
 </Button>
 <Button fx:id="btnArrowRight" mnemonicParsing="false" prefHeight="28.0" prefWidth="38.0" styleClass="button_process" StackPane.alignment="CENTER_RIGHT">
 <graphic>
-<FontAwesomeIconView fill="WHITE" glyphName="ANGLE_RIGHT" size="27.0"/>
+<FontAwesomeIconView fill="WHITE" glyphName="ANGLE_RIGHT" size="27.0" />
 </graphic>
 </Button>
 </children>
@@ -541,4 +571,4 @@
             </children>
         </StackPane>
     </children>
-</AnchorPane>
+</AnchorPane>

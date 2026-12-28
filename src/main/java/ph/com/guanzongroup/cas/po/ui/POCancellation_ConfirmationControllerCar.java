@@ -523,6 +523,7 @@ public class POCancellation_ConfirmationControllerCar implements Initializable, 
                             poAppController.setCategoryID(psCategoryID);
 
                             clearAllInputs();
+                            btnRetrieve.fire();
                         });
                         pnEditMode = poAppController.getEditMode();
                         break;
@@ -533,8 +534,20 @@ public class POCancellation_ConfirmationControllerCar implements Initializable, 
                     printCancellation();
                     break;
                 case "btnHistory":
-                    ShowMessageFX.Information(null, psFormName,
-                            "This feature is under development and will be available soon.\nThank you for your patience!");
+                    if (pnEditMode != EditMode.READY && pnEditMode != EditMode.UPDATE) {
+                            ShowMessageFX.Warning("No transaction status history to load!", psFormName, null);
+                            return;
+                    }
+
+                    try {
+                        poAppController.ShowStatusHistory();
+                    } catch (NullPointerException npe) {
+                        Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(npe), npe);
+                        ShowMessageFX.Error("No transaction status history to load!", psFormName, null);
+                    } catch (Exception ex) {
+                        Logger.getLogger(getClass().getName()).log(Level.SEVERE, MiscUtil.getException(ex), ex);
+                        ShowMessageFX.Error(MiscUtil.getException(ex), psFormName, null);
+                    }
                     break;
                 case "btnTag":
                     if (btnTag.getText().toLowerCase().contains("untag")) {
@@ -1053,6 +1066,7 @@ public class POCancellation_ConfirmationControllerCar implements Initializable, 
 
     private void initButtonDisplay(int fnEditMode) {
         boolean lbShow = (fnEditMode == EditMode.ADDNEW || fnEditMode == EditMode.UPDATE);
+        boolean lbShow2 = (fnEditMode == EditMode.ADDNEW || fnEditMode == EditMode.UPDATE || fnEditMode == EditMode.READY);
 
         // Always show these buttons
         initButtonControls(true, "btnRetrieve", "btnHistory", "btnClose");
@@ -1066,7 +1080,7 @@ public class POCancellation_ConfirmationControllerCar implements Initializable, 
 
         //WI-0024 (PC-BR-032): the Attachments tab follows the loaded cancellation
         if (poAttachmentsPane != null) {
-            poAttachmentsPane.refresh(lbShow);
+            poAttachmentsPane.refresh(lbShow2);
         }
     }
 

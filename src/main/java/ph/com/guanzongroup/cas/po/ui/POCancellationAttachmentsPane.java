@@ -213,6 +213,11 @@ final class POCancellationAttachmentsPane {
         Model_Transaction_Attachment loModel = poController.get().TransactionAttachmentList(lnRow).getModel();
         poNo.setText(paData.get(poTable.getSelectionModel().getSelectedIndex()).getIndex01());
         pbFilling = true;
+        
+        if(poType.getItems() == null){
+            poType.setItems(ModelPOAttachment.documentType);
+        }
+        
         poType.getSelectionModel().select(typeIndex(loModel.getDocumentType(), poType.getItems().size()));
         pbFilling = false;
         showFile(attachmentFolder() == null ? null : new File(attachmentFolder(), String.valueOf(loModel.getFileName())));
@@ -327,6 +332,8 @@ final class POCancellationAttachmentsPane {
             if (lnRow < 0) {
                 ShowMessageFX.Warning(null, psModule, "Unable to add the attachment " + lsName + ".");
                 return;
+            } else {
+                poController.get().Attachments().get(lnRow).getModel().setDocumentType("0"); //select others by default
             }
             render();
             for (int lnCtr = 0; lnCtr < paData.size(); lnCtr++) {
