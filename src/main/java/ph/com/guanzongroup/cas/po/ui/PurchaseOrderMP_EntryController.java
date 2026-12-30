@@ -513,6 +513,7 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                     clearDetailFields();
                     clearMasterFields();
                     detail_data.clear();
+                    stackPane1.getChildren().clear();
                     attachment_data.clear();
                     po().resetattachment();
                     poJSON = po().NewTransaction();
@@ -622,6 +623,7 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                             pnTblDetailRow = (int) poJSON.get("tableRow");
                             loadTableDetail();
                             loadRecordDetail();
+                            loadTableDetailFromMain();
                             initDetailFocus();
                             return;
                         } else {
@@ -629,6 +631,7 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                                 pnTblDetailRow = (int) poJSON.get("tableRow");
                                 loadTableDetail();
                                 loadRecordDetail();
+                                loadTableDetailFromMain();
                                 initDetailFocus();
                                 return;
                             }
@@ -650,6 +653,12 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                                     ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                                    loadTableDetail();
+                                    loadRecordDetail();
+                                    loadTableDetailFromMain();
+                                    pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode);
+                                    initFields(pnEditMode);
                                     return;
                                 }
                             }
@@ -663,9 +672,6 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                             ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                         }
                     }
-                    attachment_data.clear();
-                    po().resetattachment();
-                    loadTableDetailFromMain();
                     Platform.runLater(() -> btnNew.fire());
                     break;
                 case "btnCancel":
@@ -674,6 +680,7 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                             clearDetailFields();
                             clearMasterFields();
                             detail_data.clear();
+                            stackPane1.getChildren().clear();
                             attachment_data.clear();
                             tblVwOrderDetails.getItems().clear();
                             po().resetattachment();
@@ -689,9 +696,12 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                             if (!tfSupplier.getText().isEmpty()) {
                                 loadTableMain();
                             }
+                            boolean lbShow2 = pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW;
+                            JFXUtil.setDisabled(!lbShow2, cmbAttachmentType, btnAddAttachment, btnRemoveAttachment);
                         } else {
                             clearMasterFields();
                             clearDetailFields();
+                            stackPane1.getChildren().clear();
                             attachment_data.clear();
                             detail_data.clear();
                             po().resetattachment();
@@ -702,6 +712,7 @@ public class PurchaseOrderMP_EntryController implements Initializable, ScreenInt
                                 clearDetailFields();
                                 pnEditMode = po().getEditMode();
                                 loadTableDetail();
+                                loadTableDetailFromMain();
                             }
                         }
                     }

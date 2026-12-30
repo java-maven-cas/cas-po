@@ -517,6 +517,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                     clearDetailFields();
                     clearMasterFields();
                     detail_data.clear();
+                    stackPane1.getChildren().clear();
                     attachment_data.clear();
                     po().resetattachment();
                     poJSON = po().NewTransaction();
@@ -536,6 +537,16 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                         Platform.runLater(() -> tfSupplier.requestFocus());
                     } else {
                         ShowMessageFX.Warning((String) poJSON.get("message"), "Warning", null);
+                        poJSON = po().InitTransaction();
+                        if (!"success".equals(poJSON.get("result"))) {
+                            ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                        }
+                        po().Master().setSupplierID(prevSupplier);
+                        po().Master().setIndustryID(psIndustryID);
+                        po().Master().setCompanyID(psCompanyID);
+                        po().Master().setCategoryCode(psCategoryID);
+                        po().Master().setInventoryTypeCode(po().getInventoryTypeCode());
+                        pnEditMode = EditMode.UNKNOWN;
                     }
                     break;
                 case "btnUpdate":
@@ -545,7 +556,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                         break;
                     }
                     pnTblDetailRow = -1;
-                    loadRecordMaster();
+                    loadRecordMaster(); 
                     po().loadAttachments();
                     pnEditMode = po().getEditMode();
                     loadTableDetail();
@@ -626,6 +637,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                             pnTblDetailRow = (int) poJSON.get("tableRow");
                             loadTableDetail();
                             loadRecordDetail();
+                            loadTableDetailFromMain();
                             initDetailFocus();
                             return;
                         } else {
@@ -633,6 +645,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                                 pnTblDetailRow = (int) poJSON.get("tableRow");
                                 loadTableDetail();
                                 loadRecordDetail();
+                                loadTableDetailFromMain();
                                 initDetailFocus();
                                 return;
                             }
@@ -654,6 +667,12 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                                     ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                                    loadTableDetail();
+                                    loadRecordDetail();
+                                    loadTableDetailFromMain();
+                                    pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode);
+                                    initFields(pnEditMode);
                                     return;
                                 }
                             }
@@ -667,17 +686,15 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                             ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                         }
                     }
-                    attachment_data.clear();
-                    po().resetattachment();
-                    loadTableDetailFromMain();
                     Platform.runLater(() -> btnNew.fire());
-                    break;
+                    return;
                 case "btnCancel":
                     if (ShowMessageFX.YesNo(null, "Cancel Confirmation", "Are you sure you want to cancel?")) {
                         if (pnEditMode == EditMode.ADDNEW) {
                             clearDetailFields();
                             clearMasterFields();
                             detail_data.clear();
+                            stackPane1.getChildren().clear();
                             attachment_data.clear();
                             tblVwOrderDetails.getItems().clear();
                             po().resetattachment();
@@ -693,9 +710,12 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                             if (!tfSupplier.getText().isEmpty()) {
                                 loadTableMain();
                             }
+                            boolean lbShow2 = pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW;
+                            JFXUtil.setDisabled(!lbShow2, cmbAttachmentType, btnAddAttachment, btnRemoveAttachment);
                         } else {
                             clearMasterFields();
                             clearDetailFields();
+                            stackPane1.getChildren().clear();
                             attachment_data.clear();
                             detail_data.clear();
                             po().resetattachment();
@@ -706,6 +726,7 @@ public class PurchaseOrderGeneral_EntryController implements Initializable, Scre
                                 clearDetailFields();
                                 pnEditMode = po().getEditMode();
                                 loadTableDetail();
+                                loadTableDetailFromMain();
                             }
                         }
                     }

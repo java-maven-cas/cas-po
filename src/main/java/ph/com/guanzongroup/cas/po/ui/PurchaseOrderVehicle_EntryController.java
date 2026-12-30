@@ -504,6 +504,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                     clearDetailFields();
                     clearMasterFields();
                     detail_data.clear();
+                    stackPane1.getChildren().clear();
                     attachment_data.clear();
                     po().resetattachment();
                     poJSON = po().NewTransaction();
@@ -614,6 +615,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                             loadTableDetail();
                             loadRecordDetail();
                             initDetailFocus();
+                            loadTableDetailFromMain();
                             return;
                         } else {
                             if (!ShowMessageFX.YesNo((String) poJSON.get("message"), psFormName, null)) {
@@ -621,6 +623,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                                 loadTableDetail();
                                 loadRecordDetail();
                                 initDetailFocus();
+                                loadTableDetailFromMain();
                                 return;
                             }
                         }
@@ -641,6 +644,12 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                                     ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                                    loadTableDetail();
+                                    loadRecordDetail();
+                                    loadTableDetailFromMain();
+                                    pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode);
+                                    initFields(pnEditMode);
                                     return;
                                 }
                             }
@@ -654,9 +663,6 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                             ShowMessageFX.Warning((String) poJSON.get("message"), "Print Purchase Order", null);
                         }
                     }
-                    attachment_data.clear();
-                    po().resetattachment();
-                    loadTableDetailFromMain();
                     Platform.runLater(() -> btnNew.fire());
                     break;
                 case "btnCancel":
@@ -667,6 +673,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                             detail_data.clear();
                             attachment_data.clear();
                             tblVwOrderDetails.getItems().clear();
+                            stackPane1.getChildren().clear();
                             po().resetattachment();
                             pnEditMode = EditMode.UNKNOWN;
                             po().Master().setIndustryID(psIndustryID);
@@ -680,9 +687,12 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                             if (!tfSupplier.getText().isEmpty()) {
                                 loadTableMain();
                             }
+                            boolean lbShow2 = pnEditMode == EditMode.UPDATE || pnEditMode == EditMode.ADDNEW;
+                            JFXUtil.setDisabled(!lbShow2, cmbAttachmentType, btnAddAttachment, btnRemoveAttachment);
                         } else {
                             clearMasterFields();
                             clearDetailFields();
+                            stackPane1.getChildren().clear();
                             attachment_data.clear();
                             detail_data.clear();
                             po().resetattachment();
@@ -693,6 +703,7 @@ public class PurchaseOrderVehicle_EntryController implements Initializable, Scre
                                 clearDetailFields();
                                 pnEditMode = po().getEditMode();
                                 loadTableDetail();
+                                loadTableDetailFromMain();
                             }
                         }
                     }

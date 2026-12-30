@@ -551,6 +551,7 @@ public class PurchaseOrderMC_ConfirmationController implements Initializable, Sc
                             clearDetailFields();
                             pnEditMode = po().getEditMode();
                             loadTableDetail();
+                            loadTableDetailFromMain();
                             pagination.toBack();
                         }
                     }

@@ -569,6 +569,7 @@ public class PurchaseOrderGeneral_ConfirmationController implements Initializabl
                             clearDetailFields();
                             pnEditMode = po().getEditMode();
                             loadTableDetail();
+                            loadTableDetailFromMain();
                             pagination.toBack();
                         }
                     }
