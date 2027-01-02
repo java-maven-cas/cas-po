@@ -522,6 +522,12 @@ public class PurchaseOrderVehicle_ConfirmationController implements Initializabl
                                     ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                                    loadTableDetail();
+                                    loadRecordDetail();
+                                    loadTableDetailFromMain();
+                                    pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode);
+                                    initFields(pnEditMode);
                                     return;
                                 }
                             }

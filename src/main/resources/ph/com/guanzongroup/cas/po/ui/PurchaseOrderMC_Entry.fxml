@@ -331,12 +331,7 @@
                                                                <rowConstraints>
                                                                   <RowConstraints />
                                                                   <RowConstraints />
-                                                               </rowConstraints></GridPane></children></AnchorPane><TableView fx:id="tblAttachments" maxHeight="Infinity" minHeight="120.0" VBox.vgrow="ALWAYS">
-                                                                     <columns>
-                                                                        <TableColumn fx:id="tblRowNoAttachment" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" sortable="false" style="-fx-font-size: 12;" text="No" />
-                                                                        <TableColumn fx:id="tblFileNameAttachment" editable="false" maxWidth="283.0" minWidth="-1.0" prefWidth="283.0" sortable="false" style="-fx-font-size: 12;" text="File Name" />
-                                                                     </columns>
-                                                                  </TableView>
+                                                               </rowConstraints></GridPane></children></AnchorPane>
                                                                <AnchorPane fx:id="apAttachmentButtons"><children><HBox alignment="CENTER_RIGHT" spacing="8.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0"><children><Button fx:id="btnAddAttachment" mnemonicParsing="false" styleClass="button_process">
                                                                            <graphic>
                                                                               <FontAwesomeIconView glyphName="PLUS" />
@@ -347,7 +342,12 @@
                                                                               <FontAwesomeIconView fill="WHITE" glyphName="TRASH" />
                                                                            </graphic>
                                                                         </Button>
-                                                                     </children></HBox></children></AnchorPane></children></VBox><VBox maxHeight="Infinity" minWidth="0.0" spacing="6.0" style="-fx-padding: 6 8 6 8;" styleClass="screen-card" GridPane.columnIndex="1"><children><Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Preview" /><StackPane fx:id="stackPane1" maxHeight="Infinity" maxWidth="Infinity" minHeight="0.0" minWidth="0.0" style="-fx-background-color: #F7F8F9; -fx-border-color: #D5D8DD; -fx-border-radius: 6; -fx-background-radius: 6;" VBox.vgrow="ALWAYS">
+                                                                     </children></HBox></children></AnchorPane><TableView fx:id="tblAttachments" maxHeight="Infinity" minHeight="120.0" VBox.vgrow="ALWAYS">
+                                                                     <columns>
+                                                                        <TableColumn fx:id="tblRowNoAttachment" editable="false" maxWidth="30.0" minWidth="30.0" prefWidth="30.0" sortable="false" style="-fx-font-size: 12;" text="No" />
+                                                                        <TableColumn fx:id="tblFileNameAttachment" editable="false" maxWidth="283.0" minWidth="-1.0" prefWidth="283.0" sortable="false" style="-fx-font-size: 12;" text="File Name" />
+                                                                     </columns>
+                                                                  </TableView></children></VBox><VBox maxHeight="Infinity" minWidth="0.0" spacing="6.0" style="-fx-padding: 6 8 6 8;" styleClass="screen-card" GridPane.columnIndex="1"><children><Label alignment="CENTER_LEFT" maxWidth="Infinity" minHeight="28.0" prefHeight="28.0" style="-fx-padding: 0 8 0 8;" styleClass="section-title" text="Preview" /><StackPane fx:id="stackPane1" maxHeight="Infinity" maxWidth="Infinity" minHeight="0.0" minWidth="0.0" style="-fx-background-color: #F7F8F9; -fx-border-color: #D5D8DD; -fx-border-radius: 6; -fx-background-radius: 6;" VBox.vgrow="ALWAYS">
                                                                      <children>
                                                                         <ImageView fx:id="imageView" fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true" />
                                                                         <Button fx:id="btnArrowLeft" mnemonicParsing="false" prefHeight="28.0" prefWidth="38.0" styleClass="button_process" stylesheets="@../css/StyleSheet.css" StackPane.alignment="CENTER_LEFT">

@@ -517,6 +517,12 @@ public class PurchaseOrderMC_ConfirmationController implements Initializable, Sc
                                     ShowMessageFX.Information((String) poJSON.get("message"), psFormName, null);
                                 } else {
                                     ShowMessageFX.Warning((String) poJSON.get("message"), psFormName, null);
+                                    loadTableDetail();
+                                    loadRecordDetail();
+                                    loadTableDetailFromMain();
+                                    pnEditMode = po().getEditMode();
+                                    initButtons(pnEditMode);
+                                    initFields(pnEditMode);
                                     return;
                                 }
                             }
