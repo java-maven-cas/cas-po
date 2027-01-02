@@ -1074,8 +1074,8 @@ public class PurchaseOrderMC_ApprovalController implements Initializable, Screen
         if (fnEditMode == EditMode.READY) {
             switch (poPurchasingController.PurchaseOrderGeneral().Master().getConvertedTransactionStatus()) {
                 case PurchaseOrderStatus.CONFIRMED:
-                    CustomCommonUtil.setVisible(true, btnApprove, btnDisapprove, btnReturn, btnVoid, btnUpdate, btnPrint);
-                    CustomCommonUtil.setManaged(true, btnApprove, btnDisapprove, btnReturn, btnVoid, btnUpdate, btnPrint);
+                    CustomCommonUtil.setVisible(true, btnApprove, btnDisapprove, btnReturn, btnVoid, btnPrint);
+                    CustomCommonUtil.setManaged(true, btnApprove, btnDisapprove, btnReturn, btnVoid, btnPrint);
                     break;
                 case PurchaseOrderStatus.APPROVED:
                     CustomCommonUtil.setVisible(true, btnPrint);
